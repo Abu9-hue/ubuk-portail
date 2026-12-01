@@ -191,5 +191,120 @@
       capturedImageData = canvas.toDataURL('image/jpeg', 0.8);
       img.src = capturedImageData;
       img.classList.remove('hidden');
-      video.classList.add('hidden');
-      video.srcObject.getTracks().forEach(t => t.stop());
+            video.srcObject.getTracks().forEach(t => t.stop());
+      document.getElementById('btn-snap-cam').classList.add('hidden');
+      document.getElementById('btn-start-cam').classList.remove('hidden');
+      document.getElementById('btn-start-cam').textContent = 'Reprendre la Photo';
+    }
+
+    // 4. Gestion Microphone (Son)
+    async function startAudio() {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const player = document.getElementById('audio-player');
+        player.src = URL.createObjectURL(blob);
+        player.classList.remove('hidden');
+        document.getElementById('recording-indicator').classList.add('hidden');
+        capturedAudioHash = await sha256(await blob.arrayBuffer());
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      document.getElementById('audio-placeholder').classList.add('hidden');
+      document.getElementById('audio-player').classList.add('hidden');
+      document.getElementById('recording-indicator').classList.remove('hidden');
+      document.getElementById('btn-start-mic').classList.add('hidden');
+      document.getElementById('btn-stop-mic').classList.remove('hidden');
+    }
+
+    function stopAudio() {
+      if (mediaRecorder) {
+        mediaRecorder.stop();
+        document.getElementById('btn-stop-mic').classList.add('hidden');
+        document.getElementById('btn-start-mic').classList.remove('hidden');
+        document.getElementById('btn-start-mic').textContent = 'Réenregistrer la Voix';
+      }
+    }
+
+    // 5. Scellement Chaîné SHA-256
+    async function sealProof() {
+      const opCode = document.getElementById('op-code').value;
+      const agentId = document.getElementById('agent-id').value;
+      const refNote = document.getElementById('ref-note').value;
+
+      if (!capturedImageData && !capturedAudioHash && !refNote.trim()) {
+        document.getElementById('status-msg').textContent = '⚠ Capturez une image, un son ou entrez une référence.';
+        return;
+      }
+
+      const timestamp = new Date().toISOString();
+      const prevHash = proofs.length > 0 ? proofs[0].hash_courant : '0'.repeat(64);
+      const modality = capturedImageData ? 'LUMIERE_OPTIQUE' : (capturedAudioHash ? 'SON_VOICE_FIRST' : 'TRAME_TEXTE');
+      
+      const rawPayload = `${prevHash}|${timestamp}|${currentGps}|${agentId}|${opCode}|${refNote}|${capturedImageData ? capturedImageData.slice(0, 3000) : ''}|${capturedAudioHash || ''}`;
+      const currentHash = await sha256(new TextEncoder().encode(rawPayload));
+
+      const entry = {
+        id: 'LENS-' + Date.now(),
+        operation_code: opCode,
+        modality,
+        timestamp_utc: timestamp,
+        gps_coords: currentGps,
+        agent_id: agentId,
+        summary: refNote || `${modality} (${agentId})`,
+        hash_precedent: prevHash,
+        hash_courant: currentHash,
+        synced: false
+      };
+
+      proofs.unshift(entry);
+      localStorage.setItem('ubuk_lens_ledger', JSON.stringify(proofs));
+      
+      capturedImageData = null;
+      capturedAudioHash = null;
+      document.getElementById('ref-note').value = '';
+      document.getElementById('status-msg').textContent = `✔ Scellé SHA-256 : ${currentHash.slice(0, 20)}...`;
+      renderProofs();
+      if (navigator.onLine) syncSupabase();
+    }
+
+    // 6. Affichage & Synchronisation Supabase
+    function renderProofs() {
+      document.getElementById('proof-count').textContent = proofs.length;
+      const container = document.getElementById('proofs-list');
+      container.innerHTML = proofs.map(p => `
+        <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-lg text-xs space-y-1">
+          <div class="flex justify-between font-bold">
+            <span class="text-emerald-400">${p.operation_code} • ${p.modality}</span>
+            <span class="${p.synced ? 'text-emerald-500' : 'text-amber-400'}">${p.synced ? '✔ Synchronisé' : '⏳ Hors-Ligne'}</span>
+          </div>
+          <p class="text-slate-300">${p.summary} — <span class="text-slate-500">${p.gps_coords}</span></p>
+          <p class="font-mono text-[11px] text-slate-400 break-all">SHA-256 : ${p.hash_courant}</p>
+        </div>
+      `).join('');
+    }
+
+    async function syncSupabase() {
+      if (!supabaseClient) return;
+      for (let item of proofs.filter(p => !p.synced)) {
+        const { error } = await supabaseClient.from('registre_ecritures_entete').insert([{
+          idempotency_key: item.id,
+          operation_code: item.operation_code,
+          hash_precedent: item.hash_precedent,
+          hash_courant: item.hash_courant,
+          metadata_json: item
+        }]);
+        if (!error) item.synced = true;
+      }
+      localStorage.setItem('ubuk_lens_ledger', JSON.stringify(proofs));
+      renderProofs();
+    }
+
+    renderProofs();
+  </script>
+</body>
+</html>
+
