@@ -375,6 +375,128 @@
       <!-- Rempli automatiquement par JavaScript -->
     </div>
 
+        <!-- BLOC 2 : TABLEAU DE BORD LIVE & CAISSE HORS-LIGNE -->
+    <div class="live-dashboard" style="background:#fff; border:2px solid #163020; border-radius:12px; padding:14px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #e2d9c2; padding-bottom:8px;">
+        <h2 style="font-size:14px; color:#163020;">📱 Live Stats & Caisse Terrain</h2>
+        <span style="background:#dcfce7; color:#166534; font-size:10px; font-weight:700; padding:3px 8px; border-radius:12px;">● OFFLINE-READY</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:12px;">
+        <button onclick="quickAction('Vente / Recette')" style="background:#163020; color:#f3e5ab; border:1px solid #d4af37; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700; cursor:pointer;">🛒<br>Vente</button>
+        <button onclick="quickAction('Entrée Stock')" style="background:#163020; color:#f3e5ab; border:1px solid #d4af37; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700; cursor:pointer;">📦<br>Stock</button>
+        <button onclick="quickAction('Encaissement')" style="background:#163020; color:#f3e5ab; border:1px solid #d4af37; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700; cursor:pointer;">💰<br>Recettes</button>
+        <button onclick="quickAction('Facture QR')" style="background:#163020; color:#f3e5ab; border:1px solid #d4af37; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700; cursor:pointer;">🧾<br>Facture</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <div style="background:#f8f5ec; border:1px solid #d5c396; border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:10px; text-transform:uppercase; color:#5a6b61; font-weight:700;">Ventes / Recettes (Jour)</div>
+          <div id="live-sales" style="font-size:16px; font-weight:800; color:#163020; margin-top:2px;">12 500 XAF</div>
+        </div>
+        <div style="background:#f8f5ec; border:1px solid #d5c396; border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:10px; text-transform:uppercase; color:#5a6b61; font-weight:700;">Articles / Opérations</div>
+          <div id="live-stock" style="font-size:16px; font-weight:800; color:#163020; margin-top:2px;">1 400 articles</div>
+        </div>
+      </div>
+
+      <div style="font-size:11px; font-weight:700; color:#163020; margin-bottom:6px;">Dernières écritures scellées (SHA-256) :</div>
+      <div id="journal-list" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
     <!-- 3. JOURNAL COMPTABLE & GÉNÉRATEUR DE REÇU SHA-256 -->
     <div class="tx-box">
       <h3>🔐 3. Enregistrement Comptable & Scellement SHA-256</h3>
+      <div class="form-grid">
+        <div>
+          <label for="tx-label">Libellé de l'opération</label>
+          <input type="text" id="tx-label" placeholder="Ex: Vente stock / Frais scolarité">
+        </div>
+        <div>
+          <label for="tx-amount">Montant HT (<span id="currency-label">XAF</span>)</label>
+          <input type="number" id="tx-amount" placeholder="Ex: 50000">
+        </div>
+      </div>
+      <button class="btn-gold" onclick="generateReceipt()">Générer l'Écriture & Le Reçu SHA-256</button>
+      <div class="receipt-out" id="receipt-out"></div>
+    </div>
+
+  </div>
+
+  <!-- BARRE DE NAVIGATION BASSE -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span>Accueil</a>
+    <a href="#" class="nav-item"><span class="nav-icon">💬</span>Chats</a>
+    <a href="#" class="nav-item"><span class="nav-icon">🖼️</span>Médias</a>
+    <a href="bourse-talents.html" class="nav-item"><span class="nav-icon">💳</span>UBUK.PAY</a>
+    <a href="Ubuk-erp.html" class="nav-item active"><span class="nav-icon">📊</span>UBUK.ERP</a>
+    <a href="#" class="nav-item"><span class="nav-icon">🌙</span>FALAH</a>
+  </nav>
+
+  <script>
+    const countryRules = {
+      CM: { name: "Cameroun", currency: "XAF", accounting: "SYSCOHADA Révisé", vat: 19.25, regulator: "DGI Cameroun / COBAC", details: "TVA standard 19,25 % (17,5 % + 10 % CAC). Régime Libératoire, Simplifié ou Réel." },
+      CI: { name: "Côte d'Ivoire", currency: "XOF", accounting: "SYSCOHADA Révisé", vat: 18, regulator: "DGI Côte d'Ivoire / BCEAO", details: "TVA standard 18 %. Régime de l'Entreprenant, Réel Simplifié ou Normal. Facture Normalisée Électronique (FNE)." },
+      SN: { name: "Sénégal", currency: "XOF", accounting: "SYSCOHADA Révisé", vat: 18, regulator: "DGID Sénégal / BCEAO", details: "TVA standard 18 %. Contribution Globale Unique (CGU) ou Régime Réel." },
+      GA: { name: "Gabon", currency: "XAF", accounting: "SYSCOHADA Révisé", vat: 18, regulator: "DGI Gabon / COBAC", details: "TVA standard 18 % (taux réduits 10 % et 5 %). Plan comptable OHADA & normes COBAC." },
+      CD: { name: "RD Congo", currency: "CDF", accounting: "SYSCOHADA Révisé", vat: 16, regulator: "DGI RDC / BCC", details: "TVA standard 16 %. Dispositif Électronique Fiscal (DEF) obligatoire." },
+      MA: { name: "Maroc", currency: "MAD", accounting: "CGNC (Maroc)", vat: 20, regulator: "DGI Maroc / Bank Al-Maghrib", details: "TVA standard 20 %. Identifiant Commun de l'Entreprise (ICE) et liasse fiscale électronique." },
+      FR: { name: "France", currency: "EUR", accounting: "PCG (France)", vat: 20, regulator: "DGFiP / ACPR", details: "TVA standard 20 %. Fichier des Écritures Comptables (FEC) & norme anti-fraude TVA." }
+    };
+
+    const sectorModules = {
+      boutique: [
+        { title: "🛒 Caisse & Point de Vente (POS)", desc: "Encaissement rapide espèces, USSD, Mobile Money et génération de ticket QR." },
+        { title: "📦 Gestion des Stocks & Alertes", desc: "Suivi des entrées/sorties, inventaire hors-ligne et alertes de rupture." },
+        { title: "🧾 Facturation & TVA Automatique", desc: "Calcul automatique des taxes locales et livre de recettes journalier." },
+        { title: "👥 Crédit Client & Fournisseurs", desc: "Suivi des ardoises clients sans intérêt (0 % Ribā) et échéances fournisseurs." }
+      ],
+      ecole: [
+        { title: "🎓 Inscriptions & Dossiers Élèves", desc: "Gestion des classes, niveaux, bulletins et cartes scolaires QR." },
+        { title: "💳 Tranches de Scolarité & Pension", desc: "Suivi des paiements par tranche, relances USSD/SMS et reçus parents." },
+        { title: "👩‍🏫 Paie des Enseignants & Vacataires", desc: "Calcul des heures de cours, bulletins de salaire et cotisations sociales." },
+        { title: "📊 Bilan Financier Éducatif", desc: "Exonération de TVA scolaire selon la loi locale et rapport au conseil." }
+      ],
+      emf: [
+        { title: "🏦 Épargne & Comptes Membres", desc: "Gestion des livrets d'épargne, dépôts à terme et KYC réglementaire." },
+        { title: "🤝 Financement Participatif (0 % Ribā)", desc: "Gestion des contrats Mourabaha, Moudaraba et Qard Hasan sans intérêt." },
+        { title: "⚖️ Ratios Prudentiels (COBAC / BCEAO)", desc: "Suivi automatique de la liquidité, couverture des risques et états réglementaires." },
+        { title: "📱 Collecte Journalière Mobile", desc: "Synchronisation terrain des agents de collecte via USSD et mode hors-ligne." }
+      ],
+      banque: [
+        { title: "🏛️ Core Banking Souverain", desc: "Gestion des comptes courants, virements interbancaires et compensation." },
+        { title: "🛡️ Conformité LBC-FT & Audit", desc: "Traçabilité intégrale des flux, détection d'anomalies et pistes d'audit SHA-256." },
+        { title: "📜 Contrats Islamiques & Sukuk", desc: "Structuration conforme aux normes AAOIFI et régulateurs nationaux." },
+        { title: "🌐 Passerelle USSD & API UBUK.PAY", desc: "Interconnexion directe avec les opérateurs télécoms et guichets ATM." }
+      ],
+      pme: [
+        { title: "🏭 Production & Matières Premières", desc: "Calcul des coûts de revient, fiches techniques et suivi des ateliers." },
+        { title: "📑 Devis, Bons de Livraison & Factures", desc: "Conversion en 1 clic du devis vers la facture normalisée avec TVA." },
+        { title: "👷 Ressources Humaines & Paie", desc: "Gestion des contrats, congés, déclarations sociales (CNPS/CNSS) et impôts." },
+        { title: "📒 Grand Livre & Bilan SYSCOHADA/PCG", desc: "Écritures automatiques en partie double et préparation de la liasse fiscale." }
+      ],
+      coop: [
+        { title: "🌱 Registre des Coopérateurs & Parts", desc: "Suivi des parts sociales, assemblées générales et droits de vote." },
+        { title: "💰 Caisse SILC, Tontine & Waqf", desc: "Tableau de bord collégial à 3 signatures et distribution transparente." },
+        { title: "🚜 Collecte Agricole & Vente Groupée", desc: "Pesée, fixation des prix bord-champ et répartition équitable des revenus." },
+        { title: "🔐 Audit Communautaire Inviolable", desc: "Chaque cotisation ou prêt est scellé par empreinte SHA-256 vérifiable." }
+      ]
+    };
+
+    let erpState = JSON.parse(localStorage.getItem("ubuk_erp_state")) || {
+      totalSales: 12500,
+      stockCount: 1400,
+      transactions: [
+        { label: "Vente Boutique • Atelier", amount: 12500, hash: "8f4a9c2e1b7d...e91a", status: "PAYÉ" }
+      ]
+    };
+
+    function renderLiveDashboard() {
+      const countryCode = document.getElementById("country").value;
+      const currency = countryRules[countryCode].currency;
+      document.getElementById("live-sales").textContent = `${erpState.totalSales.toLocaleString()} ${currency}`;
+      document.getElementById("live-stock").textContent = `${erpState.stockCount.toLocaleString()} articles`;
+
+      const list = document.getElementById("journal-list");
+      list.innerHTML = erpState.transactions.map(tx => `
+    
