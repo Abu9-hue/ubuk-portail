@@ -262,7 +262,14 @@
       document.getElementById('cagnotte-buraq').textContent = cagnotteFlotte.toLocaleString('fr-FR') + ' FCFA';
       parler('Dépôt de 1 000 Francs CFA enregistré à zéro franc de frais sur votre cagnotte moto.');
     }
-
+    function enregistrerOffreBuraq() {
+      const type = document.getElementById('in-type-offre').value;
+      const desc = document.getElementById('in-offre-desc').value.trim();
+      if (!desc) { parler('Veuillez décrire votre résidence ou service.'); return; }
+      document.getElementById('in-offre-desc').value = '';
+      parler('Offre ' + type + ' enregistrée sur UBUK Buraq. Vérifiez votre identité avec UBUK Lens.');
+    }
+    
     function ecouterBuraq() {
       parler('UBUK BURĀQ : séquestre fret e-POD, carte carburant NFC anti-détournement et épargne journalière moto-taxis à zéro franc de frais.');
     }
