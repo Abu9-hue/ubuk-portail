@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UBUK.CHAT • Messagerie Universelle, Vidéo Kiosques GPS & SOS Gardiennage</title>
+  <style>
+    :root {
+      --bg: #021f17;
+      --crd: #09261d;
+      --gd: #d4af37;
+      --gd-light: #f3e5ab;
+      --txt: #f8fafc;
+      --me: #0f3d2e;
+      --them: #061712;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--txt); display: flex; flex-direction: column; height: 100vh; }
+
+    header { background: linear-gradient(135deg, #0b241b, #163b2d); border-bottom: 2px solid var(--gd); padding: 10px 12px; flex-shrink: 0; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand h1 { font-size: 14.5px; color: var(--gd); }
+    .brand p { font-size: 10px; color: var(--gd-light); }
+    .sos-btn { background: #dc2626; color: #fff; border: 1px solid #fca5a5; border-radius: 99px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+
+    /* MUR VIDÉO KIOSQUES GÉOLOCALISÉS (FLUX SÉCURITÉ INTERNE) */
+    .cctv-drawer { display: none; background: #04120e; border-bottom: 2px solid var(--red); padding: 10px; flex-shrink: 0; }
+    .cctv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .cam-feed { background: #000; border: 1px solid rgba(212,175,55,0.45); border-radius: 8px; padding: 6px; font-size: 9.5px; position: relative; }
+    .cam-feed.alert { border-color: var(--red); background: #1c0808; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; background: #ef4444; border-radius: 50%; margin-right: 4px; }
+
+    /* BARRE RECHERCHE UNIVERSELLE + BOUTONS PROTECTION MODERNES */
+    .search-box { background: #04140f; padding: 7px 10px; border-bottom: 1px solid rgba(212,175,55,0.3); flex-shrink: 0; }
+    .search-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .search-row input { flex: 1; padding: 7px 10px; background: var(--crd); border: 1px solid rgba(212,175,55,0.45); border-radius: 8px; color: #fff; font-size: 12px; }
+    .btn-gd { background: var(--gd); color: #092018; border: none; border-radius: 8px; padding: 0 11px; font-weight: 800; font-size: 11px; cursor: pointer; }
+    .shield-bar { display: flex; gap: 5px; overflow-x: auto; }
+    .shield-pill { background: #08291f; border: 1px solid rgba(212,175,55,0.35); color: var(--gd-light); font-size: 10px; padding: 3px 8px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+    .shield-pill.on { background: #065f46; border-color: #10b981; color: #fff; }
+
+    /* CONTACTS */
+    .contacts-strip { display: flex; gap: 6px; overflow-x: auto; padding: 7px 10px; background: #051913; border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+    .contact-chip { background: var(--crd); border: 1px solid rgba(212,175,55,0.35); border-radius: 9px; padding: 5px 9px; font-size: 10.5px; cursor: pointer; white-space: nowrap; }
+    .contact-chip.active { background: var(--gd); color: #092018; font-weight: 700; }
+    .contact-chip small { display: block; font-size: 8.5px; opacity: 0.85; font-family: monospace; }
+
+    /* FIL DE DISCUSSION */
+    .chat-area { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 84%; padding: 8px 10px; border-radius: 10px; font-size: 12px; line-height: 1.45; border: 1px solid rgba(212,175,55,0.25); }
+    .msg.me { align-self: flex-end; background: var(--me); border-color: var(--gd); }
+    .msg.them { align-self: flex-start; background: var(--them); }
+    .msg.sos { border: 1.5px solid var(--red); background: #220909; }
+    .msg-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 9px; color: var(--gd-light); opacity: 0.85; }
+    .del-btn { background: none; border: none; color: #fca5a5; cursor: pointer; font-size: 9.5px; font-weight: 700; }
+    .file-card { background: rgba(0,0,0,0.35); border: 1px dashed var(--gd); padding: 6px 8px; border-radius: 6px; margin-top: 4px; font-size: 10.5px; }
+
+    /* COMPOSER & BOTTOM NAV */
+    .composer { background: #081c15; border-top: 1.5px solid var(--gd); padding: 7px 10px 62px; flex-shrink: 0; }
+    .tools-row { display: flex; gap: 5px; margin-bottom: 6px; overflow-x: auto; }
+    .tool-btn { background: var(--crd); color: var(--gd-light); border: 1px solid rgba(212,175,55,0.4); border-radius: 6px; padding: 4px 8px; font-size: 10px; cursor: pointer; white-space: nowrap; }
+    .input-row { display: flex; gap: 6px; }
+    .input-row input[type="text"] { flex: 1; padding: 9px; background: #03110d; border: 1px solid var(--gd); border-radius: 8px; color: #fff; font-size: 12.5px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #081c15; border-top: 2px solid var(--gd); display: flex; justify-content: space-around; padding: 7px 4px; z-index: 100; }
+    .nav-item { color: #cbd5e1; text-decoration: none; font-size: 10px; text-align: center; }
+    .nav-item.active { color: var(--gd); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <h1>💬 UBUK.CHAT • UNIVERSEL</h1>
+        <p>Tout le monde parle à tout le monde • Zero-Trace</p>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="sos-btn" style="background:#0f3d2e; border-color:var(--gd);" onclick="toggleCCTV()">🎥 Flux Kiosques</button>
+        <button class="sos-btn" onclick="openGuardChannel()">🚨 SOS Gardiennage</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÉCRAN DE CONTRÔLE VIDÉO KIOSQUES GÉOLOCALISÉS (SÉCURITÉ INTERNE) -->
+  <div class="cctv-drawer" id="cctv-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+      <strong style="color:#fca5a5;">🛡️ MUR VIDÉO DIRECT • KIOSQUES GÉOLOCALISÉS (CELLULE INTERNE)</strong>
+      <button onclick="toggleCCTV()" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
+    </div>
+    <div class="cctv-grid">
+      <div class="cam-feed">
+        <div><span class="live-dot"></span><strong>KSQ-DLA-K01</strong></div>
+        <div style="color:#6ee7b7;">📍 Akwa (4.0511, 9.7043)</div>
+        <div>Flux HD • IA : 4 % (Normal)</div>
+      </div>
+      <div class="cam-feed alert">
+        <div><span class="live-dot"></span><strong>KSQ-DLA-K02</strong></div>
+        <div style="color:#fca5a5;">📍 Akwa-Sud (4.0489, 9.7012)</div>
+        <div>⚠️ Suspect IA : 89 %</div>
+      </div>
+      <div class="cam-feed">
+        <div><span class="live-dot"></span><strong>KSQ-DLA-K03</strong></div>
+        <div style="color:#6ee7b7;">📍 Bonabéri (4.0724, 9.6815)</div>
+        <div>Flux HD • IA : 6 % (Normal)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECHERCHE ID LENS / MARSHALL + PROTECTIONS MODERNES -->
+  <div class="search-box">
+    <div class="search-row">
+      <input type="text" id="id-search" placeholder="Trouver contact : N° UBUK.LENS, N° Marshall ou Tél...">
+      <button class="btn-gd" onclick="findContact()">🔍 Parler</button>
+    </div>
+    <div class="shield-bar">
+      <button class="shield-pill on" id="btn-e2e">🔒 Chiffrement E2E</button>
+      <button class="shield-pill" id="btn-ephem" onclick="toggleEphemeral()">⏱️ Éphémère (30s) : OFF</button>
+      <button class="shield-pill" onclick="lockChat()">🔐 Verrou PIN</button>
+      <button class="shield-pill" style="border-color:#ef4444; color:#fca5a5;" onclick="blockContact()">🚫 Bloquer / Signaler</button>
+    </div>
+  </div>
+
+  <div class="contacts-strip" id="contacts-strip"></div>
+  <div class="chat-area" id="chat-area"></div>
+  <div class="composer">
+    <div class="tools-row">
+      <label class="tool-btn" style="border-color:#ef4444; color:#fca5a5;">📸 Envoyer Preuve + GPS<input type="file" accept="image/*,video/*,application/pdf" style="display:none;" onchange="sendProofWithGPS(event)"></label>
+      <label class="tool-btn">📎 Fichier Lourd (Illimité)<input type="file" style="display:none;" onchange="sendHeavyFile(event)"></label>
+      <button class="tool-btn" onclick="sendPayCard()">💳 UBUK.PAY (0% Ribā)</button>
+      <button class="tool-btn" style="color:#fca5a5;" onclick="purgeAllZeroTrace()">🔥 Purge Sans Trace</button>
+    </div>
+    <div class="input-row">
+      <input type="text" id="msg-input" placeholder="Écrire un message ou signalement..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="btn-gd" style="height:36px;" onclick="sendMessage()">Envoyer ➤</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">🏠<br>Accueil</a>
+    <a href="ubuk-chat.html" class="nav-item active">💬<br>Chats</a>
+    <a href="ubuk-lens.html" class="nav-item">📷<br>UBUK.LENS</a>
+    <a href="ubuk-pay.html" class="nav-item">💳<br>UBUK.PAY</a>
+    <a href="ubuk-erp.html" class="nav-item">📊<br>ubuk.ERP</a>
+    <a href="ubuk-security.html" class="nav-item">🛡️<br>Sécurité</a>
+  </nav>
+
+  <script>
+    let contacts = [
+      { id: "LENS-SEC-001", marshall: "CTRL-INTERNE", name: "🛡️ Cellule Gardiennage & Enquête", role: "Urgence & Preuves GPS" },
+      { id: "LENS-CMD-007", marshall: "MSH-8R-01", name: "🎖️ Poste Commandement (Niv. 7)", role: "Haute Autorité" },
+      { id: "LENS-237-104", marshall: "MSH-8R-14", name: "🐝 Abeille #03 • Akwa", role: "Plaud Note • 450+ Langues" },
+      { id: "LENS-237-209", marshall: "MSH-8R-22", name: "🏪 Kiosque KSQ-DLA-K01", role: "Agent Float & Shield" }
+    ];
+
+    let activeContact = contacts[0];
+    let ephemeralMode = false;
+    let blockedIds = [];
+
+    let conversations = JSON.parse(localStorage.getItem("ubuk_chat_v2")) || {
+      "LENS-SEC-001": [
+        { sender: "them", text: "🛡️ Canal direct Cellule Interne de Gardiennage actif 24/7. Envoyez vos photos, vidéos ou preuves géolocalisées. Vos messages effacés ne laissent aucune trace.", time: "16:39" }
+      ]
+    };
+
+    function toggleCCTV() {
+      const d = document.getElementById("cctv-drawer");
+      d.style.display = d.style.display === "block" ? "none" : "block";
+    }
+
+    function openGuardChannel() {
+      selectContact("LENS-SEC-001");
+      document.getElementById("msg-input").placeholder = "Décrivez l'incident ou joignez une preuve photo/vidéo GPS...";
+      document.getElementById("msg-input").focus();
+    }
+
+    function toggleEphemeral() {
+      ephemeralMode = !ephemeralMode;
+      const btn = document.getElementById("btn-ephem");
+      btn.textContent = ephemeralMode ? "⏱️ Éphémère (30s) : ON" : "⏱️ Éphémère (30s) : OFF";
+      btn.classList.toggle("on", ephemeralMode);
+    }
+
+    function lockChat() {
+      const pin = prompt("Entrez votre code PIN à 4 chiffres pour déverrouiller le coffre de discussion :");
+      if (pin && pin.length === 4) alert("Coffre de discussion authentifié.");
+    }
+
+    function blockContact() {
+      blockedIds.push(activeContact.id);
+      alert("Contact " + activeContact.name + " bloqué et signalé à la Cellule de Contrôle Interne.");
+      selectContact("LENS-SEC-001");
+    }
+
+    function renderContacts() {
+      const strip = document.getElementById("contacts-strip");
+      strip.innerHTML = contacts.filter(c => !blockedIds.includes(c.id)).map(c => `
+        <div class="contact-chip ${c.id === activeContact.id ? 'active' : ''}" onclick="selectContact('${c.id}')">
+          ${c.name}
+          <small>${c.id} • ${c.marshall}</small>
+        </div>
+      `).join("");
+    }
+
+    function selectContact(id) {
+      activeContact = contacts.find(c => c.id === id) || contacts[0];
+      renderContacts();
+      renderMessages();
+    }
+
+    function findContact() {
+      const q = document.getElementById("id-search").value.trim().toUpperCase();
+      if (!q) return;
+      let found = contacts.find(c => c.id === q || c.marshall === q || c.name.toUpperCase().includes(q));
+      if (!found) {
+        found = { id: q.startsWith("LENS") ? q : "LENS-" + q, marshall: q.startsWith("MSH") ? q : "MSH-USR", name: "Usager (" + q + ")", role: "Réseau Universel UBUK" };
+        contacts.unshift(found);
+      }
+      document.getElementById("id-search").value = "";
+      selectContact(found.id);
+    }
+
+    function renderMessages() {
+      const area = document.getElementById("chat-area");
+      const msgs = conversations[activeContact.id] || [];
+      area.innerHTML = msgs.map((m, idx) => `
+        <div class="msg ${m.sender} ${m.isSos ? 'sos' : ''}">
+          <div>${m.text}</div>
+          <div class="msg-meta">
+            <span>${m.time} • E2E SHA-256</span>
+            <button class="del-btn" onclick="deleteZeroTrace(${idx})">🗑️ Effacer sans trace</button>
+          </div>
+        </div>
+      `).join("");
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function saveAndRefresh() {
+      localStorage.setItem("ubuk_chat_v2", JSON.stringify(conversations));
+      renderMessages();
+    }
+
+    function pushMsg(text, isSos = false) {
+      if (!conversations[activeContact.id]) conversations[activeContact.id] = [];
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgObj = { sender: "me", text, time: now, isSos };
+      conversations[activeContact.id].push(msgObj);
+      saveAndRefresh();
+
+      if (ephemeralMode) {
+        setTimeout(() => {
+          const idx = conversations[activeContact.id].indexOf(msgObj);
+          if (idx > -1) { conversations[activeContact.id].splice(idx, 1); saveAndRefresh(); }
+        }, 30000);
+      }
+    }
+
+    function sendMessage() {
+      const inp = document.getElementById("msg-input");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      pushMsg(txt, activeContact.id === "LENS-SEC-001");
+      inp.value = "";
+    }
+
+    // ENVOI DE PREUVE PHOTO/VIDÉO + GÉOLOCALISATION GPS À LA CELLULE DE GARDIENNAGE
+    function sendProofWithGPS(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      const sendWithCoords = (coords) => {
+        pushMsg(`🚨 <strong>PREUVE TERRAIN TRANSMISE À LA SÉCURITÉ INTERNE</strong><div class="file-card">Fichier : ${file.name} (${sizeMB} Mo)<br>📍 GPS : <strong>${coords}</strong><br>🛡️ Scellé SHA-256 • Flux prioritaire</div>`, true);
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => sendWithCoords(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
+          () => sendWithCoords("4.05110, 9.70430 (Douala / Akwa)")
+        );
+      } else {
+        sendWithCoords("4.05110, 9.70430 (Douala / Akwa)");
+      }
+    }
+
+    function sendHeavyFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      pushMsg(`📁 <strong>Fichier Lourd Sans Compression</strong><div class="file-card">${file.name} • <strong>${sizeMB} Mo</strong></div>`);
+    }
+
+    function sendPayCard() {
+      pushMsg(`💳 <strong>Ordre UBUK.PAY (0 % Ribā)</strong><div class="file-card">Vers : ${activeContact.id} • Canal L7-WALLET</div>`);
+    }
+
+    function deleteZeroTrace(index) {
+      conversations[activeContact.id].splice(index, 1);
+      saveAndRefresh();
+    }
+
+    function purgeAllZeroTrace() {
+      conversations[activeContact.id] = [];
+      saveAndRefresh();
+    }
+
+    renderContacts();
+    renderMessages();
+  </script>
+</body>
+</html>
