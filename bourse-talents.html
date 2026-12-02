@@ -127,19 +127,19 @@
       <option value="waqf">🏛️ Fonds Pérenne / Waqf Éducatif & Technologique</option>
     </select>
 
-    <label for="donor">Nom du donateur ou de l'investisseur (optionnel)</label>
-    <input type="text" id="donor" placeholder="Ex: Membre Diaspora / Bienfaiteur" />
+        <label for="donor">Nom du donateur</label>
+    <input type="text" id="donor" placeholder="Votre nom">
 
-    <label for="amt">Montant en XAF (minimum 100 XAF)</label>
-    <input type="number" id="amt" placeholder="Ex: 5000" min="100" />
+    <label for="amt">Montant en XAF</label>
+    <input type="number" id="amt" placeholder="Ex: 5000">
 
-    <button id="btn-contribute" class="btn-pay">Soutenir un Talent via UBUK PAY</button>
+    <label for="phone">Numéro Mobile Money (MTN / Orange)</label>
+    <input type="tel" id="phone" placeholder="Ex: 677000000" maxlength="9">
+
+    <button id="btn-contribute" class="...">Contribuer</button>
     <div id="out"></div>
   </div>
-
-  <script>
-    document.getElementById("btn-contribute").onclick = async () => {
-      const btn = document.getElementById("btn-contribute");
+  
       const out = document.getElementById("out");
       const amount = Math.round(Number(document.getElementById("amt").value));
       const accountType = document.getElementById("mode").value;
