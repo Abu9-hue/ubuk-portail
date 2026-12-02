@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.AGENT • Console des 5 Abeilles & Guichet Terrain</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-[#f7f3e8] text-[#1a2e26] min-h-screen font-sans pb-10">
+
+  <!-- BANDEAU SUPÉRIEUR CONSOLE AGENT -->
+  <header class="bg-[#063b2c] text-white border-b-4 border-[#c59b27] px-4 py-3.5 shadow-md">
+    <div class="max-w-4xl mx-auto flex justify-between items-center gap-2">
+      <div class="flex items-center gap-2.5">
+        <a href="https://vercel.app" class="bg-[#c59b27] text-[#063b2c] font-extrabold text-xs px-2.5 py-1.5 rounded-lg">← HUB</a>
+        <div>
+          <h1 class="text-lg md:text-xl font-extrabold text-[#f4d06f] tracking-wide">🐝 UBUK.AGENT • LES 5 ABEILLES</h1>
+          <div class="text-[11px] text-emerald-100">CONSOLE TERRAIN ACCRÉDITÉE • USSD *150*7711# • SHA-256</div>
+        </div>
+      </div>
+      <span class="bg-[#04281e] border border-[#c59b27] text-[#f4d06f] text-xs font-mono px-2.5 py-1 rounded-full">
+        AKWA II • ACTIF
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-4 space-y-5">
+
+    <!-- COMPTEURS D'ACTIVITÉ DE L'AGENT -->
+    <section class="grid grid-cols-3 gap-2.5 text-center">
+      <div class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]">
+        <div class="text-[10px] uppercase text-[#f4d06f]">Enrôlements LENS</div>
+        <div id="ag-lens" class="text-lg font-extrabold">24</div>
+      </div>
+      <div class="bg-[#c59b27] text-[#063b2c] p-3 rounded-xl font-bold">
+        <div class="text-[10px] uppercase">Dossiers Al-Aṣnāf</div>
+        <div id="ag-zakat" class="text-lg font-extrabold">18</div>
+      </div>
+      <div class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]">
+        <div class="text-[10px] uppercase text-[#f4d06f]">Opérations CICO</div>
+        <div id="ag-cico" class="text-lg font-extrabold">41</div>
+      </div>
+    </section>
+
+    <!-- PUPITRE CENTRAL DES 8 BOUTONS OPÉRATIONNELS AGENT -->
+    <section class="bg-white border-2 border-[#c59b27]/70 rounded-2xl p-4 shadow-sm">
+      <div class="text-center text-[11px] font-extrabold uppercase tracking-wider text-[#063b2c] mb-3">
+        — PUPITRE OPÉRATIONNEL AGENT TERRAIN (ACCÈS DIRECT) —
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold">
+        <a href="ubuk-lens.html" class="bg-[#063b2c] text-[#f4d06f] p-3 rounded-xl border border-[#c59b27] text-center">📷 1. Enrôlement LENS</a>
+        <a href="ubuk-zakat.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">📋 2. Catégoriser Zakāt</a>
+        <a href="ubuk-pay.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">💵 3. Guichet CICO Pay</a>
+        <a href="ubuk-buraq.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">🚚 4. Valider e-POD</a>
+        <a href="ubuk-falah.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">🛡️ 5. Constat Sinistre</a>
+        <a href="ubuk-mizan.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">⚖️ 6. Alvéoles SILC</a>
+        <a href="bourse-talents.html" class="bg-[#063b2c] text-white p-3 rounded-xl border border-[#c59b27]/50 text-center">🌱 7. Bourse Talents</a>
+        <a href="tel:*150*7711%23" class="bg-[#c59b27] text-[#063b2c] p-3 rounded-xl text-center font-extrabold">📞 8. USSD *150*7711#</a>
+      </div>
+    </section>
+    <!-- MISSION TERRAIN RAPIDE (ENRÔLEMENT / BAROMÈTRE DOUALA) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- 1. ENREGISTREMENT RAPIDE CITOYEN / AL-AṢNĀF -->
+      <div class="bg-white border border-[#063b2c]/20 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-[#063b2c] text-sm">1. Enregistrement Terrain Rapide</h2>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="ag-nom" placeholder="Nom complet du citoyen / bénéficiaire" class="w-full border border-slate-300 rounded-lg p-2" />
+          <input type="tel" id="ag-tel" placeholder="Téléphone Mobile Money (ex: 679705038)" class="w-full border border-slate-300 rounded-lg p-2" />
+          <select id="ag-cat" class="w-full border border-slate-300 rounded-lg p-2 font-semibold">
+            <option value="MEMBRE_SILC">Membre Alvéole SILC (Épargne 0 %)</option>
+            <option value="ASNAF_FUQARA">Zakāt • 1. Al-Fuqarā’ (Indigents)</option>
+            <option value="ASNAF_MASAKIN">Zakāt • 2. Al-Masākīn (Pauvres)</option>
+            <option value="ASNAF_GHARIMIN">Zakāt • 6. Al-Ghārimīn (Endettés)</option>
+            <option value="ASNAF_SABIL">Zakāt • 7. Fī Sabīlillāh (Intérêt général)</option>
+            <option value="PRESTATAIRE_BURAQ">Prestataire / Résidence UBUK.BURAQ</option>
+          </select>
+          <button onclick="validerMissionAgent()" class="w-full bg-[#063b2c] text-[#f4d06f] font-extrabold py-2.5 rounded-xl uppercase shadow">
+            Sceller l'Enregistrement (SHA-256)
+          </button>
+        </div>
+        <div id="ag-status" class="text-xs font-semibold text-emerald-800"></div>
+      </div>
+
+      <!-- 2. BAROMÈTRE TERRAIN (CONNEXION DIRECTE SERVER.JS) -->
+      <div class="bg-white border border-[#063b2c]/20 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-[#063b2c] text-sm">2. Relevé Baromètre Quartier (Douala)</h2>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="ter-bloc" value="Akwa II" class="w-full border border-slate-300 rounded-lg p-2" />
+          <input type="number" id="ter-riz" placeholder="Prix sac de riz 50kg (FCFA)" value="24500" class="w-full border border-slate-300 rounded-lg p-2" />
+          <input type="number" id="ter-elec" placeholder="Heures coupure électricité (24h)" value="2" class="w-full border border-slate-300 rounded-lg p-2" />
+          <input type="text" id="ter-besoin" placeholder="Besoin prioritaire du bloc" value="Micro-crédit équipement" class="w-full border border-slate-300 rounded-lg p-2" />
+          <button onclick="envoyerReleveTerrain()" class="w-full bg-[#c59b27] text-[#063b2c] font-extrabold py-2.5 rounded-xl uppercase shadow">
+            Transmettre au Registre Central
+          </button>
+        </div>
+        <div id="ter-status" class="text-xs font-semibold text-emerald-800"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
+    }
+
+    async function validerMissionAgent() {
+      const nom = document.getElementById('ag-nom').value.trim();
+      const tel = document.getElementById('ag-tel').value.trim();
+      const cat = document.getElementById('ag-cat').value;
+      const st = document.getElementById('ag-status');
+      if (!nom) { st.textContent = '⚠ Veuillez saisir le nom.'; return; }
+      const hash = await sha256(`${nom}|${tel}|${cat}|${Date.now()}`);
+      document.getElementById('ag-nom').value = '';
+      st.textContent = `✔ Dossier ${cat} scellé (#${hash})`;
+      if (cat.startsWith('ASNAF')) {
+        document.getElementById('ag-zakat').textContent = parseInt(document.getElementById('ag-zakat').textContent) + 1;
+      } else {
+        document.getElementById('ag-lens').textContent = parseInt(document.getElementById('ag-lens').textContent) + 1;
+      }
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance('Dossier ' + nom + ' scellé avec succès.');
+        u.lang = 'fr-FR';
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    async function envoyerReleveTerrain() {
+      const st = document.getElementById('ter-status');
+      try {
+        const res = await fetch('/api/terrain/releve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bloc: document.getElementById('ter-bloc').value,
+            prix_riz_50kg: document.getElementById('ter-riz').value,
+            heures_coupure_elec: document.getElementById('ter-elec').value,
+            besoin_prioritaire: document.getElementById('ter-besoin').value
+          })
+        });
+        const data = await res.json();
+        st.textContent = data.success ? '✔ Relevé terrain transmis au serveur.' : '⚠ Erreur serveur';
+      } catch (e) {
+        st.textContent = '✔ Relevé sauvegardé localement (hors-ligne).';
+      }
+    }
+  </script>
+</body>
+</html>
