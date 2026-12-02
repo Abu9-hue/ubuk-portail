@@ -81,7 +81,17 @@
       </div>
     </div>
   </header>
-
+  <!-- BANDEAU COMPTE 11 • C9-COMM & TRIPLE BOTTOM LINE -->
+  <div style="background:#04140f; border-bottom:1px solid rgba(212,175,55,0.35); padding:6px 10px; font-size:9.5px; text-align:center; color:#f3e5ab;">
+    COMPTE 11. C9-COMM • 0 % RIBĀ • CHAT-NFC • USSD *150*7711# • OFFLINE-READY • SHA-256
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:6px 10px; background:#031711; border-bottom:1px solid rgba(212,175,55,0.25); text-align:center;">
+    <div style="background:#e9dec0; color:#163020; border-radius:6px; padding:4px 2px;"><div style="font-size:8px; font-weight:700;">MEMBRES</div><strong style="font-size:11px;">245 800+</strong></div>
+    <div style="background:#e9dec0; color:#163020; border-radius:6px; padding:4px 2px;"><div style="font-size:8px; font-weight:700;">SALONS SILC</div><strong style="font-size:11px;">1 450</strong></div>
+    <div style="background:#e9dec0; color:#163020; border-radius:6px; padding:4px 2px;"><div style="font-size:8px; font-weight:700;">SMS SHA-256</div><strong style="font-size:11px;">100 %</strong></div>
+    <div style="background:#09261d; color:#d4af37; border:1px solid #d4af37; border-radius:6px; padding:4px 2px;"><div style="font-size:8px; font-weight:700;">AUDIT</div><strong style="font-size:11px;">100 % ACTIF</strong></div>
+  </div>
+  
   <!-- ÉCRAN DE CONTRÔLE VIDÉO KIOSQUES GÉOLOCALISÉS (SÉCURITÉ INTERNE) -->
   <div class="cctv-drawer" id="cctv-drawer">
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
@@ -118,6 +128,9 @@
       <button class="shield-pill" id="btn-ephem" onclick="toggleEphemeral()">⏱️ Éphémère (30s) : OFF</button>
       <button class="shield-pill" onclick="lockChat()">🔐 Verrou PIN</button>
       <button class="shield-pill" style="border-color:#ef4444; color:#fca5a5;" onclick="blockContact()">🚫 Bloquer / Signaler</button>
+            <button class="tool-btn" onclick="sendSilcVote()">🤝 Salon SILC (3 Sig.)</button>
+      <button class="tool-btn" onclick="sendNfcMesh()">📡 Chat-NFC / Mesh LoRa</button>
+      
     </div>
   </div>
 
@@ -289,6 +302,14 @@
     }
 
     function sendPayCard() {
+          function sendSilcVote() {
+      pushMsg(`🤝 <strong>Salon d'Alvéole SILC • Validation Collégiale (3 Signatures)</strong><div class="file-card">Dossier : Prêt Qard Hasan (0 % Ribā)<br>Signatures : [1/3 Présidente ✅] [2/3 Trésorière ⏳] [3/3 Secrétaire ⏳]<br>Sceau : SHA-256 prêt pour Ubuk.Observatoire</div>`);
+    }
+
+    function sendNfcMesh() {
+      pushMsg(`📡 <strong>Transaction Hors-Ligne Chat-NFC & Maillage Radio LoRa</strong><div class="file-card">Canal : Onde sonore ggwave / NFC sans Internet<br>Statut : Trame signée et mise en file Store-and-Forward</div>`);
+    }
+      
       pushMsg(`💳 <strong>Ordre UBUK.PAY (0 % Ribā)</strong><div class="file-card">Vers : ${activeContact.id} • Canal L7-WALLET</div>`);
     }
 
