@@ -498,5 +498,108 @@
       document.getElementById("live-stock").textContent = `${erpState.stockCount.toLocaleString()} articles`;
 
       const list = document.getElementById("journal-list");
-      list.innerHTML = erpState.transactions.map(tx => `
+          list.innerHTML = erpState.transactions.map(tx => `
+        <div style="background:#fdfcf9; border:1px solid #e2e8f0; border-left:4px solid #d4af37; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <div>
+            <strong>${tx.label}</strong>
+            <small style="display:block; font-size:10px; color:#5a6b61; font-family:monospace;">SHA-256: ${tx.hash}</small>
+          </div>
+          <div style="text-align:right;">
+            <strong>${tx.amount.toLocaleString()} ${currency}</strong><br>
+            <span style="background:#163020; color:#d4af37; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:700;">${tx.status}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateERP() {
+      const countryCode = document.getElementById("country").value;
+      const sectorCode = document.getElementById("sector").value;
+      const rule = countryRules[countryCode];
+      const modules = sectorModules[sectorCode];
+
+      document.getElementById("currency-label").textContent = rule.currency;
+      document.getElementById("legal-info").innerHTML = `
+        <strong>Référentiel actif (${rule.name}) :</strong> ${rule.details}
+        <div class="legal-tags">
+          <span class="tag">📒 ${rule.accounting}</span>
+          <span class="tag">🧾 TVA : ${rule.vat} %</span>
+          <span class="tag">💱 Devise : ${rule.currency}</span>
+          <span class="tag">🏛️ ${rule.regulator}</span>
+        </div>
+      `;
+
+      const container = document.getElementById("modules-container");
+      container.innerHTML = modules.map(m => `
+        <div class="module-card">
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+        </div>
+      `).join("");
+
+      renderLiveDashboard();
+    }
+
+    function quickAction(actionType) {
+      document.getElementById("tx-label").value = actionType + " - ";
+      document.getElementById("tx-label").focus();
+    }
+
+    async function generateReceipt() {
+      const countryCode = document.getElementById("country").value;
+      const sectorCode = document.getElementById("sector").value;
+      const label = document.getElementById("tx-label").value.trim() || "Opération courante";
+      const amountHT = Number(document.getElementById("tx-amount").value);
+      const out = document.getElementById("receipt-out");
+
+      if (!amountHT || amountHT <= 0) {
+        out.style.display = "block";
+        out.innerHTML = `<span style="color:#fca5a5;">Veuillez saisir un montant valide.</span>`;
+        return;
+      }
+
+      const rule = countryRules[countryCode];
+      const vatAmount = Math.round(amountHT * (rule.vat / 100));
+      const amountTTC = amountHT + vatAmount;
+      const timestamp = new Date().toISOString();
+
+      const rawData = `${countryCode}|${sectorCode}|${label}|${amountTTC}|${timestamp}`;
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(rawData));
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+      erpState.totalSales += amountTTC;
+      if (label.toLowerCase().includes("stock")) {
+        erpState.stockCount += 1;
+      } else if (erpState.stockCount > 0) {
+        erpState.stockCount -= 1;
+      }
+
+      erpState.transactions.unshift({
+        label: `${label} (${sectorCode.toUpperCase()})`,
+        amount: amountTTC,
+        hash: hashHex.substring(0, 12) + "..." + hashHex.slice(-4),
+        status: "SCELLÉ"
+      });
+
+      localStorage.setItem("ubuk_erp_state", JSON.stringify(erpState));
+      renderLiveDashboard();
+
+      out.style.display = "block";
+      out.innerHTML = `
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:4px;">✅ ÉCRITURE COMPTABLE SCELLÉE (${rule.accounting})</div>
+        <div><strong>Entité :</strong> ${sectorCode.toUpperCase()} (${rule.name})</div>
+        <div><strong>Libellé :</strong> ${label}</div>
+        <div><strong>Montant HT :</strong> ${amountHT.toLocaleString()} ${rule.currency} | <strong>TVA (${rule.vat}%) :</strong> ${vatAmount.toLocaleString()} ${rule.currency}</div>
+        <div><strong>Total TTC :</strong> ${amountTTC.toLocaleString()} ${rule.currency}</div>
+        <div style="margin-top:6px; color:#a7f3d0;"><strong>Empreinte SHA-256 :</strong><br>${hashHex}</div>
+      `;
+    }
+
+    updateERP();
+  </script>
+</body>
+</html>
+
     
