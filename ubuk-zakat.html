@@ -318,14 +318,21 @@
     }
 
     function verserZakat() {
-          function enregistrerAsnaf() {
+        
+        function enregistrerAsnaf() {
       const nom = document.getElementById('in-benef-nom').value.trim();
       const cat = document.getElementById('in-asnaf').value;
       if (!nom) { parler('Veuillez saisir le nom du bénéficiaire.'); return; }
       const ref = 'ASN-' + Math.floor(100000 + Math.random() * 900000);
       document.getElementById('in-benef-nom').value = '';
       parler('Dossier ' + ref + ' enregistré pour ' + nom + ' dans la catégorie ' + cat + '.');
-          }
+    }
+
+    calculerZakat();
+  </script>
+</body>
+</html>
+
       
       if (montantZakatActuel <= 0) {
         parler('Votre patrimoine net est inférieur au Nisab de 85 grammes d’or. Vous pouvez effectuer une Sadaqah ou un don Waqf libre.');
