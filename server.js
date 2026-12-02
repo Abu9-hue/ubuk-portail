@@ -196,7 +196,30 @@ app.get('/api/audit', (req, res) => {
         releves_blocs: db.releves_blocs.slice(0, 10)
     });
 });
+// 6. PASSERELLE USSD INTERACTIVE (AFRICA'S TALKING *150*7711#)
+app.post('/api/ussd', (req, res) => {
+  const { sessionId, phoneNumber, text } = req.body;
+  const steps = text ? text.split('*') : [];
+  let response = '';
 
+  if (!text || text === '') {
+    response = `CON UBUK.ONE (0% Riba)\n1. Solde & Cantons\n2. Cotiser SILC/Falah\n3. Don Zakat/Sadaqah\n4. Sequestre Buraq`;
+  } else if (text === '1') {
+    const hash = crypto.createHash('sha256').update(`${sessionId}|${phoneNumber}`).digest('hex').slice(0, 12).toUpperCase();
+    response = `END Compte actif (${phoneNumber}).\nRecu SHA-256: #${hash}`;
+  } else if (steps[0] === '2' && steps.length === 1) {
+    response = `CON Montant cotisation (FCFA) :`;
+  } else if (steps[0] === '2' && steps.length === 2) {
+    const hash = crypto.createHash('sha256').update(`${sessionId}|${steps[1]}`).digest('hex').slice(0, 12).toUpperCase();
+    response = `END Cotisation ${steps[1]} FCFA enregistree.\nPreuve SHA-256: #${hash}`;
+  } else {
+    response = `END Operation UBUK enregistree. Merci.`;
+  }
+
+  res.set('Content-Type', 'text/plain');
+  res.send(response);
+});
+        
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => console.log(`✅ UBUK PAY / Latif Connect actif sur le port ${PORT}`));
