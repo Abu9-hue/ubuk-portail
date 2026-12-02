@@ -145,7 +145,12 @@
       const amount = Math.round(Number(document.getElementById("amt").value));
       const accountType = document.getElementById("mode").value;
       const customerName = document.getElementById("donor").value.trim() || "Bienfaiteur Bourse des Talents";
-
+    const phone = document.getElementById("phone").value.trim();
+      if (!/^6\d{8}$/.test(phone)) {
+      out.innerHTML = "<p style='color:red;'>Veuillez entrer un numéro valide à 9 chiffres (ex: 677000000).</p>";
+      return;
+    }
+  
       out.style.display = "block";
 
       if (!amount || amount < 100) {
