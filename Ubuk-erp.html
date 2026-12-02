@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UBUK.ERP • Gestion Intégrée de l'Alvéole Souveraine</title>
+  <style>
+    :root {
+      --green-dark: #163020;
+      --green-mid: #234732;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --cream: #f8f5ec;
+      --card-bg: #ffffff;
+      --text-dark: #1c2822;
+      --text-muted: #5a6b61;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--text-dark);
+      padding-bottom: 85px;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: #fff;
+      padding: 18px 16px 14px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 28px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand h1 { font-size: 16px; color: var(--gold); letter-spacing: 0.5px; }
+    .brand p { font-size: 11px; color: #e2e8f0; }
+
+    .lang-pill {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--gold-light);
+    }
+
+    .sub-banner {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      text-align: center;
+      color: var(--gold-light);
+      letter-spacing: 0.4px;
+    }
+
+    /* STATS BAR */
+    .section-title {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 14px 0 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 0 12px;
+    }
+
+    .kpi-card {
+      background: #efe6cf;
+      border: 1px solid #d5c396;
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .kpi-card.highlight {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .kpi-label { font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+    .kpi-val { font-size: 13px; font-weight: 800; margin-top: 3px; color: var(--green-dark); }
+    .kpi-card.highlight .kpi-val { color: var(--gold); }
+
+    /* MAIN CONTAINER */
+    .container { padding: 14px 12px; max-width: 720px; margin: 0 auto; }
+
+    /* CONFIGURATEUR PAYS & ACTIVITÉ */
+    .config-box {
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(22, 48, 32, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .config-box h2 {
+      font-size: 14px;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fdfcf9;
+      color: var(--text-dark);
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* BADGE JURIDIQUE & FISCAL DYNAMIQUE */
+    .legal-banner {
+      margin-top: 12px;
+      background: #eef5f0;
+      border-left: 4px solid var(--green-dark);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .legal-banner strong { color: var(--green-dark); }
+    .legal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      background: var(--green-dark);
+      color: var(--gold-light);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* MODULES MÉTIERS DYNAMIQUES */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .module-card {
+      background: var(--card-bg);
+      border: 1px solid #e2d9c2;
+      border-radius: 10px;
+      padding: 12px;
+      transition: transform 0.15s;
+    }
+
+    .module-card h3 {
+      font-size: 13px;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+    }
+
+    .module-card p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* SIMULATEUR DE TRANSACTION & REÇU SHA-256 */
+    .tx-box {
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--gold);
+    }
+
+    .tx-box h3 { color: var(--gold); font-size: 14px; margin-bottom: 10px; }
+    .tx-box label { color: var(--gold-light); }
+
+    .btn-gold {
+      width: 100%;
+      padding: 12px;
+      background: var(--gold);
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 13px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+
+    .receipt-out {
+      display: none;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed var(--gold);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--green-dark);
+      border-top: 2px solid var(--gold);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE SOUVERAIN -->
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🐝</div>
+        <div>
+          <h1>UBUK.ERP • ALVÉOLE SOUVERAINE</h1>
+          <p>Gestion Intégrée Multi-Pays & Multi-Secteurs</p>
+        </div>
+      </div>
+      <div class="lang-pill">FR active | EN | AR</div>
+    </div>
+    <div class="sub-banner">
+      COMPTE 10. C9-ERP • 0 % RIBĀ • USSD *150*7711# • OFFLINE-READY • SHA-256
+    </div>
+  </header>
+
+  <!-- TRIPLE BOTTOM LINE -->
+  <div class="section-title">TRIPLE BOTTOM LINE (IMPACT MISÉRICORDE)</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Structures</div>
+      <div class="kpi-val">1 250+</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Reçus SHA-256</div>
+      <div class="kpi-val">14 500</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Qard Hasan</div>
+      <div class="kpi-val">92 %</div>
+    </div>
+    <div class="kpi-card highlight">
+      <div class="kpi-label">Audit Fiscal</div>
+      <div class="kpi-val">100 %</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. PARAMÉTRAGE PAYS & SECTEUR D'ACTIVITÉ -->
+    <div class="config-box">
+      <h2>⚖️ 1. Configuration Juridique, Fiscale & Métier</h2>
+      
+      <div class="form-grid">
+        <div>
+          <label for="country">Pays / Juridiction Fiscale</label>
+          <select id="country" onchange="updateERP()">
+            <option value="CM">🇨🇲 Cameroun (CEMAC • XAF)</option>
+            <option value="CI">🇨🇮 Côte d'Ivoire (UEMOA • XOF)</option>
+            <option value="SN">🇸🇳 Sénégal (UEMOA • XOF)</option>
+            <option value="GA">🇬🇦 Gabon (CEMAC • XAF)</option>
+            <option value="CD">🇨🇩 RD Congo (OHADA • CDF/USD)</option>
+            <option value="MA">🇲🇦 Maroc (CGNC • MAD)</option>
+            <option value="FR">🇫🇷 France / UE (PCG • EUR)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sector">Type d'Entité / Activité</label>
+          <select id="sector" onchange="updateERP()">
+            <option value="boutique">🏪 Boutique & Commerce de détail</option>
+            <option value="ecole">🎓 École, Institut & Université</option>
+            <option value="emf">🏦 Établissement de Microfinance (EMF)</option>
+            <option value="banque">🏛️ Banque & Finance Participative (0% Ribā)</option>
+            <option value="pme">🛠️ PME, Artisanat & Industrie</option>
+            <option value="coop">🤝 Coopérative, SILC & Tontine</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- RÉSUMÉ JURIDIQUE & COMPTABLE DYNAMIQUE -->
+      <div class="legal-banner" id="legal-info">
+        <!-- Rempli automatiquement par JavaScript -->
+      </div>
+    </div>
+
+    <!-- 2. MODULES MÉTIERS ADAPTÉS AU SECTEUR CHOISI -->
+    <div class="section-title" style="text-align:left; margin-left:2px;">📦 2. MODULES OPÉRATIONNELS ACTIVÉS</div>
+    <div class="modules-grid" id="modules-container">
+      <!-- Rempli automatiquement par JavaScript -->
+    </div>
+
+    <!-- 3. JOURNAL COMPTABLE & GÉNÉRATEUR DE REÇU SHA-256 -->
+    <div class="tx-box">
+      <h3>🔐 3. Enregistrement Comptable & Scellement SHA-256</h3>
