@@ -107,5 +107,85 @@
         <div id="audit-list" class="max-h-40 overflow-y-auto divide-y divide-slate-200 text-xs"></div>
       </div>
     </section>
+  <script>
+    let mediaRecorder = null, audioChunks = [];
 
-  </main>
+    function presetOp(label) {
+      document.getElementById('pay-motif').value = label;
+      document.getElementById('pay-status').textContent = 'Mode sélectionné : ' + label;
+    }
+
+    function setLang(l) {
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    }
+
+    async function lancerPaiement() {
+      const st = document.getElementById('pay-status');
+      st.textContent = 'Connexion au moteur CinetPay & Cantonnement...';
+      try {
+        const res = await fetch('/api/pay/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bloc: document.getElementById('pay-bloc').value,
+            motif: document.getElementById('pay-motif').value,
+            beneficiaire: document.getElementById('pay-benef').value,
+            montant: document.getElementById('pay-montant').value,
+            telephone: document.getElementById('pay-tel').value
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.payment_url) {
+          st.textContent = '✔ Lien sécurisé généré (' + data.transaction_id + ')';
+          window.open(data.payment_url, '_blank');
+          chargerAudit();
+        } else {
+          st.textContent = '⚠ ' + (data.error || 'Vérifiez le montant (min 100 FCFA)');
+        }
+      } catch (e) {
+        st.textContent = '⚠ Erreur réseau serveur';
+      }
+    }
+
+    async function toggleVocal() {
+      const btn = document.getElementById('btn-record'), st = document.getElementById('voice-status');
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream); audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          await fetch('/api/voice/note', { method: 'POST', headers: { 'x-bloc': document.getElementById('pay-bloc').value, 'x-tel': document.getElementById('pay-tel').value }, body: blob });
+          st.textContent = '✔ Note vocale scellée sur le serveur';
+          chargerAudit();
+        };
+        mediaRecorder.start();
+        btn.textContent = '■ ARRÊTER L’ENREGISTREMENT';
+      } else {
+        mediaRecorder.stop();
+        btn.textContent = '● APPUYER POUR PARLER';
+      }
+    }
+
+    async function chargerAudit() {
+      try {
+        const res = await fetch('/api/audit');
+        const data = await res.json();
+        document.getElementById('val-sequestre').textContent = data.totaux.sequestre_tiers_xaf.toLocaleString() + ' FCFA';
+        document.getElementById('val-fonctionnement').textContent = data.totaux.fonctionnement_xaf.toLocaleString() + ' FCFA';
+        document.getElementById('audit-list').innerHTML = data.transactions.slice(0, 8).map(t => `
+          <div class="py-1.5">
+            <strong>${t.transaction_id}</strong> • ${t.montant_total} FCFA (${t.statut})
+            <div class="text-[10px] text-slate-500 font-mono">SHA-256: ${t.empreinte_recu || 'En attente'}</div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    chargerAudit();
+  </script>
+</body>
+</html>
+
+  
