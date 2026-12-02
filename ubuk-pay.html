@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.PAY • Core ATM & Latif Connect</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-[#f7f3e8] text-[#1a2e26] min-h-screen font-sans pb-8">
+
+  <!-- BANDEAU SUPÉRIEUR CORE ATM -->
+  <header class="bg-[#063b2c] text-white border-b-4 border-[#c59b27] px-4 py-3.5 shadow-md">
+    <div class="max-w-4xl mx-auto flex justify-between items-center gap-2">
+      <div class="flex items-center gap-2.5">
+        <a href="https://vercel.app" class="bg-[#c59b27] text-[#063b2c] font-extrabold text-xs px-2.5 py-1.5 rounded-lg">← HUB</a>
+        <div>
+          <h1 class="text-lg md:text-xl font-extrabold text-[#f4d06f] tracking-wide">UBUK.PAY • CORE ATM</h1>
+          <div class="text-[11px] text-emerald-100">BAY' AṢ-ṢARF : ZÉRO WAQT • USSD *150*7711#</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="ubuk-lens.html" class="bg-[#04281e] border border-[#c59b27] text-[#f4d06f] text-xs font-bold px-2.5 py-1.5 rounded-lg">📷 LENS</a>
+        <select id="lang-select" onchange="setLang(this.value)" class="bg-[#04281e] text-white border border-[#c59b27]/60 text-xs rounded-lg p-1.5">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-4 space-y-5">
+
+    <!-- COMPTEURS CANTONNÉS EN DIRECT -->
+    <section class="grid grid-cols-2 gap-3">
+      <div class="bg-[#063b2c] text-white p-3.5 rounded-2xl border-2 border-[#c59b27] shadow-sm">
+        <span class="text-[11px] uppercase text-[#f4d06f] block">Compte Séquestre Tiers</span>
+        <strong id="val-sequestre" class="text-lg md:text-xl font-extrabold">0 FCFA</strong>
+      </div>
+      <div class="bg-white text-[#063b2c] p-3.5 rounded-2xl border-2 border-[#c59b27] shadow-sm">
+        <span class="text-[11px] uppercase text-slate-500 block">Fonctionnement & Audit</span>
+        <strong id="val-fonctionnement" class="text-lg md:text-xl font-extrabold">0 FCFA</strong>
+      </div>
+    </section>
+
+    <!-- CLAVIER ATM 10 TOUCHES LED -->
+    <section class="bg-white border-2 border-[#c59b27]/70 rounded-2xl p-4 shadow-sm">
+      <div class="text-center text-[11px] font-extrabold uppercase tracking-wider text-[#063b2c] mb-3">
+        — CLAVIER ATM UNIVERSEL (10 TOUCHES LED • 0 % RIBĀ) —
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold">
+        <button onclick="presetOp('Dépôt Épargne SILC')" class="bg-[#063b2c] text-[#f4d06f] py-2.5 px-2 rounded-xl border border-[#c59b27]">1. Dépôt CICO</button>
+        <button onclick="presetOp('Retrait Guichet')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">2. Retrait</button>
+        <button onclick="presetOp('Transfert P2P')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">3. Transfert</button>
+        <button onclick="presetOp('Zakāh / Ṣadaqah')" class="bg-[#063b2c] text-[#f4d06f] py-2.5 px-2 rounded-xl border border-[#c59b27]">4. Zakāh</button>
+        <button onclick="presetOp('Waqf Pérenne')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">5. Waqf</button>
+        <button onclick="presetOp('Prêt Honneur Qarḍ Ḥasan')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">6. Qarḍ Ḥasan</button>
+        <button onclick="presetOp('Cotisation Falah Takaful')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">7. Falah</button>
+        <button onclick="presetOp('Séquestre Buraq')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">8. Buraq</button>
+        <button onclick="presetOp('Change Bay aṣ-Ṣarf')" class="bg-[#063b2c] text-white py-2.5 px-2 rounded-xl border border-[#c59b27]/50">9. Ṣarf FX</button>
+        <a href="tel:*150*7711%23" class="bg-[#c59b27] text-[#063b2c] py-2.5 px-2 rounded-xl text-center font-extrabold">0. *150*7711#</a>
+      </div>
+    </section>
+    <!-- 1. ENCAISSEMENT & CANTONNEMENT CINETPAY -->
+    <section class="bg-white border border-[#063b2c]/20 rounded-2xl p-4 shadow-sm space-y-3">
+      <h2 id="t-pay-title" class="font-bold text-[#063b2c] text-sm">1. Encaissement & Cantonnement Immédiat</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Bloc / Quartier (Douala)</label>
+          <input type="text" id="pay-bloc" value="Akwa II" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Objet de l'Opération</label>
+          <input type="text" id="pay-motif" value="Dépôt Épargne SILC" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-[#063b2c]" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Bénéficiaire / Canton</label>
+          <input type="text" id="pay-benef" placeholder="Ex: Alvéole SILC Akwa II" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Montant (FCFA)</label>
+          <input type="number" id="pay-montant" value="2500" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-[#063b2c]" />
+        </div>
+      </div>
+      <input type="tel" id="pay-tel" placeholder="Téléphone du payeur (ex: 679705038)" class="w-full border border-slate-300 rounded-lg p-2 text-xs" />
+      <button id="t-btn-pay" onclick="lancerPaiement()" class="w-full bg-[#063b2c] hover:bg-[#09523d] text-[#f4d06f] font-extrabold py-2.5 rounded-xl text-xs uppercase shadow">
+        Valider & Générer Reçu SHA-256
+      </button>
+      <div id="pay-status" class="text-xs font-semibold text-emerald-800"></div>
+    </section>
+
+    <!-- 2. LATIF VOICE & JOURNAL D'AUDIT SHA-256 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white border border-[#063b2c]/20 rounded-2xl p-4 shadow-sm text-center space-y-2.5">
+        <h2 id="t-voc-title" class="font-bold text-[#063b2c] text-sm">2. Latif Voice (Note Vocale Terrain)</h2>
+        <button id="btn-record" onclick="toggleVocal()" class="w-full bg-[#c59b27] text-[#063b2c] font-extrabold py-2.5 rounded-xl text-xs">
+          ● APPUYER POUR PARLER
+        </button>
+        <div id="voice-status" class="text-xs text-slate-500">Enregistrement vocal chiffré prêt</div>
+      </div>
+
+      <div class="bg-white border border-[#063b2c]/20 rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="flex justify-between items-center">
+          <h2 id="t-aud-title" class="font-bold text-[#063b2c] text-sm">3. Journal d'Audit SHA-256</h2>
+          <button onclick="chargerAudit()" class="text-[11px] bg-[#063b2c] text-[#f4d06f] px-2 py-0.5 rounded">↻ Actualiser</button>
+        </div>
+        <div id="audit-list" class="max-h-40 overflow-y-auto divide-y divide-slate-200 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
