@@ -341,10 +341,58 @@
     function creerCours() {
       const t = document.getElementById("cls-titre").value.trim();
       const tarif = document.getElementById("cls-tarif").value.trim() || "Tarif libre formateur";
+        function renderCatalogue() {
+      const zone = document.getElementById("dev-biblio").value;
+      const passLbl = document.getElementById("pass-price-lbl");
+
+      let unitPrice = "200 FCFA / 0,30 $ (15 ⭐ Stars)";
+      if (zone === "EUR") {
+        passLbl.innerHTML = `
+          📥 <strong>Pass Téléchargement :</strong> 9,90 € EUR / mois (100 ⭐ Stars / unité)<br>
+          🎓 <strong>Pass Formation (x2) :</strong> 19,80 € EUR / mois (15,80 € Formateur + 4,00 € Plateforme)
+        `;
+        unitPrice = "1,99 € EUR (100 ⭐ Stars)";
+      } else if (zone === "USD") {
+        passLbl.innerHTML = `
+          📥 <strong>Pass Téléchargement :</strong> 10,90 $ USD / mois (100 ⭐ Stars / unité)<br>
+          🎓 <strong>Pass Formation (x2) :</strong> 21,80 $ USD / mois (17,40 $ Formateur + 4,40 $ Plateforme)
+        `;
+        unitPrice = "1,99 $ USD (100 ⭐ Stars)";
+      } else {
+        passLbl.innerHTML = `
+          📥 <strong>Pass Téléchargement :</strong> 500 FCFA / mois (15 ⭐ Stars / unité)<br>
+          🎓 <strong>Pass Formation (x2) :</strong> 1 000 FCFA (750 + 250 frais) ou 1 250 FCFA (1 000 + 250 frais) / mois
+        `;
+      }
+
+      document.getElementById("catalogue-list").innerHTML = mediaItems.map(m => `
+        <div class="book-row">
+          <div style="font-size:10px; color:var(--gd); font-weight:700;">${m.type} • ${m.source}</div>
+          <strong style="font-size:12.5px;">${m.titre}</strong>
+          <div class="dl-bar">
+            <button class="btn-free" onclick="telechargerMedia('${m.titre.replace(/'/g, "\\'")}', 'GRATUIT (Extrait Zone Blanche)')">⬇️ Gratuit (Extrait)</button>
+            <button class="btn-paid" onclick="telechargerMedia('${m.titre.replace(/'/g, "\\'")}', '${unitPrice}')">⭐ ${unitPrice}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    renderCatalogue();
+
+    async function telechargerMedia(titre, formule) {
+      const stamp = new Date().toISOString();
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(titre + "|" + formule + "|" + stamp));
+      const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
+      alert(`✅ Ressource : ${titre}\nTarif : ${formule}\nReçu SHA-256 : ${hash}...\nPrêt pour lecture hors-ligne sur votre Tablette Kalam.`);
+    }
+
+    function creerCours() {
+      const t = document.getElementById("cls-titre").value.trim();
+      const tarif = document.getElementById("cls-tarif").value.trim() || "Tarif libre formateur";
       if (!t) return;
       const code = "CLS-" + Math.floor(1000 + Math.random() * 9000);
       document.getElementById("cls-out").innerHTML = `✅ Salle « <strong>${t}</strong> » créée (Tarif formateur : <strong>${tarif}</strong>) ! Code d'accès : <strong>${code}</strong>`;
     }
+    
 
     genererModeleFractal();
   </script>
