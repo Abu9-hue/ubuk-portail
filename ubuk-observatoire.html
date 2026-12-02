@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UBUK.OBSERVATOIRE • Radar Économique & Transparence 24/7</title>
+  <style>
+    :root {
+      --bg: #021f17;
+      --hdr: #0f2b20;
+      --crd: #09261d;
+      --gd: #d4af37;
+      --gd-light: #f3e5ab;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--txt); padding-bottom: 85px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+
+    /* HEADER MAQUETTE */
+    header { background: linear-gradient(135deg, #0b241b, #163b2d); border-bottom: 2.5px solid var(--gd); padding: 14px 12px 10px; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .bee-logo { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--gd); background: rgba(212,175,55,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .brand h1 { font-size: 15px; color: var(--gd); letter-spacing: 0.4px; }
+    .brand p { font-size: 11px; color: var(--gd-light); }
+    .ussd-pill { background: rgba(0,0,0,0.4); border: 1px solid var(--gd); color: var(--gd-light); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .sub-strip { margin-top: 8px; background: rgba(0,0,0,0.3); padding: 5px 8px; border-radius: 6px; text-align: center; font-size: 10px; color: var(--gd-light); letter-spacing: 0.3px; }
+
+    /* 4 KPI MAQUETTE */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+    .kpi { background: #e9dec0; color: #163020; border: 1px solid var(--gd); border-radius: 8px; padding: 8px 4px; text-align: center; }
+    .kpi.dark { background: var(--crd); color: var(--txt); }
+    .kpi small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+    .kpi strong { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .kpi.dark strong { color: var(--gd); }
+
+    /* TICKER COMMODITÉS */
+    .ticker { display: flex; gap: 10px; overflow-x: auto; background: #061712; border: 1px solid rgba(212,175,55,0.35); padding: 7px 10px; border-radius: 8px; font-size: 11px; margin-bottom: 12px; white-space: nowrap; }
+    .ticker strong { color: var(--gd); }
+
+    /* NAVIGATION DES 5 MODULES FUSIONNÉS */
+    .nav-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 14px; }
+    .tab-btn { background: var(--crd); color: var(--gd-light); border: 1px solid rgba(212,175,55,0.4); border-radius: 8px; padding: 8px 4px; font-size: 10.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .tab-btn.active { background: var(--gd); color: #0a1f18; border-color: var(--gd); }
+
+    .sec { display: none; }
+    .sec.active { display: block; }
+
+    /* CARTES & FORMULAIRES */
+    .card { background: var(--crd); border: 1px solid rgba(212,175,55,0.35); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .card h2 { font-size: 14px; color: var(--gd); margin-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input, select { width: 100%; padding: 9px; background: #04140f; border: 1px solid rgba(212,175,55,0.4); border-radius: 7px; color: #fff; font-size: 12.5px; margin-bottom: 8px; }
+    .btn-gd { width: 100%; padding: 10px; background: var(--gd); color: #092018; font-weight: 800; border: none; border-radius: 7px; cursor: pointer; font-size: 12.5px; }
+    .btn-sm { padding: 6px 10px; background: #0f382b; color: var(--gd-light); border: 1px solid var(--gd); border-radius: 6px; font-size: 11px; cursor: pointer; }
+
+    /* TABLEAUX NOTATION */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; }
+    th { color: var(--gd); background: rgba(0,0,0,0.25); }
+    .bdg { padding: 2px 6px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .inv { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .spec { background: rgba(234,179,8,0.2); color: #fde047; }
+    .risk { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .nr { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+    /* KALAM CANVAS */
+    canvas { width: 100%; background: #030e0b; border: 1px solid var(--gd); border-radius: 8px; display: block; }
+    #voice-canvas { height: 95px; margin-bottom: 8px; }
+    #kalam-board { height: 160px; touch-action: none; }
+
+    /* FOOTER & BOTTOM NAV */
+    .legal-foot { text-align: center; font-size: 10px; color: var(--gd-light); padding: 10px; opacity: 0.85; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #081c15; border-top: 2px solid var(--gd); display: flex; justify-content: space-around; padding: 7px 4px; z-index: 100; }
+    .nav-item { color: #cbd5e1; text-decoration: none; font-size: 10px; text-align: center; }
+    .nav-item.active { color: var(--gd); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="top-row">
+        <div class="brand">
+          <div class="bee-logo">🐝</div>
+          <div>
+            <h1>UBUK.OBSERVATOIRE • RADAR</h1>
+            <p>Économique & Transparence Souveraine 24/7</p>
+          </div>
+        </div>
+        <a href="tel:*150*7711%23" class="ussd-pill">*150*7711#</a>
+      </div>
+      <div class="sub-strip">
+        54 MINISTÈRES • ANTI-CONFLIT • 5 ABEILLES (450+ LANGUES) • PRESSE • KALAM & RASM
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- 4 KPI DE LA MAQUETTE -->
+    <div class="kpi-grid">
+      <div class="kpi"><small>Marchés Suivis</small><strong>1 420</strong></div>
+      <div class="kpi"><small>Prix Relevés</small><strong>89 400</strong></div>
+      <div class="kpi"><small>Alertes Conflit</small><strong>0</strong></div>
+      <div class="kpi dark"><small>Audits SHA-256</small><strong>100 %</strong></div>
+    </div>
+
+    <!-- BANDEAU COTATIONS EN DIRECT -->
+    <div class="ticker">
+      <span>🪙 OR (XAU) : <strong>4 054 $</strong></span>
+      <span>🍫 CACAO DOUALA : <strong>3 450 FCFA/kg</strong></span>
+      <span>🛢️ BRENT : <strong>98.32 $</strong></span>
+      <span>🛡️ CHAÎNE ANTI-CONFLIT : <strong>VÉRIFIÉE SHA-256</strong></span>
+    </div>
+
+    <!-- MENU DES 5 PAGES FUSIONNÉES -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="openTab('notation', this)">🏛️ 54 MinFi</button>
+      <button class="tab-btn" onclick="openTab('commodities', this)">⛏️ Ressources</button>
+      <button class="tab-btn" onclick="openTab('abeilles', this)">🐝 5 Abeilles</button>
+      <button class="tab-btn" onclick="openTab('presse', this)">🎙️ Presse</button>
+      <button class="tab-btn" onclick="openTab('kalam', this)">📜 Kalam-Rasm</button>
+    </div>
+
+    <!-- MODULE 1 : NOTATION DES 54 MINISTÈRES & AGENCES (notation.html) -->
+    <div id="tab-notation" class="sec active">
+      <div class="card">
+        <h2>🏛️ Audit Souverain des 54 Ministères des Finances</h2>
+        <div class="grid-2">
+          <input type="text" id="q-minfi" placeholder="Rechercher un pays ou ministère..." oninput="renderMinfi()">
+          <select id="reg-minfi" onchange="renderMinfi()">
+            <option value="ALL">Toutes les zones (54 États)</option>
+            <option value="CEMAC">Zone CEMAC</option>
+            <option value="UEMOA">Zone UEMOA</option>
+            <option value="CEDEAO">CEDEAO</option>
+            <option value="NORD">Afrique du Nord</option>
+            <option value="EST">Afrique de l'Est</option>
+            <option value="SADC">Afrique Australe (SADC)</option>
+          </select>
+        </div>
+        <select id="stat-minfi" onchange="renderMinfi()">
+          <option value="ALL">Tous les statuts de notation</option>
+          <option value="INV">Qualité Investissement</option>
+          <option value="SPEC">Spéculatif</option>
+          <option value="RISK">Risque Élevé</option>
+          <option value="NR">Non Noté (Big Three)</option>
+        </select>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Pays / Ministère</th><th>Zone</th><th>Moody's</th><th>S&P</th><th>Fitch</th><th>Note UBUK</th><th>Statut</th></tr>
+            </thead>
+            <tbody id="tbody-minfi"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚖️ Audit des Agences de Notation (Africaines & Mondiales)</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Agence</th><th>Ancrage</th><th>Biais / Évaluation UBUK</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. AfCRA (Union Africaine)</strong></td><td>Panafricain</td><td><span class="bdg inv">Souverain • Référence</span></td></tr>
+              <tr><td><strong>2. Bloomfield Investment</strong></td><td>Abidjan (UEMOA)</td><td><span class="bdg inv">Ancrage Local Fort</span></td></tr>
+              <tr><td><strong>3. GCR Ratings</strong></td><td>Johannesburg / Lagos</td><td><span class="bdg inv">Couverture Continentale</span></td></tr>
+              <tr><td><strong>4. Big Three (Moody's/S&P/Fitch)</strong></td><td>New York / Londres</td><td><span class="bdg spec">Biais de Perception Élevé</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2 : MATIÈRES PREMIÈRES & ANTI-CONFLIT (commodities.html) -->
+    <div id="tab-commodities" class="sec">
+      <div class="card">
+        <h2>⛏️ Certification de Lot Anti-Conflit (Proximité Zones de Guerre)</h2>
