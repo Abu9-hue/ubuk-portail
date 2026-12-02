@@ -320,14 +320,7 @@
     function verserZakat() {
         
 
-          function enregistrerAsnaf() {
-      const nom = document.getElementById('in-benef-nom').value.trim();
-      const cat = document.getElementById('in-asnaf').value;
-      if (!nom) { parler('Veuillez saisir le nom du bénéficiaire.'); return; }
-      const ref = 'ASN-' + Math.floor(100000 + Math.random() * 900000);
-      document.getElementById('in-benef-nom').value = '';
-      parler('Dossier ' + ref + ' enregistré pour ' + nom + ' dans la catégorie ' + cat + '.');
-          }
+          
       
   
     
@@ -363,8 +356,18 @@
     function ecouterZakat() {
       parler('Simulateur Zakāh 4 écoles actif. Selon l’école ' + ecoleActive + ', votre Zakāh due est de ' + montantZakatActuel.toLocaleString('fr-FR') + ' Francs CFA, reversée à cent pour cent sans frais.');
     }
-
+    function enregistrerAsnaf() {
+      const nom = document.getElementById('in-benef-nom').value.trim();
+      const cat = document.getElementById('in-asnaf').value;
+      if (!nom) { parler('Veuillez saisir le nom du bénéficiaire.'); return; }
+      const ref = 'ASN-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('in-benef-nom').value = '';
+      parler('Dossier ' + ref + ' enregistré pour ' + nom + ' dans la catégorie ' + cat + '.');
+          }
+          
     calculerZakat();
   </script>
 </body>
 </html>
+    
+    
