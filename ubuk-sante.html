@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UBUK.SANTÉ • Mutuelle Takaful, openIMIS, Pharmacopée & Drones Buraq</title>
+  <style>
+    :root {
+      --bg: #021f17;
+      --crd: #09261d;
+      --gd: #d4af37;
+      --gd-light: #f3e5ab;
+      --txt: #f8fafc;
+      --em: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d4af37' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23d4af37' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+      color: var(--txt);
+      padding-bottom: 85px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 0 12px; }
+
+    /* HEADER MAQUETTE */
+    header { background: linear-gradient(135deg, #0b241b, #163b2d); border-bottom: 2.5px solid var(--gd); padding: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .bee-logo { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--gd); background: rgba(212,175,55,0.15); display: flex; align-items: center; justify-content: center; font-size: 21px; }
+    .brand h1 { font-size: 14.5px; color: var(--gd); }
+    .brand p { font-size: 10px; color: var(--gd-light); }
+    .ussd-pill { background: rgba(0,0,0,0.4); border: 1px solid var(--gd); color: var(--gd-light); padding: 4px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 700; text-decoration: none; }
+    .sub-strip { margin-top: 8px; background: rgba(0,0,0,0.3); padding: 5px 8px; border-radius: 6px; text-align: center; font-size: 9.5px; color: var(--gd-light); }
+
+    /* KPI TRIPLE BOTTOM LINE */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+    .kpi { background: #e9dec0; color: #163020; border: 1px solid var(--gd); border-radius: 8px; padding: 7px 4px; text-align: center; }
+    .kpi.dark { background: var(--crd); color: var(--txt); }
+    .kpi small { display: block; font-size: 8.5px; font-weight: 700; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 12.5px; font-weight: 800; margin-top: 2px; }
+    .kpi.dark strong { color: var(--gd); }
+
+    /* ONGLETS */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .tab-btn { background: var(--crd); color: var(--gd-light); border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 8px 4px; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center; }
+    .tab-btn.active { background: var(--gd); color: #092018; }
+    .sec { display: none; }
+    .sec.active { display: block; }
+
+    /* CARTES & FORMULAIRES */
+    .card { background: rgba(9, 38, 29, 0.94); border: 1px solid rgba(212,175,55,0.4); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .card h2 { font-size: 13.5px; color: var(--gd); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input, select, textarea { width: 100%; padding: 9px; background: #04140f; border: 1px solid rgba(212,175,55,0.45); border-radius: 8px; color: #fff; font-size: 12px; margin-bottom: 8px; }
+    .btn-gd { width: 100%; padding: 10px; background: var(--gd); color: #092018; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .btn-sm { padding: 6px 9px; background: #0f382b; color: var(--gd-light); border: 1px solid var(--gd); border-radius: 6px; font-size: 10.5px; cursor: pointer; }
+    .out-box { display: none; margin-top: 9px; padding: 10px; background: #04140f; border: 1px dashed var(--gd); border-radius: 8px; font-size: 11.5px; line-height: 1.5; word-break: break-all; }
+    video#lens-sante-cam { width: 100%; height: 165px; background: #000; border: 1px solid var(--gd); border-radius: 8px; object-fit: cover; display: none; margin-bottom: 8px; }
+
+    .legal-foot { text-align: center; font-size: 10px; color: var(--gd-light); padding: 10px; opacity: 0.85; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #081c15; border-top: 2px solid var(--gd); display: flex; justify-content: space-around; padding: 7px 4px; z-index: 100; }
+    .nav-item { color: #cbd5e1; text-decoration: none; font-size: 10px; text-align: center; }
+    .nav-item.active { color: var(--gd); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="bee-logo">⚕️</div>
+          <div>
+            <h1>UBUK.SANTÉ • BOUCLIER TAKAFUL</h1>
+            <p>openIMIS • UBUK.LENS • Pharmacopée Locale &amp; Drones Buraq</p>
+          </div>
+        </div>
+        <a href="tel:*150*7711%23" class="ussd-pill">*150*7711#</a>
+      </div>
+      <div class="sub-strip">
+        CANTONS 04. TAKAFUL / 05. ṢADAQAH • 80 % SOLIDARITÉ / 20 % FRAIS • 0 % RIBĀ • SHA-256
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="kpi-grid">
+      <div class="kpi"><small>Bénéficiaires</small><strong>85 400+</strong></div>
+      <div class="kpi"><small>Prestations</small><strong>142,5M FCFA</strong></div>
+      <div class="kpi"><small>Prises Charge</small><strong>312 / j</strong></div>
+      <div class="kpi dark"><small>Audit SHA-256</small><strong>100 % ACTIF</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openSanteTab('lens', this)">📷 UBUK.LENS</button>
+      <button class="tab-btn" onclick="openSanteTab('pharma', this)">🌿 Pharmacopée</button>
+      <button class="tab-btn" onclick="openSanteTab('openimis', this)">🏥 openIMIS</button>
+      <button class="tab-btn" onclick="openSanteTab('buraq', this)">🚁 Drones &amp; Cmd</button>
+    </div>
+
+    <!-- ONGLET 1 : PRÉ-DIAGNOSTIC OPTIQUE UBUK.LENS -->
+    <div id="tab-lens" class="sec active">
+      <div class="card">
+        <h2>
+          <span>📷 Pré-Diagnostic Optique (UBUK.LENS • Biométrie L1)</span>
+          <span style="font-size:10px; color:#6ee7b7;">ORIENTATION</span>
+        </h2>
+        <p style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
+          Relevé optique préliminaire (teint conjonctival, fréquence respiratoire, signes cutanés) avant orientation vers un médecin ou tradipraticien agréé.
+        </p>
+        <div class="grid-2">
+          <input type="text" id="pat-id" placeholder="ID Carte Santé / UBUK.LENS (ex: LENS-237-884)">
+          <select id="symp-zone">
+            <option value="FIEVRE-PALU">Orientation : Fièvre / Paludisme / Fatigue</option>
+            <option value="DERMATO-OPTIC">Orientation : Analyse Cutanée / Oculaire</option>
+            <option value="MATERNITE-SUIVI">Orientation : Suivi Maternel &amp; Pédiatrique</option>
+            <option value="URGENCE-SOS">Orientation : Urgence &amp; Évacuation</option>
+          </select>
+        </div>
+        <video id="lens-sante-cam" autoplay playsinline></video>
+        <div class="grid-2">
+          <button class="btn-sm" onclick="startSanteCam()" style="margin-bottom:8px;">📷 Activer Caméra UBUK.LENS</button>
+          <button class="btn-gd" onclick="runPreDiagnostic()" style="margin-bottom:8px;">🧬 Analyser &amp; Sceller Fiche</button>
+        </div>
+        <div class="out-box" id="lens-sante-out"></div>
+      </div>
+    </div>
+    <!-- ONGLET 2 : PHARMACOPÉE AFRICAINE GÉOLOCALISÉE & TRANSFORMATION SUR PLACE -->
+    <div id="tab-pharma" class="sec">
+      <div class="card">
+        <h2>
+          <span>🌿 Pharmacopée Africaine &amp; Production Locale</span>
+          <span style="font-size:10px; color:var(--gd);">DÉVELOPPEMENT LOCAL</span>
+        </h2>
+        <p style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
+          Lorsqu'une localité détient une ressource médicinale stratégique, sa zone est géolocalisée et l'unité de transformation est installée sur place pour créer des emplois locaux.
+        </p>
+        <div class="grid-2">
+          <input type="text" id="ph-plante" placeholder="Plante / Principe actif (ex: Artemisia, Moringa, Quinquéliba)">
+          <input type="text" id="ph-localite" placeholder="Localité / Village producteur (ex: Foumban, Ngaoundéré)">
+        </div>
+        <div class="grid-2">
+          <select id="ph-unite">
+            <option value="UNITE-LOCALE">Implantation : Unité de Transformation sur Place (Waqf/SILC)</option>
+            <option value="LABO-CERTIF">Contrôle Qualité : Standardisation &amp; Dosage Phyto</option>
+          </select>
+          <input type="text" id="ph-gps" placeholder="Coordonnées GPS (Auto ou manuel)">
+        </div>
+        <button class="btn-gd" onclick="geolocaliserPharmacopee()">📍 Géolocaliser le Gisement &amp; Ancrer l'Unité Locale</button>
+        <div class="out-box" id="pharma-out"></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 3 : ENREGISTREMENT DES FORMATIONS SANITAIRES (OPENIMIS) -->
+    <div id="tab-openimis" class="sec">
+      <div class="card">
+        <h2>
+          <span>🏥 Enregistrement Formation Sanitaire (openIMIS)</span>
+          <span style="font-size:10px; color:#6ee7b7;">CANTON 04 TAKAFUL</span>
+        </h2>
+        <p style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
+          Les hôpitaux, centres de santé intégrés, pharmacies et tradipraticiens agréés s'enregistrent ici pour la prise en charge directe (80 % Solidarité / 0 % Ribā).
+        </p>
+        <div class="grid-2">
+          <input type="text" id="fs-nom" placeholder="Nom de la Formation Sanitaire / Centre">
+          <select id="fs-type">
+            <option value="HOPITAL-CSI">Hôpital / Centre de Santé Intégré (CSI)</option>
+            <option value="PHARMACIE">Pharmacie / Dépôt Pharmaceutique</option>
+            <option value="TRADIPRATICIEN">Centre de Pharmacopée &amp; Tradipraticien Certifié</option>
+            <option value="LABO-ANALYSE">Laboratoire d'Analyses Biomédicales</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="fs-ville" placeholder="Ville / Canton (ex: Akwa II, Douala)">
+          <input type="tel" id="fs-tel" placeholder="Contact Téléphone / USSD" maxlength="9">
+        </div>
+        <button class="btn-gd" onclick="enregistrerStructureSante()">✅ Agréer la Structure sur openIMIS &amp; Sceller SHA-256</button>
+        <div class="out-box" id="openimis-out"></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 4 : LIVRAISON DRONES UBUK.BURAQ & CHAÎNE VIDÉO COMMANDEMENT -->
+    <div id="tab-buraq" class="sec">
+      <div class="card">
+        <h2>
+          <span>🚁 Livraison Médicaments (UBUK.BURAQ) &amp; Flux Sécurité</span>
+          <span style="font-size:10px; color:#fca5a5;">CHAÎNE 7 NIVEAUX</span>
+        </h2>
+        <p style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
+          Expédition rapide par drone vers les zones enclavées. Le flux vidéo et télémétrique transite par l'Agent Terrain, la Cellule Interne de Sécurité et le Poste de Commandement.
+        </p>
+        <div class="grid-2">
+          <input type="text" id="bq-colis" placeholder="Lot Médicaments / Sang / Phyto-remède">
+          <input type="text" id="bq-dest" placeholder="Point de Chute / CSI Destinataire">
+        </div>
+        <div style="background:#04140f; border-left:3px solid var(--gd); padding:8px; border-radius:6px; font-size:11px; margin-bottom:8px; line-height:1.45;">
+          <strong>📡 Chaîne de Supervision Vidéo Active :</strong><br>
+          [1. Agent Terrain / Kiosque] ➔ [2. Cellule Sécurité Interne] ➔ [3. Poste Commandement Niv. 7]
+        </div>
+        <button class="btn-gd" onclick="lancerDroneBuraq()">🚁 Déclencher Vol Drone Buraq &amp; Ouvrir Flux Commandement</button>
+        <div class="out-box" id="buraq-out"></div>
+      </div>
+    </div>
+
+    <div class="legal-foot">
+      FEFOO GROUP SARL • L'ENTREPRISE SOUVERAINE • CANTON 04 TAKAFUL • WWW.UBUK.ONE
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="ubuk-one.html" class="nav-item">🏠<br>Accueil</a>
+    <a href="ubuk-chat.html" class="nav-item">💬<br>Chats</a>
+    <a href="ubuk-sante.html" class="nav-item active">⚕️<br>UBUK.SANTÉ</a>
+    <a href="ubuk-erp.html" class="nav-item">📊<br>ubuk.ERP</a>
+    <a href="ubuk-security.html" class="nav-item">🛡️<br>Sécurité</a>
+  </nav>
+  <script>
+    let santeCamStream = null;
+
+    function openSanteTab(id, btn) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 1. CAMÉRA OPTIQUE UBUK.LENS & PRÉ-DIAGNOSTIC
+    async function startSanteCam() {
+      const v = document.getElementById('lens-sante-cam');
+      try {
+        santeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        v.srcObject = santeCamStream;
+        v.style.display = 'block';
+      } catch (e) {
+        alert('Autorisez la caméra pour effectuer le pré-diagnostic optique UBUK.LENS.');
+      }
+    }
+
+    async function runPreDiagnostic() {
+      const patId = document.getElementById('pat-id').value.trim() || 'LENS-237-PASSANT';
+      const symp = document.getElementById('symp-zone').value;
+      const out = document.getElementById('lens-sante-out');
+      const hash = await sha256Hex(`${patId}|${symp}|${new Date().toISOString()}`);
+
+      out.style.display = 'block';
+      out.innerHTML = `
+        <strong style="color:var(--gd);">🧬 PRÉ-DIAGNOSTIC OPTIQUE UBUK.LENS ENREGISTRÉ</strong><br>
+        Identifiant Patient : <strong>${patId}</strong> • Axe : <strong>${symp}</strong><br>
+        <em>Note médicale : Relevé préliminaire d'orientation (indice optique &amp; biométrie L1). À confirmer obligatoirement par un médecin ou tradipraticien agréé openIMIS.</em><br>
+        <span style="color:#6ee7b7;">Sceau SHA-256 : ${hash}</span>
+      `;
+    }
+
+    // 2. PHARMACOPÉE AFRICAINE GÉOLOCALISÉE & UNITÉ DE TRANSFORMATION LOCALE
+    async function geolocaliserPharmacopee() {
+      const plante = document.getElementById('ph-plante').value.trim();
+      const loc = document.getElementById('ph-localite').value.trim();
+      const unite = document.getElementById('ph-unite').value;
+      const gpsInp = document.getElementById('ph-gps');
+      const out = document.getElementById('pharma-out');
+
+      if (!plante || !loc) {
+        out.style.display = 'block';
+        out.innerHTML = `<span style="color:#fca5a5;">Veuillez renseigner la ressource médicinale et la localité.</span>`;
+        return;
+      }
+
+      const finalizePharma = async (coords) => {
+        gpsInp.value = coords;
+        const hash = await sha256Hex(`${plante}|${loc}|${coords}|${unite}`);
+        out.style.display = 'block';
+        out.innerHTML = `
+          <strong style="color:var(--gd);">🌿 GISEMENT PHARMACOPÉE GÉOLOCALISÉ &amp; UNITÉ LOCALE ANCRÉE</strong><br>
+          Ressource : <strong>${plante}</strong> • Terroir : <strong>${loc}</strong><br>
+          📍 Coordonnées GPS : <strong>${coords}</strong><br>
+          🏭 Décision Souveraine : <strong>Transformation sur place à ${loc}</strong> (Financement SILC/Waqf • Zéro exportation brute).<br>
+          <span style="color:#6ee7b7;">Sceau SHA-256 : ${hash}</span>
+        `;
+      };
+
+      if (navigator.geolocation && !gpsInp.value.trim()) {
+        navigator.geolocation.getCurrentPosition(
+          pos => finalizePharma(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
+          () => finalizePharma('4.05110, 9.70430 (Zone Certifiée Cameroun)')
+        );
+      } else {
+        finalizePharma(gpsInp.value.trim() || '4.05110, 9.70430 (Zone Certifiée Cameroun)');
+      }
+    }
+
+    // 3. ENREGISTREMENT DES FORMATIONS SANITAIRES PARTENAIRES (OPENIMIS)
+    async function enregistrerStructureSante() {
+      const nom = document.getElementById('fs-nom').value.trim();
+      const type = document.getElementById('fs-type').value;
+      const ville = document.getElementById('fs-ville').value.trim();
+      const tel = document.getElementById('fs-tel').value.trim();
+      const out = document.getElementById('openimis-out');
+
+      if (!nom || !ville) {
+        out.style.display = 'block';
+        out.innerHTML = `<span style="color:#fca5a5;">Veuillez indiquer le nom de la structure et sa localité.</span>`;
+        return;
+      }
+
+      const codeImis = 'IMIS-' + Math.floor(10000 + Math.random() * 90000);
+      const hash = await sha256Hex(`${codeImis}|${nom}|${type}|${ville}|${tel}`);
+      out.style.display = 'block';
+      out.innerHTML = `
+        <strong style="color:var(--gd);">🏥 STRUCTURE SANITAIRE AGRÉÉE (OPENIMIS • CANTON 04)</strong><br>
+        Établissement : <strong>${nom}</strong> (${type})<br>
+        Localité : <strong>${ville}</strong> • Code openIMIS : <strong>${codeImis}</strong><br>
+        Couverture : Tiers-payant Mutuelle Takaful (80 % Solidarité • 0 % Ribā).<br>
+        <span style="color:#6ee7b7;">Sceau SHA-256 : ${hash}</span>
+      `;
+    }
+
+    // 4. LIVRAISON DRONES UBUK.BURAQ & FLUX VIDÉO COMMANDEMENT
+    async function lancerDroneBuraq() {
+      const colis = document.getElementById('bq-colis').value.trim();
+      const dest = document.getElementById('bq-dest').value.trim();
+      const out = document.getElementById('buraq-out');
+
+      if (!colis || !dest) {
+        out.style.display = 'block';
+        out.innerHTML = `<span style="color:#fca5a5;">Veuillez préciser le lot médical et le point de chute.</span>`;
+        return;
+      }
+
+      const volId = 'BRQ-' + Math.floor(1000 + Math.random() * 9000);
+      const hash = await sha256Hex(`${volId}|${colis}|${dest}|${new Date().toISOString()}`);
+      out.style.display = 'block';
+      out.innerHTML = `
+        <strong style="color:var(--gd);">🚁 VOL DRONE UBUK.BURAQ ENGAGÉ (${volId})</strong><br>
+        Cargaison : <strong>${colis}</strong> ➔ Destination : <strong>${dest}</strong><br>
+        📡 Flux Vidéo &amp; Télémétrie : Diffusé en direct vers <strong>Agent Terrain</strong>, <strong>Cellule Sécurité Interne</strong> et <strong>Poste de Commandement (Niv. 7)</strong>.<br>
+        <span style="color:#6ee7b7;">Sceau Télémétrie SHA-256 : ${hash}</span>
+      `;
+    }
+  </script>
+</body>
+</html>
