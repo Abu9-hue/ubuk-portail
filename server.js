@@ -219,7 +219,43 @@ app.post('/api/ussd', (req, res) => {
   res.set('Content-Type', 'text/plain');
   res.send(response);
 });
-        
+
+// 7. BUS DE RACCORDEMENT INFINI (EXTENSIBLE À TOUS LES MODULES PRÉSENTS & FUTURS)
+app.post('/api/ubuk/bus/:module/:action', (req, res) => {
+  try {
+    const { module, action } = req.params;
+    const payload = req.body || {};
+    const db = readDB();
+    if (!db.evenements_universels) db.evenements_universels = [];
+
+    const id = `UBK-${module.toUpperCase()}-${Date.now()}`;
+    const stamp = new Date().toISOString();
+    const sha256 = crypto
+      .createHash('sha256')
+      .update(`${id}|${module}|${action}|${JSON.stringify(payload)}|${stamp}`)
+      .digest('hex')
+      .toUpperCase();
+
+    const record = { id, date: stamp, module, action, sha256, data: payload };
+    db.evenements_universels.unshift(record);
+    writeDB(db);
+
+    res.json({ success: true, record });
+  } catch (err) {
+    res.status(500).json({ error: 'Erreur Bus Universel UBUK' });
+  }
+});
+
+app.get('/api/ubuk/bus/:module', (req, res) => {
+  const { module } = req.params;
+  const db = readDB();
+  const list = db.evenements_universels || [];
+  const filtered = module.toUpperCase() === 'ALL'
+    ? list
+    : list.filter(item => item.module.toLowerCase() === module.toLowerCase());
+  res.json({ success: true, count: filtered.length, events: filtered });
+});
+
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => console.log(`✅ UBUK PAY / Latif Connect actif sur le port ${PORT}`));
