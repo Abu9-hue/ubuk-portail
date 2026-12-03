@@ -318,15 +318,7 @@
     }
 
     function verserZakat() {
-        
-
-          
-      
   
-    
-
-
-      
       if (montantZakatActuel <= 0) {
         parler('Votre patrimoine net est inférieur au Nisab de 85 grammes d’or. Vous pouvez effectuer une Sadaqah ou un don Waqf libre.');
         return;
@@ -343,8 +335,13 @@
         bonnesReponses++;
         document.getElementById('score-certif').textContent = 'Score : ' + bonnesReponses + ' / 3';
         if (bonnesReponses === 3) {
-          parler('Félicitations ! Vous avez validé le module certifiant Zakāh et Waqf. Vous êtes éligible au recrutement prioritaire des Cinq Abeilles.');
-        } else {
+                if (bonnesReponses === 3) {
+          let central = JSON.parse(localStorage.getItem('ubuk_classroom_index')) || [];
+          central.push({ source: 'UBUK.ZAKAT', id: 'ZKT-9TOMES', titre: 'Certification Zakāh (9 Tomes • Dr Mohamed Oubeidullah)', date: new Date().toISOString() });
+          localStorage.setItem('ubuk_classroom_index', JSON.stringify(central));
+          parler('Félicitations ! Certification Zakāh 9 Tomes validée et répertoriée dans UBUK Classroom.');
+    }
+          
           parler('Bonne réponse validée.');
         }
       } else {
