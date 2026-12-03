@@ -168,6 +168,11 @@
 
     <!-- ONGLET 3 : SALLE DE CLASSE & FORMATEURS INDÉPENDANTS (TARIFICATION LIBRE) -->
     <div id="tab-classe" class="sec">
+            <div class="card">
+        <h2>🗂️ Index Central Classifié des Formations UBUK</h2>
+        <div id="central-index-list" style="margin-bottom:4px; font-size:11.5px;"></div>
+            </div>
+      
       <div class="card">
         <h2>📋 Créer une Salle de Classe (Formateur Indépendant)</h2>
         <p style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
@@ -326,16 +331,7 @@
 
     const mediaItems = [
       { type: "📘 LIVRE PDF", titre: "Corpus Kalam : L'Écrin Rasm & L'IHM Intime (24 Chapitres)", source: "MMN Research Institute" },
-      { type: "🎙️ PODCAST OBSERVATOIRE", titre: "Épisode #14 : Notation Souveraine AfCRA vs Big Three", source: "Studio Podcast UBUK.OBSERVATOIRE" },
-      { type: "🎬 VIDÉO COURS", titre: "Maîtriser le Dessin Fractal Africain & la Symétrie Miroir", source: "Framework Latif Connect" },
-      { type: "🎧 AUDIO PLAUD NOTE", titre: "Synthèse Coût de la Vie & Marchés CEMAC (450+ Langues)", source: "Les 5 Abeilles • Observatoire" }
-    ];
-
-    function renderCatalogue() {
-      const zone = document.getElementById("dev-biblio").value;
-      const passLbl = document.getElementById("pass-price-lbl");
-
-      let unitPrice = "200 FCFA / 0,30 $ (15 ⭐ Stars)";
+      
       if (zone === "EUR") {
         passLbl.innerHTML = `
     function creerCours() {
