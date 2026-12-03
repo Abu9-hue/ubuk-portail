@@ -329,15 +329,19 @@
       a.click();
     }
 
-    const mediaItems = [
+       const mediaItems = [
       { type: "📘 LIVRE PDF", titre: "Corpus Kalam : L'Écrin Rasm & L'IHM Intime (24 Chapitres)", source: "MMN Research Institute" },
-      
-      if (zone === "EUR") {
-        passLbl.innerHTML = `
-    function creerCours() {
-      const t = document.getElementById("cls-titre").value.trim();
-      const tarif = document.getElementById("cls-tarif").value.trim() || "Tarif libre formateur";
-        function renderCatalogue() {
+      { type: "🎙️ PODCAST OBSERVATOIRE", titre: "Épisode #14 : Notation Souveraine AfCRA vs Big Three", source: "Studio Podcast UBUK.OBSERVATOIRE" },
+      { type: "🎬 VIDÉO COURS", titre: "Maîtriser le Dessin Fractal Africain & la Symétrie Miroir", source: "Framework Latif Connect" },
+      { type: "🎧 AUDIO PLAUD NOTE", titre: "Synthèse Coût de la Vie & Marchés CEMAC (450+ Langues)", source: "Les 5 Abeilles • Observatoire" }
+    ];
+
+    function renderCatalogue() {
+      const zone = document.getElementById("dev-biblio").value;
+      const passLbl = document.getElementById("pass-price-lbl");
+
+      let unitPrice = "200 FCFA / 0,30 $ (15 ⭐ Stars)";
+    
       const zone = document.getElementById("dev-biblio").value;
       const passLbl = document.getElementById("pass-price-lbl");
 
