@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UBUK.SECURITY • FLOAT &amp; SHIELD (حَافِظْ) | FEFEO SECURITY</title>
+  <style>
+    :root {
+      --bg-deep: #031510;
+      --bg-panel: #06241B;
+      --bg-card: #093226;
+      --gold-main: #D4AF37;
+      --gold-light: #F8DF8B;
+      --turquoise: #2DD4BF;
+      --sec-blue: #1D4ED8;
+      --sec-blue-light: #60A5FA;
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #F59E0B;
+      --success: #10B981;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #082E22 0%, #010A07 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 10px 76px;
+    }
+
+    .sec-shell {
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-deep);
+      border: 2px solid var(--gold-main);
+      border-radius: 22px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88);
+      overflow: hidden;
+    }
+
+    /* 1. BARRE SUPERIEURE & IDENTITE FEFEO SECURITY */
+    .top-bar {
+      background: #020E0A;
+      border-bottom: 1.5px solid var(--gold-main);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shield-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0F172A, #1E3A8A);
+      border: 1.5px solid var(--gold-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--turquoise);
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .pill-btn.staff-link {
+      border-color: var(--turquoise);
+      color: var(--turquoise);
+    }
+
+    /* RUBAN CANTON & PACK MATERIEL */
+    .ribbon-canton {
+      background: linear-gradient(90deg, #C9A23F, #F8DF8B, #C9A23F);
+      color: #031510;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 5px 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .hw-strip {
+      background: #02100B;
+      border-bottom: 1px solid rgba(45, 212, 191, 0.25);
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.65rem;
+      color: #D1FAE5;
+    }
+
+    .hw-badge {
+      background: rgba(29, 78, 216, 0.25);
+      border: 1px solid var(--sec-blue-light);
+      color: #BFDBFE;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* SELECTEUR DE ROLE CLOISONNE */
+    .role-bar {
+      padding: 12px 16px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .role-select {
+      width: 100%;
+      background: #020E0A;
+      border: 1.5px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* KPI BAR */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px 16px;
+    }
+
+    .kpi-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .kpi-box .val {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--gold-light);
+    }
+
+    .kpi-box .lbl {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* SECTIONS & PANNEAUX */
+    .sec-section {
+      padding: 0 16px 16px;
+    }
+
+    .sec-head {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-left: 3px solid var(--turquoise);
+      padding-left: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .kiosk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .panel-box h3 {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .status-tag.warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .status-tag.danger {
+      background: rgba(239, 68, 68, 0.22);
+      color: #FCA5A5;
+      border-color: var(--danger);
+    }
+
+    .gauge-track {
+      width: 100%;
+      height: 8px;
+      background: #020E0A;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .gauge-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--turquoise), var(--gold-main));
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inp-field, .sel-field {
+      width: 100%;
+      background: #020E0A;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+      color: #020E0A;
+      border: none;
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 900;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-turq {
+      width: 100%;
+      background: #041F1A;
+      border: 1px solid var(--turquoise);
+      color: var(--turquoise);
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .btn-emergency {
+      width: 100%;
+      background: linear-gradient(135deg, #EF4444, #991B1B);
+      color: #FFFFFF;
+      border: 1.5px solid #FCA5A5;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.76rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.35);
+    }
+
+    .audit-output {
+      margin-top: 8px;
+      background: #020E0A;
+      border: 1px dashed var(--turquoise);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.68rem;
+      color: #D1FAE5;
+      line-height: 1.45;
+    }
+
+    .legal-stamp {
+      max-width: 980px;
+      text-align: center;
+      font-size: 0.62rem;
+      color: #D1D5DB;
+      line-height: 1.45;
+      margin-top: 12px;
+      padding: 0 8px;
+    }
+
+    .legal-stamp strong { color: var(--gold-light); }
+    .legal-stamp a { color: var(--turquoise); font-weight: 800; text-decoration: none; }
+
+    /* BOTTOM NAV BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #020E0A;
+      border-top: 1.5px solid var(--gold-main);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px;
+      z-index: 999;
+    }
+
+    .nav-item {
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-item.active { color: var(--gold-light); }
+
+    @media (max-width: 720px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .form-row, .role-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sec-shell">
+    <!-- 1. BARRE SUPERIEURE & IDENTITE FEFEO SECURITY -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <div class="shield-emblem">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F8DF8B" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4" stroke="#2DD4BF" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>UBUK.SECURITY • FLOAT &amp; SHIELD (<span style="color:#2DD4BF;">حَافِظْ</span>)</h1>
+          <div class="brand-sub">FEFEO SECURITY • LATIF CONNECT • VIGILANCE SANS FRONTIÈRES</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="index.html" class="pill-btn">⬅ PORTAIL UBUK.PAY</a>
+        <a href="ubuk-staff.html" class="pill-btn staff-link">🪪 VÉRIFIER STAFF QR</a>
+        <a href="tel:*150*7711%23" class="pill-btn">*150*7711#</a>
+      </div>
+    </header>
+
+    <!-- RUBAN CANTON & PACK MATERIEL TERRAIN -->
+    <div class="ribbon-canton">
+      SATELLITE 04 • CANTON 09. C8-INFRA-ARATEK &amp; 12. C8-BURAQ-ESCROW • ZÉRO CAISSE PARALLÈLE • 0 % RIBĀ • SHA-256
+    </div>
+
+    <div class="hw-strip">
+      <span><strong>ÉQUIPEMENT TERRAIN VERROUILLÉ :</strong></span>
+      <span class="hw-badge">📱 Smartphone MDM UBUK</span>
+      <span class="hw-badge">🖐 Aratek Marshall R Plus / 8R Plus</span>
+      <span class="hw-badge">🎙 PLAUD Note IA (Boîte Noire Vocale)</span>
+      <span class="hw-badge">🛰 GPS &amp; CCTV AES-256</span>
+    </div>
+
+    <!-- SELECTEUR DE PROFIL CLOISONNE (3 PROFILS / 7 NIVEAUX) -->
+    <section class="role-bar">
+      <select id="userRole" class="role-select" onchange="switchSecurityRole()">
+        <option value="COMMANDANT">🎖 PROFIL 3 : POSTE DE COMMANDEMENT &amp; DIRECTION (Niveaux 6–7 • Vue Intégrale)</option>
+        <option value="CELLULE">🎥 PROFIL 2 : CELLULE DE SÉCURITÉ INTERNE, VIDÉO IA &amp; DRONES (Niveaux 3–5)</option>
+        <option value="AGENT">🏪 PROFIL 1 : AGENT KIOSQUE &amp; GUICHET CICO SANS PAPIER (Niveaux 1–2)</option>
+      </select>
+      <button type="button" class="btn-turq" style="width:auto; padding:8px 14px;" onclick="ecouterBriefing()">🔊 Écouter Statut</button>
+    </section>
+
+    <!-- INDICATEURS TEMPS REEL -->
+    <section class="kpi-strip">
+      <div class="kpi-box">
+        <div class="val">2 048</div>
+        <div class="lbl">Kiosques Géolocalisés</div>
+      </div>
+      <div class="kpi-box">
+        <div class="val" style="color:var(--turquoise);">99,4 %</div>
+        <div class="lbl">Disponibilité Float CICO</div>
+      </div>
+      <div class="kpi-box">
+        <div class="val">100 %</div>
+        <div class="lbl">PLAUD Note &amp; SHA-256</div>
+      </div>
+      <div class="kpi-box">
+        <div class="val" style="color:#6EE7B7;">&lt; 15 min</div>
+        <div class="lbl">Réponse Gel OP-30 / Drone</div>
+      </div>
+    </section>
+
+    <!-- MODULE 1 & 2 : JUMEAU NUMERIQUE DE LIQUIDITE & GUICHET CICO SANS PAPIER -->
+    <section class="sec-section" id="panelAgent">
+      <div class="sec-head">
+        <span>1. JUMEAU NUMÉRIQUE DE LIQUIDITÉ &amp; GUICHET CICO SANS PAPIER (OP-03 / OP-04)</span>
+        <span class="status-tag" id="kioskStatusBadge">FLOAT OPTIMAL (58 %)</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Guichet Express Sans Papier -->
+        <div class="panel-box">
+          <h3>Saisie Express Sans Cahier (Reçu SHA-256 + PLAUD Note)</h3>
+          <div class="form-row">
+            <select id="cicoKiosk" class="sel-field" onchange="updateLiquidityGauge()">
+              <option value="KSQ-DLA-K01|580000|420000">KSQ-DLA-K01 • Akwa II (Douala 2)</option>
+              <option value="KSQ-DLA-K02|840000|160000">KSQ-DLA-K02 • Akwa-Sud (Alerte 84 %)</option>
+              <option value="KSQ-DLA-K03|450000|550000">KSQ-DLA-K03 • Bonabéri</option>
+              <option value="KSQ-YDE-K04|510000|490000">KSQ-YDE-K04 • Briqueterie (Yaoundé)</option>
+            </select>
+            <select id="cicoType" class="sel-field">
+              <option value="OP-03">OP-03 • Dépôt Cash-In (0 F Client)</option>
+              <option value="OP-04">OP-04 • Retrait Cash-Out (0,5–1,5 %)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="cicoPhone" class="inp-field" placeholder="N° Client (+237...) ou Scan QR" />
+            <input type="number" id="cicoAmount" class="inp-field" value="25000" min="100" step="500" />
+          </div>
+          <div class="form-row">
+            <button type="button" class="btn-gold" onclick="executerCicoSansPapier()">⚡ VALIDER &amp; SCELLER REÇU SHA-256</button>
+            <button type="button" class="btn-emergency" onclick="declencherAlerteStn01()">🚨 ALERTE SILENCIEUSE STN-01</button>
+          </div>
+          <div id="cicoReceiptOut" class="audit-output">
+            Prêt : Zéro cahier papier. Chaque opération génère un reçu SMS/QR SHA-256 et horodate la piste audio PLAUD Note.
+          </div>
+        </div>
+
+        <!-- Double Jauge Liquidité & Rééquilibrage OP-29 -->
+        <div class="panel-box">
+          <h3>Équilibre Espèces (XAF) vs E-Money (OM / MTN)</h3>
+          <div style="font-size:0.7rem; display:flex; justify-content:space-between;">
+            <span>Espèces Physiques Kiosque :</span>
+            <strong id="cashValText" style="color:var(--gold-light);">580 000 FCFA (58 %)</strong>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill" id="cashGaugeFill" style="width:58%;"></div></div>
+
+          <div style="font-size:0.7rem; display:flex; justify-content:space-between; margin-top:6px;">
+            <span>Flotte E-Money (SIM 2 OM / SIM 3 MTN) :</span>
+            <strong id="emoneyValText" style="color:var(--turquoise);">420 000 FCFA (42 %)</strong>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill" id="emoneyGaugeFill" style="width:42%; background:var(--turquoise);"></div></div>
+
+          <div style="font-size:0.66rem; color:var(--text-muted); margin:6px 0 8px;">
+            Règle Float Shield : Seuil d'alerte à 80 % • Plafond nominatif 1 000 000 FCFA • Convoyage Latif Connect.
+          </div>
+          <button type="button" class="btn-turq" onclick="demanderReequilibrageOp29()">🔄 DÉCLENCHER RÉÉQUILIBRAGE FLOTTE (OP-29)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3 & 4 : SURVEILLANCE VIDEO GPS, CELLULE INTERNE & PILOTAGE DRONES -->
+    <section class="sec-section" id="panelCellule">
+      <div class="sec-head">
+        <span>2. CELLULE DE SÉCURITÉ INTERNE : FLUX VIDÉO GPS, PLAUD NOTE &amp; DRONES</span>
+        <span class="status-tag warn">LENS-SEC-001 • VEILLE LIVE</span>
+      </div>
+
+      <div class="kiosk-grid">
+        <!-- Flux Vidéo Kiosque K01 -->
+        <div class="panel-box">
+          <h3>📹 KSQ-DLA-K01 • Akwa II <span class="status-tag">IA : 4 % (NORMAL)</span></h3>
+          <div style="font-size:0.68rem; color:#D1FAE5; line-height:1.45; margin-bottom:8px;">
+            <strong>GPS :</strong> 4.0511° N, 9.7085° E (Périmètre Geofence OK)<br/>
+            <strong>Matériel :</strong> Aratek Marshall R Plus + PLAUD Note #PN-014<br/>
+            <strong>Flux Caméra :</strong> Chiffré AES-256 • Gardiennage Latif Connect
+          </div>
+          <button type="button" class="btn-turq" onclick="inspecterFlux('KSQ-DLA-K01', '4 %')">👁 OUVRIR FLUX VIDÉO &amp; AUDIO PLAUD</button>
+        </div>
+
+        <!-- Flux Vidéo Kiosque K02 (Alerte) -->
+        <div class="panel-box" style="border-color:rgba(239,68,68,0.6);">
+          <h3>📹 KSQ-DLA-K02 • Akwa-Sud <span class="status-tag danger">IA : 89 % (ALERTE)</span></h3>
+          <div style="font-size:0.68rem; color:#FCA5A5; line-height:1.45; margin-bottom:8px;">
+            <strong>GPS :</strong> 4.0438° N, 9.7012° E • Seuil Float dépassé (84 %)<br/>
+            <strong>Anomalie :</strong> Attroupement guichet + tentative transaction fractionnée<br/>
+            <strong>Preuve :</strong> Capsule audio PLAUD Note #PN-089 verrouillée
+          </div>
+          <button type="button" class="btn-emergency" onclick="viserCelluleVersCommandant()">🚨 ISOLER &amp; TRANSMETTRE AU COMMANDEMENT</button>
+        </div>
+
+        <!-- Console Pilotage Drones de Levée de Doute -->
+        <div class="panel-box" style="border-color:var(--sec-blue-light);">
+          <h3>🚁 ESCADRILLE DRONES • LEVÉE DE DOUTE <span class="status-tag">2 UNITÉS PRÊTES</span></h3>
+          <div style="font-size:0.68rem; color:#BFDBFE; line-height:1.45; margin-bottom:8px;">
+            Pilotage exclusif par la <strong>Cellule de Sécurité Interne</strong> sous autorisation du Poste de Commandement (Geofencing strict, zéro survol zone interdite).
+          </div>
+          <select id="droneTarget" class="sel-field" style="margin-bottom:7px;">
+            <option value="DRN-DLA-01 -> KSQ-DLA-K02 (Akwa-Sud)">DRN-DLA-01 • Base Akwa II (ETA : 2 min 15 s)</option>
+            <option value="DRN-DLA-02 -> KSQ-DLA-K03 (Bonabéri)">DRN-DLA-02 • Base Bonabéri (ETA : 3 min 40 s)</option>
+          </select>
+          <button type="button" class="btn-gold" onclick="piloterLeveeDouteDrone()">🛫 LANCER MISSION LEVÉE DE DOUTE DRONE</button>
+        </div>
+      </div>
+      <div id="celluleFeedOut" class="audit-output" style="display:none;"></div>
+    </section>
+
+    <!-- MODULE 5 : POSTE DE COMMANDEMENT & CHAINE DES 7 NIVEAUX -->
+    <section class="sec-section" id="panelCommandant">
+      <div class="sec-head">
+        <span>3. POSTE DE COMMANDEMENT SOUVERAIN (CHAÎNE DES 7 NIVEAUX &amp; GEL OP-30)</span>
+        <span class="status-tag">MULTI-SIG &gt; 50 000 FCFA</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel-box">
+          <h3>Chaîne Hiérarchique de Validation (Niveaux 1 à 7)</h3>
+  <script>
+    const septNiveaux = [
+      { niv: 'Niveau 1', titre: 'Guichet Agent Kiosque (Aratek + PLAUD Note)', statut: '✅ ACTIF' },
+      { niv: 'Niveau 2', titre: "Chef d'Îlot Local (Grappe de 5 Kiosques)", statut: '✅ RAPPROCHÉ' },
+      { niv: 'Niveau 3', titre: 'Abeille Terrain (Audit Inopiné & Audio)', statut: '✅ VÉRIFIÉ' },
+      { niv: 'Niveau 4', titre: 'Cellule Sécurité Interne (Vidéo IA & Drones)', statut: '🟡 VEILLE LIVE' },
+      { niv: 'Niveau 5', titre: 'Coordination Sections & Cantons', statut: '⏳ EN ATTENTE' },
+      { niv: 'Niveau 6', titre: 'Direction des Opérations & CTO', statut: '⏳ EN ATTENTE' },
+      { niv: 'Niveau 7', titre: 'Poste de Commandement Souverain (DG)', statut: '⏳ EN ATTENTE' }
+    ];
+
+    function renderNiveaux() {
+      const container = document.getElementById('niveauxList');
+      if (!container) return;
+      container.innerHTML = septNiveaux.map(item => `
+        <div style="background:#020E0A; border:1px solid rgba(212,175,55,0.28); border-radius:8px; padding:5px 9px; display:flex; justify-content:space-between; align-items:center; font-size:0.68rem;">
+          <div>
+            <strong style="color:#F8DF8B;">${item.niv} :</strong>
+            <span style="color:#E5E7EB;">${item.titre}</span>
+          </div>
+          <span style="font-size:0.62rem; font-weight:800; color:#2DD4BF;">${item.statut}</span>
+        </div>
+      `).join('');
+    }
+
+    function parler(msg) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'fr-FR';
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function genererHashSha256(texte) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+      return 'SHA256-OFFLINE-' + Date.now().toString(16).toUpperCase();
+    }
+
+    function switchSecurityRole() {
+      const role = document.getElementById('userRole').value;
+      const pAgent = document.getElementById('panelAgent');
+      const pCell = document.getElementById('panelCellule');
+      const pCmd = document.getElementById('panelCommandant');
+      const pCont = document.getElementById('panelContrat');
+
+      if (role === 'AGENT') {
+        pAgent.style.display = 'block';
+        pCell.style.display = 'none';
+        pCmd.style.display = 'none';
+        pCont.style.display = 'block';
+        parler('Profil Agent Kiosque activé. Guichet CICO sans papier et PLAUD Note prêts.');
+      } else if (role === 'CELLULE') {
+        pAgent.style.display = 'none';
+        pCell.style.display = 'block';
+        pCmd.style.display = 'none';
+        pCont.style.display = 'block';
+        parler('Cellule de Sécurité Interne activée. Flux vidéo GPS et escadrille drones en veille.');
+      } else {
+        pAgent.style.display = 'block';
+        pCell.style.display = 'block';
+        pCmd.style.display = 'block';
+        pCont.style.display = 'block';
+        parler('Poste de Commandement Souverain. Vue intégrale des 7 niveaux activée.');
+      }
+    }
+
+    function updateLiquidityGauge() {
+      const parts = document.getElementById('cicoKiosk').value.split('|');
+      const code = parts[0];
+      const cash = Number(parts[1]);
+      const emoney = Number(parts[2]);
+      const total = cash + emoney;
+      const pctCash = Math.round((cash / total) * 100);
+      const pctEmoney = 100 - pctCash;
+
+      document.getElementById('cashValText').textContent = `${cash.toLocaleString('fr-FR')} FCFA (${pctCash} %)`;
+      document.getElementById('cashGaugeFill').style.width = `${pctCash}%`;
+      document.getElementById('emoneyValText').textContent = `${emoney.toLocaleString('fr-FR')} FCFA (${pctEmoney} %)`;
+      document.getElementById('emoneyGaugeFill').style.width = `${pctEmoney}%`;
+
+      const badge = document.getElementById('kioskStatusBadge');
+      if (pctCash >= 80 || pctCash <= 20) {
+        badge.className = 'status-tag danger';
+        badge.textContent = `ALERTE FLOAT ${code} (${pctCash} %)`;
+      } else {
+        badge.className = 'status-tag';
+        badge.textContent = `FLOAT OPTIMAL ${code} (${pctCash} %)`;
+      }
+    }
+
+    async function executerCicoSansPapier() {
+      const kioskCode = document.getElementById('cicoKiosk').value.split('|')[0];
+      const opType = document.getElementById('cicoType').value;
+      const phone = document.getElementById('cicoPhone').value.trim() || '+237 6XX XX XX XX';
+      const amount = Math.max(100, Number(document.getElementById('cicoAmount').value || 0));
+      const stamp = new Date().toISOString();
+      const hash = await genererHashSha256(`${kioskCode}|${opType}|${phone}|${amount}|${stamp}`);
+
+      const out = document.getElementById('cicoReceiptOut');
+      out.innerHTML =
+        `✅ <strong>REÇU NUMÉRIQUE CICO SANS PAPIER (${opType})</strong><br/>` +
+        `Kiosque : <strong>${kioskCode}</strong> • Client : <strong>${phone}</strong> • Montant : <strong>${amount.toLocaleString('fr-FR')} FCFA</strong><br/>` +
+        `Audio PLAUD Note horodaté • Empreinte SHA-256 : <span style="color:#F8DF8B;">${hash.slice(0, 22)}...</span>`;
+      parler(`Opération ${opType} de ${amount} francs CFA validée et scellée sans papier.`);
+    }
+
+    function demanderReequilibrageOp29() {
+      const kioskCode = document.getElementById('cicoKiosk').value.split('|')[0];
+      const out = document.getElementById('cicoReceiptOut');
+      out.innerHTML =
+        `🔄 <strong>DEMANDE OP-29 TRANSMISE (RÉÉQUILIBRAGE FLOTTE OM / MTN)</strong><br/>` +
+        `Point d'ancrage : <strong>${kioskCode}</strong> • Notification envoyée au Super-Agent Section (Niv. 4) et convoyage Latif Connect.`;
+      parler('Demande de rééquilibrage flotte opération 29 transmise.');
+    }
+
+    function declencherAlerteStn01() {
+      const kioskCode = document.getElementById('cicoKiosk').value.split('|')[0];
+      const badge = document.getElementById('kioskStatusBadge');
+      badge.className = 'status-tag danger';
+      badge.textContent = `🚨 STN-01 ACTIF (${kioskCode})`;
+
+      const out = document.getElementById('cicoReceiptOut');
+      out.innerHTML =
+        `🚨 <strong>ALERTE SILENCIEUSE STN-01 DÉCLENCHÉE (${kioskCode})</strong><br/>` +
+        `Coordonnées GPS, flux vidéo IP/4G et audio en direct PLAUD Note transmis à la Cellule de Sécurité Interne (LENS-SEC-001).`;
+      parler('Alerte silencieuse S T N 01 transmise avec flux vidéo, GPS et audio Plaud Note.');
+    }
+
+    function inspecterFlux(kioskId, score) {
+      const box = document.getElementById('celluleFeedOut');
+      box.style.display = 'block';
+      box.innerHTML =
+        `👁 <strong>SUPERVISION LIVE ${kioskId}</strong> • Score Anomalie IA : <strong>${score}</strong><br/>` +
+        `Flux vidéo AES-256 actif • Télémétrie Aratek Marshall R Plus : OK • Enregistreur PLAUD Note synchronisé.`;
+    }
+
+    function viserCelluleVersCommandant() {
+      septNiveaux[3].statut = '✅ VISÉ CELLULE';
+      septNiveaux[4].statut = '🟡 TRANSMIS CMD';
+      renderNiveaux();
+
+      const box = document.getElementById('celluleFeedOut');
+      box.style.display = 'block';
+      box.innerHTML =
+        `🚨 <strong>DOSSIER KSQ-DLA-K02 ISOLÉ &amp; TRANSMIS AU COMMANDEMENT</strong><br/>` +
+        `Preuves vidéo + GPS + capsule PLAUD Note #PN-089 scellées SHA-256. En attente d'autorisation drone ou gel OP-30.`;
+      parler('Anomalie K 02 visée par la cellule interne et transmise au Poste de Commandement.');
+    }
+
+    function piloterLeveeDouteDrone() {
+      const mission = document.getElementById('droneTarget').value;
+      const box = document.getElementById('celluleFeedOut');
+      box.style.display = 'block';
+      box.innerHTML =
+        `🚁 <strong>MISSION DRONE ACTIVÉE PAR LA CELLULE SÉCURITAIRE INTERNE</strong><br/>` +
+        `Trajectoire : <strong>${mission}</strong> • Corridor GPS géorepéré actif • Retour flux optique direct vers LENS-SEC-001.`;
+      parler('Drone de levée de doute déployé par la cellule de sécurité interne.');
+    }
+
+    async function ordreCommandant(action) {
+      const stamp = new Date().toISOString();
+      const hash = await genererHashSha256(`CMD-FEFEO|${action}|${stamp}`);
+      septNiveaux[5].statut = '✅ VALIDÉ OPÉRATIONS';
+      septNiveaux[6].statut = '✅ SCELLÉ SHA-256';
+      renderNiveaux();
+
+      const out = document.getElementById('cmdOut');
+      out.style.display = 'block';
+      if (action === 'GEL_URGENCE_OP30') {
+        out.innerHTML =
+          `🔒 <strong>ORDRE SOUVERAIN OP-30 EXÉCUTÉ (&lt; 15 MIN)</strong><br/>` +
+          `Caisse kiosque verrouillée à distance, jetons révoqués sur ubuk-staff.html et alerte envoyée à Latif Connect.<br/>` +
+          `Sceau SHA-256 : <span style="color:#F8DF8B;">${hash.slice(0, 24)}...</span>`;
+        parler('Ordre de gel d urgence opération 30 exécuté et scellé.');
+      } else {
+        out.innerHTML =
+          `✅ <strong>AUTORISATION DE LEVÉE DE DOUTE DRONE &amp; CONVOYAGE VALIDÉE</strong><br/>` +
+          `Mandat transmis à la Cellule de Sécurité Interne • Sceau SHA-256 : <span style="color:#F8DF8B;">${hash.slice(0, 24)}...</span>`;
+        parler('Autorisation de levée de doute drone validée par le Poste de Commandement.');
+      }
+    }
+
+    function calcContratKiosque() {
+      const montant = Math.max(10000, parseInt(document.getElementById('invMontant').value || '10000', 10));
+      const dejaVerse = Math.max(0, parseInt(document.getElementById('invDejaVerse').value || '0', 10));
+      const parts = Math.floor(montant / 10000);
+      const duree = montant >= 100000 ? '2 ans fermes' : '1 an ferme';
+      const preavis = montant >= 500000 ? '3 mois' : '2 mois';
+      const soldeNetAnticipe = Math.max(0, montant - dejaVerse);
+
+      document.getElementById('contratCalcDisplay').innerHTML =
