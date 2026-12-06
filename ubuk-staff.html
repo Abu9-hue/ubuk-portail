@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UBUK.STAFF • ACCRÉDITATION & CONTRÔLE TEMPS RÉEL | FEFEO GROUP SARL</title>
+  <style>
+    :root {
+      --bg-outer: #010D0A;
+      --chassis-dark: #041F1A;
+      --chassis-mid: #072E26;
+      --gold-bright: #F8DF8B;
+      --gold-main: #E5B84B;
+      --gold-dark: #9E7B26;
+      --turq: #2DD4BF;
+      --turq-glow: rgba(45, 212, 191, 0.35);
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warn: #F59E0B;
+      --text-light: #F3F4F6;
+      --text-muted: #9CA3AF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #08332A 0%, var(--bg-outer) 100%);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px 10px 22px;
+    }
+
+    .staff-chassis {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(180deg, #062821 0%, #031814 50%, #05221C 100%);
+      border: 3px solid var(--gold-main);
+      border-radius: 28px;
+      box-shadow: 0 0 0 4px #02120E, 0 0 0 6px var(--gold-dark), 0 20px 50px rgba(0,0,0,0.85);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* 1. COURONNE SUPERIEURE */
+    .staff-crown {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .bee-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(229,184,75,0.28), #02120E);
+      border: 1.5px solid var(--gold-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold-main));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.6rem;
+      color: var(--turq);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .lang-bar {
+      display: flex;
+      gap: 4px;
+      background: #02120E;
+      border: 1px solid var(--gold-dark);
+      border-radius: 8px;
+      padding: 4px 6px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold-bright);
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .lang-btn.active {
+      color: var(--turq);
+      text-decoration: underline;
+    }
+
+    /* 2. BARRE RECHERCHE & CONTROLE MATRICULE */
+    .verify-bar {
+      background: #02120E;
+      border: 1.5px solid var(--gold-dark);
+      border-radius: 11px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    .verify-input {
+      background: #062821;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      border-radius: 7px;
+      padding: 6px 9px;
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      outline: none;
+      text-transform: uppercase;
+    }
+
+    .verify-btn {
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold-main));
+      color: #031814;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 3. CARTE D'ACCREDITATION BIOMETRIQUE */
+    .id-card {
+      background: linear-gradient(135deg, #072E26 0%, #021410 100%);
+      border: 1.5px solid var(--gold-main);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .avatar-box {
+      width: 76px;
+      height: 88px;
+      border-radius: 10px;
+      border: 1.5px solid var(--turq);
+      background: #031A15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .status-pill.actif {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10B981;
+      color: #6EE7B7;
+    }
+
+    .status-pill.suspendu {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #F59E0B;
+      color: #FCD34D;
+    }
+
+    .status-pill.revoque {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid #EF4444;
+      color: #FCA5A5;
+    }
+
+    .agent-name {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .agent-meta {
+      font-size: 0.63rem;
+      color: #E5E7EB;
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .voice-btn {
+      margin-top: 6px;
+      background: #041F1A;
+      border: 1px solid var(--turq);
+      color: var(--turq);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 4. MODULE QR CODE DYNAMIQUE ANTI-COPIE */
+    .qr-section {
+      background: #010C09;
+      border: 1.5px solid var(--turq);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .qr-canvas-wrap {
+      background: #FFFFFF;
+      padding: 5px;
+      border-radius: 8px;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-details {
+      font-size: 0.63rem;
+      line-height: 1.45;
+      color: #D1FAE5;
+    }
+
+    .qr-details strong {
+      color: var(--gold-bright);
+      font-size: 0.7rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 5px;
+      background: #062821;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--turq);
+      transition: width 1s linear;
+    }
+
+    /* 5. CHARTE DES POUVOIRS & INTERDICTIONS */
+    .charter-box {
+      background: #021410;
+      border: 1px solid rgba(229, 184, 75, 0.45);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.62rem;
+      line-height: 1.45;
+    }
+
+    .charter-box .allow { color: #6EE7B7; font-weight: 700; }
+    .charter-box .forbid { color: #FCA5A5; font-weight: 700; margin-top: 3px; }
+
+    /* 6. MODULE SIGNALEMENT UNIVERSEL (OP-30 & UBUK.CHAT) */
+    .report-box {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .report-title {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #FCA5A5;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .report-select, .report-text {
+      width: 100%;
+      background: #031814;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #FFFFFF;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.65rem;
+    }
+
+    .report-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-sos {
+      background: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 7px;
+      padding: 7px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-chat {
+      background: #041F1A;
+      border: 1px solid var(--gold-main);
+      color: var(--gold-bright);
+      border-radius: 7px;
+      padding: 7px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 7. BARRE NAVIGATION SATELLITES & CARTOUCHE LEGAL */
+    .sat-bar {
+      background: linear-gradient(180deg, #E5B84B, #B8861E);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    .sat-select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #031814;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .legal-stamp {
+      max-width: 500px;
+      text-align: center;
+      font-size: 0.6rem;
+      color: #D1D5DB;
+      line-height: 1.45;
+      margin-top: 10px;
+      padding: 0 6px;
+    }
+
+    .legal-stamp strong { color: var(--gold-bright); }
+    .legal-stamp a { color: var(--turq); font-weight: 800; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <main class="staff-chassis">
+    <!-- 1. COURONNE SUPERIEURE : LOGO ABEILLE + TITRE + LANGUES -->
+    <header class="staff-crown">
+      <div class="brand-box">
+        <div class="bee-badge">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="36" rx="11" ry="16" fill="#E5B84B" stroke="#F8DF8B" stroke-width="2"/>
+            <path d="M22 31H42M21 37H43M23 43H41" stroke="#031814" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="17" r="6" fill="#F8DF8B"/>
+            <path d="M28 12L23 6M36 12L41 6" stroke="#F8DF8B" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="17" cy="28" rx="9" ry="5" transform="rotate(-25 17 28)" fill="rgba(45,212,191,0.4)" stroke="#2DD4BF" stroke-width="1.5"/>
+            <ellipse cx="47" cy="28" rx="9" ry="5" transform="rotate(25 47 28)" fill="rgba(45,212,191,0.4)" stroke="#2DD4BF" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">UBUK.STAFF</div>
+          <div class="brand-sub">ACCRÉDITATION &amp; CONTRÔLE TEMPS RÉEL</div>
+        </div>
+      </div>
+
+      <div class="lang-bar">
+        <button class="lang-btn active" onclick="setStaffLang('fr', this)">FR</button>
+        <button class="lang-btn" onclick="setStaffLang('en', this)">EN</button>
+        <button class="lang-btn" onclick="setStaffLang('ar', this)">AR</button>
+      </div>
+    </header>
+
+    <!-- 2. BARRE DE RECHERCHE & CONTROLE MATRICULE -->
+    <section class="verify-bar">
+      <input
+        type="text"
+        id="matriculeInput"
+        class="verify-input"
+        placeholder="Ex: UBK-N1-LT-DLA2-04821"
+        value="UBK-N1-LT-DLA2-04821"
+      />
+      <button class="verify-btn" onclick="verifyAgentById()">VÉRIFIER ID</button>
+    </section>
+
+    <!-- 3. CARTE D'ACCREDITATION BIOMETRIQUE -->
+    <section class="id-card" id="agentCard">
+      <div class="avatar-box">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          <path d="M16 3l2 2 4-4" stroke="#E5B84B" stroke-width="2"/>
+        </svg>
+        <span style="font-size:0.52rem; color:#F8DF8B; font-weight:800; margin-top:4px;">ARATEK<br/>FAP 60 OK</span>
+      </div>
+
+      <div>
+        <span class="status-pill actif" id="agentStatusPill">STATUT : ACTIF • VÉRIFIÉ</span>
+        <div class="agent-name" id="agentName">Moussa K. • Abeille 4 (Zakāh &amp; Social)</div>
+        <div class="agent-meta" id="agentMeta">
+          Matricule : <strong>UBK-N1-LT-DLA2-04821</strong><br/>
+          Affectation : Cellule Douala 2 • Akwa II (Niveau 1)<br/>
+          Terminal : Aratek Marshall 8R Plus • KYC Niveau 3
+        </div>
+        <button class="voice-btn" onclick="speakAccreditation()">
+          🔊 Écouter Accréditation (Voice-First)
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. MODULE QR CODE DYNAMIQUE ANTI-COPIE (ROTATION 60s) -->
+    <section class="qr-section">
+      <div class="qr-canvas-wrap" onclick="refreshDynamicToken()" title="Cliquer pour régénérer le jeton TOTP">
+        <svg id="dynamicQrSvg" width="84" height="84" viewBox="0 0 36 36" fill="#031814">
+          <rect x="2" y="2" width="10" height="10" fill="none" stroke="#031814" stroke-width="2.5"/>
+          <rect x="5" y="5" width="4" height="4"/>
+          <rect x="24" y="2" width="10" height="10" fill="none" stroke="#031814" stroke-width="2.5"/>
+          <rect x="27" y="5" width="4" height="4"/>
+          <rect x="2" y="24" width="10" height="10" fill="none" stroke="#031814" stroke-width="2.5"/>
+          <rect x="5" y="27" width="4" height="4"/>
+          <g id="qrDynamicMatrix"></g>
+        </svg>
+      </div>
+
+      <div class="qr-details">
+        <strong>QR DYNAMIQUE ANTI-COPIE (TOTP 60s)</strong>
+        Jeton : <span id="totpHash" style="color:#2DD4BF; font-weight:800;">#TOTP-8F4A...91C2</span><br/>
+        Renouvellement auto dans <span id="countdownVal" style="color:#F8DF8B; font-weight:900;">60s</span>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+        Vérification 2G sans internet :<br/>
+        <span style="color:#F8DF8B; font-weight:800;" id="ussdVerifyCode">*150*7711*9*04821#</span>
+      </div>
+    </section>
+
+    <!-- 5. CHARTE DES POUVOIRS & INTERDICTIONS -->
+    <section class="charter-box" id="charterBox">
+      <div class="allow" id="agentAllow">
+        ✔ HABILITÉ : Collecte Zakāh (OP-09), Enrôlement Aratek (OP-31), Épargne SILC (OP-11).
+      </div>
+      <div class="forbid" id="agentForbid">
+        ✖ INTERDIT : Encaisser des espèces sans reçu SHA-256 immédiat. Zéro caisse physique autorisée.
+      </div>
+    </section>
+
+    <!-- 6. MODULE SIGNALEMENT UNIVERSEL (ALERTE CITOYENNE 24/7 -> OP-30) -->
+    <section class="report-box">
+      <div class="report-title">
+        <span>🚨 SIGNALER UNE DÉRIVE / UN ABUS (OP-30)</span>
+        <span>24/7</span>
+      </div>
+      <select id="reportReason" class="report-select">
+        <option value="SANS_RECU">Refus de remettre un reçu SHA-256 / SMS</option>
+        <option value="SURFACTURATION">Demande de frais non prévus (Violation 0 % Ribā)</option>
+        <option value="CAISSE_PHYSIQUE">Utilisation d'une caisse physique non autorisée</option>
+        <option value="USURPATION">Suspicion de faux agent / Badge expiré</option>
+      </select>
+      <input
+        type="text"
+        id="reportNote"
+        class="report-text"
+        placeholder="Précisez le lieu, montant ou joignez une note vocale..."
+      />
+      <div class="report-actions">
+        <button class="btn-sos" onclick="triggerStaffAlert()">⚡ ALERTE GEL OP-30</button>
+        <button class="btn-chat" onclick="openChatCompliance()">💬 PREUVE SUR UBUK.CHAT</button>
+      </div>
+      <div id="alertFeedback" style="font-size:0.6rem; color:#F8DF8B; font-weight:700; display:none;"></div>
+    </section>
+
+    <!-- 7. BARRE DE NAVIGATION PORTAIL & SATELLITES -->
+    <nav class="sat-bar">
+      <select class="sat-select" onchange="if(this.value) window.location.href=this.value">
+        <option value="">UBUK.STAFF • Accréditation &amp; Contrôle Réseau ▾</option>
+        <option value="index.html">CORE • UBUK.PAY (ATM Mobile Souverain)</option>
+        <option value="ubuk-chat.html">C9-COMM • UBUK.CHAT (Canal Signalement &amp; SOS GPS)</option>
+        <option value="ubuk-security.html">04. FLOAT &amp; SECURITY (Console Gel OP-30)</option>
+        <option value="ubuk-lens.html">08. UBUK.LENS (Biométrie Aratek &amp; OCR)</option>
+        <option value="ubuk-observatoire.html">07. OBSERVATOIRE (Audit Public 54 Pays)</option>
+      </select>
+    </nav>
+  </main>
+
+  <!-- 8. CARTOUCHE LEGAL STANDARDISE -->
+  <footer class="legal-stamp">
+    <strong>FEFEO Group SARL</strong> • Capital Social : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) • NIU : M052217354278H • CDI Douala 2 • Régime Fiscal : RSI • Siège Social : Douala 2 (Derrière Boulangerie COAF), Akwa II, Cameroun • Contacts Officiels : +237 679 70 50 38 / +237 697 01 56 43 • <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+  </footer>
+  <script>
+    const STAFF_REGISTRY = {
+      'UBK-N1-LT-DLA2-04821': {
+        name: 'Moussa K. • Abeille 4 (Zakāh & Social)',
+        status: 'ACTIF',
+        statusClass: 'actif',
+        statusLabel: 'STATUT : ACTIF • VÉRIFIÉ',
+        zone: 'Cellule Douala 2 • Akwa II (Niveau 1)',
+        terminal: 'Aratek Marshall 8R Plus • KYC Niveau 3',
+        shortCode: '04821',
+        allow: '✔ HABILITÉ : Collecte Zakāh (OP-09), Enrôlement Aratek (OP-31), Épargne SILC (OP-11).',
+        forbid: '✖ INTERDIT : Encaisser des espèces sans reçu SHA-256 immédiat. Zéro caisse physique autorisée.'
+      },
+      'UBK-N1-CE-YDE1-01904': {
+        name: 'Aminatou B. • Gérante Kiosque Type B',
+        status: 'ACTIF',
+        statusClass: 'actif',
+        statusLabel: 'STATUT : ACTIF • VÉRIFIÉ',
+        zone: 'Kiosque Briqueterie • Yaoundé 1 (Niveau 1)',
+        terminal: 'Terminal Kiosque CICO • Float Vérifié',
+        shortCode: '01904',
+        allow: '✔ HABILITÉ : Dépôt/Retrait CICO (OP-03/04), Collecte Scolarité (OP-01), QR/NFC (OP-07).',
+        forbid: '✖ INTERDIT : Facturer le dépôt Cash-In ou dépasser le plafond de retrait KYC.'
+      },
+      'UBK-N4-LT-DLA3-00312': {
+        name: 'Jean-Paul T. • Trésorier de Section',
+        status: 'SUSPENDU',
+        statusClass: 'suspendu',
+        statusLabel: 'STATUT : SUSPENDU • AUDIT EN COURS',
+        zone: 'Section Douala 3 • Logbaba (Niveau 4)',
+        terminal: 'Poste ubuk.ERP • Accès Gelé Temporairement',
+        shortCode: '00312',
+        allow: '⚠ ACCÈS RESTREINT : Consultation en lecture seule uniquement pendant contrôle de conformité.',
+        forbid: '✖ INTERDIT : Tout encaissement ou décaissement est bloqué jusqu’à levée d’audit.'
+      },
+      'UBK-N1-LT-DLA1-09910': {
+        name: 'Compte Révoqué • Alerte Fraude OP-30',
+        status: 'REVOQUE',
+        statusClass: 'revoque',
+        statusLabel: 'STATUT : RÉVOQUÉ • NE PAS REMETTRE DE FONDS',
+        zone: 'Accréditation Annulée (Douala 1)',
+        terminal: 'Jetons Révoqués • Signalement LENS-SEC-001',
+        shortCode: '09910',
+        allow: '⛔ AUCUNE HABILITATION ACTIVE : Cet individu n’est plus autorisé à représenter FEFEO Group SARL.',
+        forbid: '🚨 ALERTE : Ne remettez aucun argent. Signalez immédiatement sa présence via le bouton rouge ci-dessous.'
+      }
+    };
+
+    let currentAgent = STAFF_REGISTRY['UBK-N1-LT-DLA2-04821'];
+    let secondsLeft = 60;
+
+    function verifyAgentById() {
+      const raw = document.getElementById('matriculeInput').value.trim().toUpperCase();
+      const found = STAFF_REGISTRY[raw];
+      if (!found) {
+        currentAgent = {
+          name: 'Matricule Inconnu / Non Référencé',
+          status: 'REVOQUE',
+          statusClass: 'revoque',
+          statusLabel: 'ALERTE : MATRICULE INTROUVABLE',
+          zone: 'Aucune affectation enregistrée dans le registre souverain',
+          terminal: 'Identifiant non certifié SHA-256',
+          shortCode: '00000',
+          allow: '⛔ NON RECONNU : Ce matricule ne figure pas dans la base officielle UBUK.ONE.',
+          forbid: '🚨 VIGILANCE : Exigez un matricule valide ou déclenchez une alerte citoyenne OP-30.'
+        };
+      } else {
+        currentAgent = found;
+      }
+      renderAgentCard(raw || 'INCONNU');
+      refreshDynamicToken();
+    }
+
+    function renderAgentCard(matricule) {
+      const pill = document.getElementById('agentStatusPill');
+      pill.className = `status-pill ${currentAgent.statusClass}`;
+      pill.textContent = currentAgent.statusLabel;
+
+      document.getElementById('agentName').textContent = currentAgent.name;
+      document.getElementById('agentMeta').innerHTML =
+        `Matricule : <strong>${matricule}</strong><br/>` +
+        `Affectation : ${currentAgent.zone}<br/>` +
+        `Terminal : ${currentAgent.terminal}`;
+
+      document.getElementById('agentAllow').textContent = currentAgent.allow;
+      document.getElementById('agentForbid').textContent = currentAgent.forbid;
+      document.getElementById('ussdVerifyCode').textContent = `*150*7711*9*${currentAgent.shortCode}#`;
+    }
+
+    async function refreshDynamicToken() {
+      secondsLeft = 60;
+      const mat = document.getElementById('matriculeInput').value.trim().toUpperCase() || 'UBK-STAFF';
+      const slot = Math.floor(Date.now() / 60000);
+      const seed = `${mat}|${currentAgent.status}|${slot}`;
+      let hex = '8F4A91C27E3B10D5';
+
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed));
+        hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+
+      document.getElementById('totpHash').textContent = `#TOTP-${hex.slice(0, 4)}...${hex.slice(-4)}`;
+      drawQrPattern(hex);
+    }
+
+    function drawQrPattern(hex) {
+      const container = document.getElementById('qrDynamicMatrix');
+      let rects = '';
+      for (let i = 0; i < 24; i++) {
+        const val = parseInt(hex[i % hex.length], 16);
+        if (val % 2 === 0) {
+          const x = 14 + (i % 5) * 4;
+          const y = 4 + Math.floor(i / 5) * 6;
+          rects += `<rect x="${x}" y="${y}" width="3" height="3"/>`;
+        }
+      }
+      container.innerHTML = rects;
+    }
+
+    function startTotpClock() {
+      setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          refreshDynamicToken();
+        }
+        document.getElementById('countdownVal').textContent = `${secondsLeft}s`;
+        document.getElementById('timerFill').style.width = `${(secondsLeft / 60) * 100}%`;
+      }, 1000);
+    }
+
+    function speakAccreditation() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = `Contrôle UBUK Staff. ${currentAgent.name}. ${currentAgent.statusLabel}. ${currentAgent.forbid}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'fr-FR';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function triggerStaffAlert() {
+      const mat = document.getElementById('matriculeInput').value.trim().toUpperCase() || 'NON_SPECIFIE';
+      const reason = document.getElementById('reportReason').value;
+      const note = document.getElementById('reportNote').value.trim();
+      const fb = document.getElementById('alertFeedback');
+
+      fb.style.display = 'block';
+      fb.textContent = `🚨 ALERTE OP-30 TRANSMISE À LENS-SEC-001 : Matricule [${mat}] • Motif [${reason}] • Horodatage UTC scellé SHA-256. Gel préventif < 15 min activé.`;
+
+      if (STAFF_REGISTRY[mat]) {
+        STAFF_REGISTRY[mat].status = 'REVOQUE';
+        STAFF_REGISTRY[mat].statusClass = 'revoque';
+        STAFF_REGISTRY[mat].statusLabel = 'STATUT : GELÉ (OP-30 EN COURS)';
+        verifyAgentById();
+      }
+    }
+
+    function openChatCompliance() {
+      const mat = document.getElementById('matriculeInput').value.trim().toUpperCase() || 'UBK-STAFF';
+      const reason = document.getElementById('reportReason').value;
+      const url = `ubuk-chat.html?channel=LENS-SEC-001&target=${encodeURIComponent(mat)}&motif=${encodeURIComponent(reason)}`;
+      window.location.href = url;
+    }
+
+    function setStaffLang(lang, btn) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Initialisation au chargement
+    refreshDynamicToken();
+    startTotpClock();
+  </script>
+</body>
+</html>
