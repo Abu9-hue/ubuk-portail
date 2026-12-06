@@ -234,6 +234,37 @@
             <input type="number" id="invMontant" class="inp-field" value="100000" min="10000" step="10000" oninput="calcContratKiosque()" />
           </div>
           <div class="form-row">
+                   <input type="number" id="invDejaVerse" class="inp-field" value="0" min="0" step="5000" oninput="calcContratKiosque()" placeholder="Commissions déjà versées (FCFA)" />
+            <span style="font-size:0.62rem; color:var(--text-muted); display:flex; align-items:center;">Déduction intégrale si retrait avant terme</span>
+          </div>
+          <div id="contratCalcDisplay" class="audit-output" style="margin-bottom:7px;"></div>
+          <button type="button" class="btn-gold" onclick="signerContratKiosque()">✍ SCELLER CONTRAT SHA-256</button>
+        </div>
+        <div class="panel-box">
+          <h3>Clauses Statutaires &amp; Retrait Avant Terme (Art. 4.4)</h3>
+          <div style="font-size:0.66rem; color:#E5E7EB; line-height:1.45;">
+            • <strong style="color:var(--gold-light);">Part &amp; Dividendes :</strong> <strong>10 000 F / part</strong> • Versement le <strong>5 du mois</strong> dès le <strong>3ᵉ mois</strong> (50 % Pool Investisseurs / 50 % FEFEO : 20 % Expansion, 15 % Sécurité, 15 % Social hors Zakāh).<br/>
+            • <strong style="color:#FCA5A5;">Retrait Avant Terme (Art. 4.4) :</strong> Réclamation et déduction intégrale de toutes les commissions/dividendes déjà versés. Remboursement limité au <strong>seul solde restant après déduction</strong>.<br/>
+            • <strong style="color:var(--turquoise);">Canal OM :</strong> #150*14*519982*695689995*Montant# • Change via <strong>13. C8-MIZAN-FX</strong> uniquement.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal-stamp">
+    <strong>FEFEO Group SARL</strong> • Capital Social : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) • NIU : M052217354278H • CDI Douala 2 • Régime Fiscal : RSI • Siège Social : Douala 2 (Derrière Boulangerie COAF), Akwa II, Cameroun • Contacts Officiels : +237 679 70 50 38 / +237 697 01 56 43 • <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+  </footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏧</span><span>UBUK.PAY</span></a>
+    <a href="ubuk-security.html" class="nav-item active"><span>🛡️</span><span>SECURITY</span></a>
+    <a href="ubuk-staff.html" class="nav-item"><span>🪪</span><span>STAFF QR</span></a>
+    <a href="ubuk-chat.html" class="nav-item"><span>💬</span><span>CHAT SOS</span></a>
+    <a href="ubuk-lens.html" class="nav-item"><span>👁️</span><span>UBUK.LENS</span></a>
+    <a href="ubuk-observatoire.html" class="nav-item"><span>📊</span><span>AUDIT</span></a>
+  </nav>
+  
   <script>
     const septNiveaux = [
       { niv: 'Niveau 1', titre: 'Guichet Agent Kiosque (Aratek + PLAUD Note)', statut: '✅ ACTIF' },
