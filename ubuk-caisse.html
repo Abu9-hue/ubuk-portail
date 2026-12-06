@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UBUK.CAISSE • GUICHET OPÉRATRICE &amp; FLOAT SHIELD | FEFEO GROUP</title>
+  <style>
+    :root {
+      --bg-deep: #02120E;
+      --bg-panel: #06261E;
+      --bg-input: #031813;
+      --gold-main: #D4AF37;
+      --gold-light: #F8DF8B;
+      --turquoise: #2DD4BF;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --success: #10B981;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top, #083328 0%, #010A07 100%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 10px 10px 76px; }
+    .pos-shell { width: 100%; max-width: 560px; background: var(--bg-deep); border: 2px solid var(--gold-main); border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.88); overflow: hidden; }
+    .pos-top { background: #010C09; border-bottom: 1.5px solid var(--gold-main); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pos-brand h1 { font-size: 1.05rem; font-weight: 900; color: var(--gold-light); letter-spacing: 0.4px; }
+    .pos-brand span { font-size: 0.64rem; color: var(--turquoise); font-weight: 700; display: block; }
+    .pos-badges { display: flex; gap: 5px; align-items: center; }
+    .pill-mini { background: var(--bg-panel); border: 1px solid var(--gold-main); color: var(--gold-light); padding: 4px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; text-decoration: none; }
+    .hw-ribbon { background: linear-gradient(90deg, #C9A23F, #F8DF8B, #C9A23F); color: #02120E; text-align: center; font-size: 0.62rem; font-weight: 900; padding: 4px 8px; }
+    .drawer-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px; background: #031A14; border-bottom: 1px solid rgba(212,175,55,0.25); }
+    .drawer-card { background: var(--bg-panel); border: 1px solid rgba(212,175,55,0.35); border-radius: 11px; padding: 8px 10px; }
+    .drawer-card .lbl { font-size: 0.62rem; color: var(--text-muted); font-weight: 700; }
+    .drawer-card .amt { font-size: 0.96rem; font-weight: 900; color: var(--gold-light); margin-top: 2px; }
+    .gauge-mini { width: 100%; height: 6px; background: #010C09; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .gauge-mini > div { height: 100%; background: var(--turquoise); transition: width 0.3s ease; }
+    .pos-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .op-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .op-btn { background: var(--bg-panel); border: 1px solid rgba(212,175,55,0.4); color: var(--text-main); border-radius: 10px; padding: 8px 5px; font-size: 0.66rem; font-weight: 800; text-align: center; cursor: pointer; }
+    .op-btn.active { background: linear-gradient(135deg, var(--gold-light), var(--gold-main)); color: #02120E; border-color: #FFFFFF; }
+    .form-box { background: var(--bg-panel); border: 1px solid rgba(212,175,55,0.35); border-radius: 13px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inp, .sel { width: 100%; background: var(--bg-input); border: 1px solid rgba(212,175,55,0.5); color: #FFFFFF; padding: 9px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; }
+    .amount-inp { font-size: 1.05rem; color: var(--gold-light); text-align: right; }
+    .summary-strip { background: #010C09; border: 1px solid rgba(45,212,191,0.35); border-radius: 9px; padding: 7px 10px; display: flex; justify-content: space-between; font-size: 0.72rem; }
+    .btn-validate { width: 100%; background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF; border: 1.5px solid #6EE7B7; padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 900; cursor: pointer; }
+    .btn-sos-mini { background: linear-gradient(135deg, #EF4444, #991B1B); color: #FFFFFF; border: 1px solid #FCA5A5; padding: 7px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 900; cursor: pointer; }
+    .btn-rebal { background: #031813; border: 1px solid var(--turquoise); color: var(--turquoise); padding: 7px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .receipt-card { background: #010C09; border: 1.5px dashed var(--gold-main); border-radius: 11px; padding: 9px 11px; font-size: 0.68rem; color: #D1FAE5; line-height: 1.45; }
+    .journal-list { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .journal-item { background: #031813; border-left: 3px solid var(--turquoise); padding: 5px 8px; border-radius: 6px; font-size: 0.64rem; display: flex; justify-content: space-between; }
+    .legal-stamp { max-width: 560px; text-align: center; font-size: 0.6rem; color: #D1D5DB; line-height: 1.4; margin-top: 10px; padding: 0 8px; }
+    .legal-stamp strong { color: var(--gold-light); }
+    .legal-stamp a { color: var(--turquoise); font-weight: 800; text-decoration: none; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #010C09; border-top: 1.5px solid var(--gold-main); display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 4px; z-index: 999; }
+    .nav-item { text-align: center; text-decoration: none; color: var(--text-muted); font-size: 0.6rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-item.active { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+  <main class="pos-shell">
+    <!-- EN-TETE CAISSE OPERATRICE -->
+    <header class="pos-top">
+      <div class="pos-brand">
+        <h1>UBUK.CAISSE • GUICHET POS</h1>
+        <span>OPÉRATRICE : AMINATOU B. • KSQ-DLA-K01 (AKWA II)</span>
+      </div>
+      <div class="pos-badges">
+        <a href="ubuk-staff.html" class="pill-mini">🪪 MON QR</a>
+        <button type="button" class="pill-mini" style="cursor:pointer;" onclick="clotureCaisseOp27()">🔒 CLÔTURE</button>
+      </div>
+    </header>
+
+    <div class="hw-ribbon">
+      ARATEK MARSHALL R PLUS + PLAUD NOTE IA ACTIFS • ZÉRO CAHIER PAPIER • 0 % RIBĀ • SHA-256
+    </div>
+
+    <!-- JAUGE TIROIR-CAISSE TEMPS REEL (FLOAT SHIELD) -->
+    <section class="drawer-bar">
+      <div class="drawer-card">
+        <div class="lbl">💵 TIROIR ESPÈCES (XAF) • <span id="cashPctLbl">55 %</span></div>
+        <div class="amt" id="drawerCashAmt">550 000 FCFA</div>
+        <div class="gauge-mini"><div id="drawerCashBar" style="width:55%; background:#F8DF8B;"></div></div>
+      </div>
+      <div class="drawer-card">
+        <div class="lbl">📲 FLOTTE E-MONEY (OM/MTN) • <span id="emPctLbl">45 %</span></div>
+        <div class="amt" id="drawerEmAmt" style="color:var(--turquoise);">450 000 FCFA</div>
+        <div class="gauge-mini"><div id="drawerEmBar" style="width:45%;"></div></div>
+      </div>
+    </section>
+
+    <section class="pos-body">
+      <!-- BOUTONS TACTILES DES 6 OPERATIONS DE GUICHET -->
+      <div class="op-grid">
+        <button type="button" class="op-btn active" onclick="selectPosOp('OP-03', this)">📥 DÉPÔT CASH-IN<br/><small>(OP-03 • 0 F)</small></button>
+        <button type="button" class="op-btn" onclick="selectPosOp('OP-04', this)">📤 RETRAIT CASH-OUT<br/><small>(OP-04 • 0,5–1,5%)</small></button>
+        <button type="button" class="op-btn" onclick="selectPosOp('OP-08', this)">💸 TRANSFERT P2P<br/><small>(OP-08 • ≤5K Gratuit)</small></button>
+        <button type="button" class="op-btn" onclick="selectPosOp('OP-01', this)">🎓 SCOLARITÉ<br/><small>(OP-01 • 1 250 F)</small></button>
+        <button type="button" class="op-btn" onclick="selectPosOp('OP-06', this)">🛡️ FALAH TAKAFUL<br/><small>(OP-06 • 500 F)</small></button>
+        <button type="button" class="op-btn" onclick="selectPosOp('OP-09', this)">🕌 ZAKĀH / WAQF<br/><small>(OP-09 • 0 % Frais)</small></button>
+      </div>
+
+      <!-- FORMULAIRE DE SAISIE RAPIDE (< 12 SECONDES) -->
+      <div class="form-box">
+        <div class="row-2">
+          <select id="posChannel" class="sel">
+            <option value="OM_SIM2">Orange Money (SIM 2)</option>
+            <option value="MTN_SIM3">MTN MoMo (SIM 3)</option>
+            <option value="CARTE_NFC">Carte Hybride NFC / QR</option>
+          </select>
+          <input type="text" id="posClient" class="inp" placeholder="N° Client / Matricule" />
+        </div>
+
+        <div class="row-2">
+          <div style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">
+            Montant opération (FCFA) :
+          </div>
+          <input type="number" id="posAmount" class="inp amount-inp" value="5000" min="100" step="100" oninput="previewSilentSplit()" />
+        </div>
+
+        <!-- RESUME CLIENT CLAIR (SANS EXPOSER LES PARTAGES INTERNES) -->
+        <div class="summary-strip">
+          <span>Frais client : <strong id="clientFeeTxt" style="color:var(--turquoise);">0 FCFA</strong></span>
+          <span>Total à encaisser/remettre : <strong id="clientTotalTxt" style="color:var(--gold-light);">5 000 FCFA</strong></span>
+        </div>
+
+        <button type="button" class="btn-validate" onclick="validerOperationCaisse()">
+          ✅ ENCAISSER / VALIDER &amp; IMPRIMER REÇU SHA-256
+        </button>
+
+        <div class="row-2">
+          <button type="button" class="btn-rebal" onclick="alerteReequilibrageCaisse()">🔄 DEMANDER FLOAT (OP-29)</button>
+          <button type="button" class="btn-sos-mini" onclick="declencherSosCaisse()">🚨 ALERTE SILENCIEUSE STN-01</button>
+        </div>
+      </div>
+
+      <!-- RECU INSTANTANE SHA-256 & PREUVE PLAUD NOTE -->
+      <div class="receipt-card" id="posReceiptBox">
+        <strong>PRÊT POUR ENCAISSEMENT :</strong> Sélectionnez l'opération, saisissez le numéro client et le montant. Le partage des commissions et la ventilation des 13 comptes cantonnés s'exécutent automatiquement en arrière-plan.
+      </div>
+
+      <!-- JOURNAL DE CAISSE SANS PAPIER (REMPLACE LE CAHIER MANUSCRIT) -->
+      <div class="form-box" style="padding:9px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.68rem; font-weight:800; color:var(--gold-light);">
+          <span>📋 JOURNAL NUMÉRIQUE DU POSTE (REMPLACE LE CAHIER PAPIER)</span>
+          <span id="txCountBadge" style="color:var(--turquoise);">0 tx</span>
+        </div>
+        <div class="journal-list" id="posJournalList">
+          <div style="font-size:0.64rem; color:var(--text-muted);">Aucune transaction enregistrée depuis l'ouverture de poste.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal-stamp">
+    <strong>FEFEO Group SARL</strong> • Capital Social : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) • NIU : M052217354278H • CDI Douala 2 • Régime Fiscal : RSI • Siège Social : Douala 2 (Derrière Boulangerie COAF), Akwa II, Cameroun • Contacts Officiels : +237 679 70 50 38 / +237 697 01 56 43 • <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+  </footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏧</span><span>UBUK.PAY</span></a>
+    <a href="ubuk-caisse.html" class="nav-item active"><span>🧾</span><span>CAISSE</span></a>
+    <a href="ubuk-security.html" class="nav-item"><span>🛡️</span><span>SECURITY</span></a>
+    <a href="ubuk-staff.html" class="nav-item"><span>🪪</span><span>STAFF QR</span></a>
+    <a href="ubuk-chat.html" class="nav-item"><span>💬</span><span>CHAT SOS</span></a>
+  </nav>
+  <script>
+    let currentOp = 'OP-03';
+    let drawerCash = 550000;
+    let drawerEm = 450000;
+    let txJournal = [];
+    let silentLedger = { agentPrime: 0, poolInvest: 0, fefeoNet: 0 };
+
+    const OP_DEFAULTS = {
+      'OP-03': 5000,
+      'OP-04': 5000,
+      'OP-08': 5000,
+      'OP-01': 1250,
+      'OP-06': 500,
+      'OP-09': 1000
+    };
+
+    function parlerPos(msg) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'fr-FR';
+      window.speechSynthesis.speak(u);
+    }
+
+    async function sha256Pos(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+      return 'SHA256-' + Date.now().toString(16).toUpperCase();
+    }
+
+    function selectPosOp(op, btn) {
+      currentOp = op;
+      document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('posAmount').value = OP_DEFAULTS[op] || 1000;
+      previewSilentSplit();
+    }
+
+    // MOTEUR SILENCIEUX DE CALCUL, VENTILATION CANTONS & PARTAGE COMMISSIONS
+    function computeSilentEngine(op, amount) {
+      let fee = 0, totalClient = amount, cantonRoute = '', agentPart = 0, netMargin = 0;
+
+      if (op === 'OP-03') {
+        fee = 0;
+        totalClient = amount;
+        cantonRoute = '01. C7-WALLET (100 %)';
+        agentPart = 50;
+      } else if (op === 'OP-04') {
+        fee = Math.min(2500, Math.round(amount * 0.01));
+        totalClient = amount;
+        cantonRoute = '12. C8-BURAQ-ESCROW + 08. WAKALA';
+        agentPart = Math.max(50, Math.round(fee * 0.45));
+        netMargin = Math.max(0, fee - agentPart);
+      } else if (op === 'OP-08') {
+        fee = amount > 5000 ? Math.min(500, Math.round(amount * 0.005)) : 0;
+        totalClient = amount + fee;
+        cantonRoute = fee > 0 ? '01. C7-WALLET + 08. WAKALA' : '01. C7-WALLET (0 F)';
+        netMargin = fee;
+      } else if (op === 'OP-01') {
+        fee = amount >= 1250 ? 250 : Math.round(amount * 0.20);
+        totalClient = amount;
+        cantonRoute = `01. C7-WALLET (${amount - fee} F) + 08. WAKALA (${fee} F)`;
+        agentPart = 50;
+        netMargin = Math.max(0, fee - agentPart);
+      } else if (op === 'OP-06') {
+        fee = 0;
+        totalClient = amount;
+        const tabarru = Math.round(amount * 0.80);
+        const wakala = amount - tabarru;
+        cantonRoute = `03. C1-TABARRU (${tabarru} F) + 08. WAKALA (${wakala} F)`;
+        netMargin = wakala;
+      } else if (op === 'OP-09') {
+        fee = 0;
+        totalClient = amount;
+        const asnaf = Math.round(amount * 0.875);
+        const amilun = amount - asnaf;
+        cantonRoute = `04. C3-ZAKAT-ASNAF (${asnaf} F) + 05. AMILUN (${amilun} F)`;
+        agentPart = amilun;
+      }
+
+      const poolPart = Math.round(netMargin * 0.50);
+      const fefeoPart = netMargin - poolPart;
+      return { fee, totalClient, cantonRoute, agentPart, poolPart, fefeoPart };
+    }
+
+    function previewSilentSplit() {
+      const mnt = Math.max(100, Number(document.getElementById('posAmount').value || 0));
+      const res = computeSilentEngine(currentOp, mnt);
+      document.getElementById('clientFeeTxt').textContent = `${res.fee.toLocaleString('fr-FR')} FCFA`;
+      document.getElementById('clientTotalTxt').textContent = `${res.totalClient.toLocaleString('fr-FR')} FCFA`;
+    }
+
+    function updateDrawerUI() {
+      const total = drawerCash + drawerEm;
+      const pctC = Math.round((drawerCash / total) * 100);
+      const pctE = 100 - pctC;
+      document.getElementById('cashPctLbl').textContent = `${pctC} %`;
+      document.getElementById('emPctLbl').textContent = `${pctE} %`;
+      document.getElementById('drawerCashAmt').textContent = `${drawerCash.toLocaleString('fr-FR')} FCFA`;
+      document.getElementById('drawerEmAmt').textContent = `${drawerEm.toLocaleString('fr-FR')} FCFA`;
+      document.getElementById('drawerCashBar').style.width = `${pctC}%`;
+      document.getElementById('drawerEmBar').style.width = `${pctE}%`;
+      document.getElementById('drawerCashBar').style.background = (pctC >= 80 || pctC <= 20) ? '#EF4444' : '#F8DF8B';
+    }
+
+    async function validerOperationCaisse() {
+      const client = document.getElementById('posClient').value.trim() || '+237 6XX XX XX XX';
+      const channel = document.getElementById('posChannel').value;
+      const mnt = Math.max(100, Number(document.getElementById('posAmount').value || 0));
+      const res = computeSilentEngine(currentOp, mnt);
+
+      if (currentOp === 'OP-04') {
+        if (drawerCash < mnt) {
+          alert('Espèces insuffisantes dans le tiroir. Déclenchez un rééquilibrage OP-29.');
+          return;
+        }
+        drawerCash -= mnt;
+        drawerEm += (mnt + res.fee);
+      } else {
+        drawerCash += res.totalClient;
+        drawerEm = Math.max(0, drawerEm - mnt);
+      }
+
+      silentLedger.agentPrime += res.agentPart;
+      silentLedger.poolInvest += res.poolPart;
+      silentLedger.fefeoNet += res.fefeoPart;
+
+      const stamp = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const hash = await sha256Pos(`KSQ-DLA-K01|${currentOp}|${client}|${mnt}|${stamp}`);
+
+      txJournal.unshift({ time: stamp, op: currentOp, client, mnt, hash: hash.slice(0, 12) });
+      updateDrawerUI();
+      renderJournal();
+
+      document.getElementById('posReceiptBox').innerHTML =
+        `✅ <strong>REÇU CLIENT SCELLÉ (${currentOp} • ${stamp})</strong><br/>` +
+        `Client : <strong>${client}</strong> (${channel}) • Montant : <strong>${mnt.toLocaleString('fr-FR')} FCFA</strong> (Frais : ${res.fee} F)<br/>` +
+        `Cantonnement auto : <span style="color:#2DD4BF;">${res.cantonRoute}</span> • Audio PLAUD Note horodaté<br/>` +
+        `Preuve SHA-256 : <span style="color:#F8DF8B;">${hash.slice(0, 24)}...</span>`;
+
+      parlerPos(`Transaction ${currentOp} de ${mnt} francs CFA validée.`);
+    }
+
+    function renderJournal() {
+      document.getElementById('txCountBadge').textContent = `${txJournal.length} tx`;
+      const list = document.getElementById('posJournalList');
+      list.innerHTML = txJournal.map(t => `
+        <div class="journal-item">
+          <span><strong>${t.time}</strong> • ${t.op} (${t.client})</span>
+          <span style="color:#F8DF8B; font-weight:800;">${t.mnt.toLocaleString('fr-FR')} F • #${t.hash}</span>
+        </div>
+      `).join('');
+    }
+
+    function alerteReequilibrageCaisse() {
+      document.getElementById('posReceiptBox').innerHTML =
+        `🔄 <strong>DEMANDE DE RÉÉQUILIBRAGE FLOAT (OP-29) ENVOYÉE</strong><br/>` +
+        `Tiroir actuel : ${drawerCash.toLocaleString('fr-FR')} F Espèces / ${drawerEm.toLocaleString('fr-FR')} F E-Money. Notification transmise au Super-Agent et à Latif Connect.`;
+      parlerPos('Demande de rééquilibrage flotte transmise.');
+    }
+
+    function declencherSosCaisse() {
+      document.getElementById('posReceiptBox').innerHTML =
+        `🚨 <strong>ALERTE SILENCIEUSE STN-01 TRANSMISE À UBUK.SECURITY</strong><br/>` +
+        `Position GPS KSQ-DLA-K01, caméra IP et flux audio en direct PLAUD Note envoyés à la Cellule de Sécurité Interne.`;
+      parlerPos('Alerte silencieuse transmise.');
+    }
+
+    async function clotureCaisseOp27() {
+      const h = await sha256Pos(`CLOTURE-OP27|${drawerCash}|${drawerEm}|${txJournal.length}`);
+      document.getElementById('posReceiptBox').innerHTML =
+        `🔒 <strong>ARRÊTÉ DE CAISSE OP-27 SCELLÉ (${txJournal.length} TRANSACTIONS)</strong><br/>` +
+        `Espèces : <strong>${drawerCash.toLocaleString('fr-FR')} F</strong> • E-Money : <strong>${drawerEm.toLocaleString('fr-FR')} F</strong><br/>` +
+        `Ventilation arrière-plan : Prime Opératrice (${silentLedger.agentPrime} F) • Pool Investisseurs (${silentLedger.poolInvest} F) • FEFEO (${silentLedger.fefeoNet} F)<br/>` +
+        `Sceau Clôture SHA-256 : <span style="color:#F8DF8B;">${h.slice(0, 24)}...</span>`;
+      parlerPos('Clôture de caisse opération 27 scellée.');
+    }
+
+    previewSilentSplit();
+    updateDrawerUI();
+  </script>
+</body>
+</html>
