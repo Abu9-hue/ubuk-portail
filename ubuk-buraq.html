@@ -330,61 +330,12 @@
       const icons = { TAXI: '🚕', MOTO: '🏍️', LIVRAISON: '📦', RESIDENCE: '🏠', ARTISAN: '🛠️' };
       bqState.providers.unshift({
         id: 'P-' + Date.now().toString().slice(-3), type, icon: icons[type], name, zone, distKm: 0.5, etaMin: type === 'RESIDENCE' ? 0 : 3, price, rating: '5.0'
-      });
-    function renderEscrow() {
-      const box = document.getElementById('activeEscrowBox');
-      if (bqState.activeOrder) {
-        const o = bqState.activeOrder;
-        box.style.display = 'flex';
-        box.innerHTML = `
-          <div style="color:var(--amber); font-weight:800; font-size:0.8rem;">🔒 FONDS CANTONNÉS DANS 12. C8-BURAQ-ESCROW (${o.amt.toLocaleString('fr-FR')} FCFA)</div>
-          <div style="font-size:0.7rem;"><strong>Prestataire :</strong> ${o.prov} (${o.dep} → ${o.arr})</div>
-          <div style="font-size:0.7rem;">Part Prestataire (90%) : <strong style="color:var(--emerald)">${o.netProvider.toLocaleString('fr-FR')} F</strong> | Commission Réseau (10%) : <strong>${o.fee.toLocaleString('fr-FR')} F</strong></div>
-          <div class="receipt" style="border-left-color:var(--amber);">
-            Code Secret OTP à communiquer uniquement à l'arrivée / remise des clés : <strong style="font-size:1rem; color:var(--gold-main); letter-spacing:2px;">${o.otp}</strong>
-          </div>
-          <div class="row-2">
-            <input type="text" id="otpConfirmInp" class="inp" placeholder="Saisir code OTP (${o.otp})" />
-            <button type="button" class="btn-em" onclick="releaseEscrowOrder()">✅ Libérer les Fonds</button>
-          </div>`;
-      } else {
-        box.style.display = 'none';
-      }
-
-      document.getElementById('escrowHistoryList').innerHTML = bqState.history.length
-        ? bqState.history.map(h => `
-          <div style="background:var(--bg-input); padding:8px; border-radius:9px; font-size:0.66rem; border:1px solid rgba(148,163,184,0.18);">
-            <strong>[${h.time}] ${h.prov}</strong> • ${h.route}<br/>
-            Payé : <strong>${h.amt.toLocaleString('fr-FR')} F</strong> (Net Prestataire : <span style="color:var(--emerald)">${h.net.toLocaleString('fr-FR')} F</span>)<br/>
-            <span style="font-family:monospace; color:var(--gold-main);">SHA-256 : ${h.hash.slice(0, 30)}...</span>
-          </div>`).join('')
-        : '<div style="font-size:0.68rem; color:var(--text-muted);">Aucun séquestre clôturé en session.</div>';
-    }
-
-    function tapNfcFleet() {
-      const cat = document.getElementById('nfcCat').value;
-      const amt = Number(document.getElementById('nfcAmt').value) || 0;
-      if (cat === 'HORS_PERIMETRE') { speakBq('Paiement refusé. Dépense hors périmètre.'); return alert('🛡️ Carte Flotte bloquée : catégorie hors périmètre autorisé !'); }
-      if (bqState.nfcSpent + amt > bqState.nfcLimit) { speakBq('Plafond journalier atteint.'); return alert('Plafond journalier de 50 000 FCFA dépassé.'); }
-      bqState.nfcSpent += amt; saveBq(); updateFleetUI();
-      speakBq(`Paiement flotte de ${amt} francs CFA validé.`);
-    }
-
-    function addFleetSaving() {
-      bqState.cagnotte += 1000; saveBq(); updateFleetUI();
-      speakBq('Dépôt de 1 000 francs CFA ajouté à votre cagnotte flotte.');
-    }
-
-    function publishProvider() {
-      const type = document.getElementById('newType').value;
-      const name = document.getElementById('newName').value.trim();
-      const zone = document.getElementById('newZone').value.trim() || 'Douala';
-      const price = Number(document.getElementById('newPrice').value) || 1000;
-      if (!name) return alert('Veuillez renseigner le nom du véhicule, résidence ou service.');
-      const icons = { TAXI: '🚕', MOTO: '🏍️', LIVRAISON: '📦', RESIDENCE: '🏠', ARTISAN: '🛠️' };
-      bqState.providers.unshift({
-        id: 'P-' + Date.now().toString().slice(-3), type, icon: icons[type], name, zone, distKm: 0.5, etaMin: type === 'RESIDENCE' ? 0 : 3, price, rating: '5.0'
-      });
+      });       document.getElementById('newName').value = '';
+      saveBq(); renderRadar(); showTab(1);
+      speakBq('Votre offre est maintenant visible sur le radar de proximité.');
+        }
+    
+    
       document.getElementById('newName').value = '';
       saveBq(); renderRadar(); showTab(1);
       speakBq('Votre offre est maintenant visible sur le radar de proximité.');
