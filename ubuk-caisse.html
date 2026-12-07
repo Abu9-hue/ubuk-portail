@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.CAISSE • GUICHET POS & FLOAT SHIELD (V4.6)</title>
+  <style>
+    :root {
+      --bg-deep: #0B111A; --bg-panel: #131C2A; --bg-input: #0E1520;
+      --gold-main: #F5B81C; --gold-light: #FDE047; --emerald: #10B981;
+      --amber: #F59E0B; --text-main: #F8FAFC; --text-muted: #94A3B8;
+      --border-gold: rgba(245, 184, 28, 0.28); --border-emerald: rgba(16, 185, 129, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-deep); color: var(--text-main); min-height: 100vh; padding-bottom: 74px; }
+    .pos-shell { width: 100%; max-width: 600px; margin: 0 auto; }
+    .pos-top { background: #080D14; border-bottom: 1px solid var(--border-gold); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .pos-brand h1 { font-size: 1.02rem; color: var(--gold-main); font-weight: 800; }
+    .pos-brand span { font-size: 0.65rem; color: var(--emerald); display: block; margin-top: 2px; font-weight: 600; }
+    .pos-badges { display: flex; gap: 6px; align-items: center; }
+    .pill-mini { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--emerald); color: var(--emerald); font-size: 0.65rem; padding: 5px 10px; border-radius: 99px; text-decoration: none; font-weight: 700; cursor: pointer; }
+    .hw-ribbon { background: #0E1520; color: var(--gold-main); font-size: 0.62rem; text-align: center; padding: 6px; font-weight: 700; border-bottom: 1px solid var(--border-gold); }
+    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 0; }
+    .tab-btn { background: var(--bg-panel); border: 1px solid var(--border-gold); color: var(--text-muted); padding: 9px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--gold-main); color: #0B111A; border-color: var(--gold-main); }
+    .drawer-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 0; }
+    .drawer-card { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 14px; padding: 10px 12px; }
+    .drawer-card .lbl { font-size: 0.62rem; color: var(--text-muted); font-weight: 700; }
+    .drawer-card .amt { font-size: 0.98rem; font-weight: 800; color: var(--gold-main); margin: 4px 0; }
+    .gauge-mini { width: 100%; height: 6px; background: var(--bg-input); border-radius: 99px; overflow: hidden; }
+    .gauge-mini > div { height: 100%; background: var(--emerald); transition: width 0.3s; }
+    .pos-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .cat-box { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 14px; padding: 10px; }
+    .cat-title { font-size: 0.66rem; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .op-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .op-btn { background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.2); color: var(--text-main); border-radius: 10px; padding: 8px 4px; font-size: 0.66rem; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.3; }
+    .op-btn.active { background: var(--gold-main); color: #0B111A; border-color: var(--gold-main); font-weight: 800; }
+    .op-btn.sacred { border-color: var(--border-emerald); }
+    .op-btn.sacred.active { background: var(--emerald); color: #0B111A; border-color: var(--emerald); }
+    .form-box { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+    .inp, .sel { width: 100%; background: var(--bg-input); border: 1px solid rgba(245, 184, 28, 0.35); color: var(--text-main); padding: 9px 10px; border-radius: 10px; font-size: 0.78rem; outline: none; }
+    .amount-inp { font-size: 1.05rem; font-weight: 800; color: var(--gold-main); text-align: right; }
+    .summary-strip { background: var(--bg-input); border: 1px dashed var(--border-gold); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 0.72rem; }
+    .btn-validate { width: 100%; background: var(--gold-main); color: #0B111A; border: none; padding: 11px; border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .btn-emerald { width: 100%; background: var(--emerald); color: #0B111A; border: none; padding: 10px; border-radius: 11px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .btn-sos-amber { background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber); color: var(--amber); padding: 9px; border-radius: 10px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .btn-rebal { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--emerald); color: var(--emerald); padding: 9px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .shield-alert { background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber); border-left: 4px solid var(--amber); color: var(--gold-light); padding: 9px 10px; border-radius: 10px; font-size: 0.68rem; display: none; justify-content: space-between; align-items: center; gap: 8px; }
+    .receipt-card { background: var(--bg-input); border-left: 4px solid var(--emerald); border-radius: 10px; padding: 10px; font-size: 0.7rem; line-height: 1.5; }
+    .journal-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .journal-item { background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.18); padding: 7px 9px; border-radius: 9px; font-size: 0.66rem; }
+    .canton-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .canton-card { background: var(--bg-input); border: 1px solid var(--border-gold); border-radius: 10px; padding: 9px 6px; }
+    .canton-card .c-lbl { font-size: 0.58rem; color: var(--emerald); font-weight: 800; }
+    .canton-card .c-val { font-size: 0.78rem; color: var(--gold-main); font-weight: 800; margin-top: 3px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(8, 13, 20, 0.92); display: none; justify-content: center; align-items: center; padding: 14px; z-index: 100; }
+    .modal-card { background: var(--bg-panel); border: 1px solid var(--gold-main); border-radius: 16px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .contract-scroll { background: var(--bg-input); border: 1px solid var(--border-gold); border-radius: 10px; padding: 10px; max-height: 210px; overflow-y: auto; font-size: 0.7rem; line-height: 1.5; color: var(--text-main); }
+    .legal-stamp { max-width: 600px; margin: 4px auto; text-align: center; font-size: 0.6rem; color: var(--text-muted); padding: 6px; }
+    .legal-stamp strong { color: var(--gold-main); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080D14; border-top: 1px solid var(--border-gold); display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 0; z-index: 50; }
+    .nav-item { text-align: center; text-decoration: none; color: var(--text-muted); font-size: 0.62rem; font-weight: 700; }
+    .nav-item.active { color: var(--gold-main); }
+  </style>
+</head>
+<body>
+  <main class="pos-shell">
+    <header class="pos-top">
+      <div class="pos-brand">
+        <h1>UBUK.CAISSE • GUICHET &amp; FLOAT SHIELD</h1>
+        <span>OPÉRATRICE : AMINATOU B. • KSQ-DLA-K01 • CONTRAT V4.6</span>
+      </div>
+      <div class="pos-badges">
+        <button type="button" onclick="openContractModal()" class="pill-mini">📜 CONTRAT V4.6</button>
+        <button type="button" onclick="clotureCaisseOp27()" class="pill-mini">CLÔTURE OP-27</button>
+      </div>
+    </header>
+    <div class="hw-ribbon">ARATEK MARSHALL 8R PLUS + PLAUD NOTE • SHA-256 CHAÎNÉ • 0 % RIBĀ</div>
+    <div class="tab-bar">
+      <button type="button" id="tabBtnPos" class="tab-btn active" onclick="switchView('pos')">💵 GUICHET CAISSE (12 OP)</button>
+      <button type="button" id="tabBtnShield" class="tab-btn" onclick="switchView('shield')">🛡️ FLOAT &amp; SHIELD (CONTRAT V4.6)</button>
+    </div>
+    <section class="drawer-bar">
+      <div class="drawer-card">
+        <div class="lbl">💵 TIROIR ESPÈCES (<span id="cashPctLbl">55%</span>)</div>
+        <div class="amt" id="drawerCashAmt">550 000 FCFA</div>
+        <div class="gauge-mini"><div id="drawerCashBar" style="width:55%"></div></div>
+      </div>
+      <div class="drawer-card">
+        <div class="lbl">📲 FLOTTE E-MONEY (<span id="emPctLbl">45%</span>)</div>
+        <div class="amt" id="drawerEmAmt">450 000 FCFA</div>
+        <div class="gauge-mini"><div id="drawerEmBar" style="width:45%"></div></div>
+      </div>
+    </section>
+    <section id="viewPos" class="pos-body">
+      <div id="shieldAlertBanner" class="shield-alert">
+        <span>🛡️ <strong style="color:var(--amber);">FLOAT SHIELD :</strong> Déséquilibre tiroir (&lt; 20 %). Rééquilibrage recommandé.</span>
+        <button type="button" class="btn-rebal" onclick="reequilibrerAutoOp29()">Équilibrer (OP-29)</button>
+      </div>
+      <div class="cat-box">
+        <div class="cat-title"><span style="color:var(--gold-main);">1. OPÉRATIONS CICO &amp; CHANGE (CASH ↔ FLOTTE)</span><span style="color:var(--text-muted); font-size:0.58rem;">Impact croisé</span></div>
+        <div class="op-grid-3">
+          <button type="button" class="op-btn active" onclick="selectPosOp('OP-03', this)">OP-03<br/>Dépôt Cash-In (0 F)</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-04', this)">OP-04<br/>Retrait Cash-Out (1%)</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-13', this)">OP-13<br/>Change Mizan FX</button>
+        </div>
+      </div>
+      <div class="cat-box">
+        <div class="cat-title"><span style="color:var(--emerald);">2. COLLECTES, ÉPARGNE &amp; SERVICES UBUK</span><span style="color:var(--text-muted); font-size:0.58rem;">Cantonnement direct</span></div>
+        <div class="op-grid-3">
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-02', this)">OP-02<br/>Collecte Journalière</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-01', this)">OP-01<br/>Frais Scolarité</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-31', this)">OP-31<br/>Enrôlement 10 000 F</button>
+          <button type="button" class="op-btn sacred" onclick="selectPosOp('OP-06', this)">OP-06<br/>Falah Takaful 80/20</button>
+          <button type="button" class="op-btn sacred" onclick="selectPosOp('OP-09', this)">OP-09<br/>Zakāh (9:60)</button>
+          <button type="button" class="op-btn sacred" onclick="selectPosOp('OP-10', this)">OP-10<br/>Sadaqah &amp; Waqf</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-11', this)">OP-11<br/>Cotisation SILC</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-08', this)">OP-08<br/>Transfert P2P</button>
+          <button type="button" class="op-btn" onclick="selectPosOp('OP-07', this)">OP-07<br/>Marchand / Buraq</button>
+        </div>
+      </div>
+      <div class="form-box">
+        <div class="row-2">
+          <select id="posChannel" class="sel">
+            <option value="ESPECES">💵 Espèces Guichet</option>
+            <option value="OM_SIM2">🟠 Orange Money (SIM 2)</option>
+            <option value="MTN_SIM3">🟡 MTN MoMo (SIM 3)</option>
+            <option value="CARTE_NFC">💳 Carte Hybride NFC</option>
+          </select>
+          <input type="text" id="posClient" class="inp" placeholder="Nom / Matricule / Tél..." />
+        </div>
+        <div class="row-2">
+          <div style="font-size:0.7rem; color:var(--gold-main); font-weight:700;" id="opTypeBadge">Mode : CICO (Cash ↔ Flotte)</div>
+          <input type="number" id="posAmount" class="inp amount-inp" value="5000" oninput="previewSilentSplit()" />
+        </div>
+        <div class="summary-strip">
+          <span>Frais client : <strong id="clientFeeLbl" style="color:var(--gold-main)">0 FCFA</strong></span>
+          <span>Total net : <strong id="clientTotalLbl" style="color:var(--emerald)">5 000 FCFA</strong></span>
+        </div>
+        <button type="button" class="btn-validate" onclick="validerOperationCaisse()">✅ ENCAISSER / VALIDER &amp; SCELLER SHA-256</button>
+        <div class="row-2">
+          <button type="button" class="btn-rebal" onclick="reequilibrerAutoOp29()">🔄 Rééquilibrer Float (OP-29)</button>
+          <button type="button" class="btn-sos-amber" onclick="declencherSosCaisse()">🛡️ ALERTE SÉCURITÉ (OP-30)</button>
+        </div>
+      </div>
+      <div class="receipt-card" id="posReceiptBox"><strong>PRÊT POUR ENCAISSEMENT</strong> • Guichet couplé au Bouclier Float Shield (0 % Ribā).</div>
+      <div class="form-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.7rem; font-weight:800; color:var(--gold-main);">📒 JOURNAL NUMÉRIQUE CHAÎNÉ</span>
+          <span id="txCountBadge" style="font-size:0.65rem; color:var(--emerald); font-weight:700;">0 tx</span>
+        </div>
+        <div class="journal-list" id="journalList"></div>
+      </div>
+    </section>
+
+    <section id="viewShield" class="pos-body" style="display:none;">
+      <div class="form-box">
+        <div style="font-size:0.74rem; font-weight:800; color:var(--gold-main);">📜 CONTRAT PARTICIPATIF MOUDARABA / MOUCHARAKA (V4.6)</div>
+        <div class="row-2">
+          <button type="button" class="btn-validate" onclick="openContractModal()">✍️ Lire &amp; Signer en Ligne</button>
+          <button type="button" class="btn-emerald" onclick="downloadSignedContract()">📥 Télécharger Contrat</button>
+        </div>
+        <div id="signedContractBadge" class="receipt-card" style="font-size:0.66rem;">Aucun contrat signé en session. Cliquez sur « Lire &amp; Signer » pour souscrire (10 000 FCFA/part).</div>
+      </div>
+
+      <div class="form-box">
+        <div style="font-size:0.74rem; font-weight:800; color:var(--gold-main);">🛡️ CANTONS DÉDIÉS DU POOL KIOSQUES (ART. 1.2)</div>
+        <div class="canton-grid">
+          <div class="canton-card"><div class="c-lbl">09. INFRA-ARATEK</div><div class="c-val" id="c09Val">500 000 F</div></div>
+          <div class="canton-card"><div class="c-lbl">12. BURAQ-ESCROW</div><div class="c-val" id="c12Val">350 000 F</div></div>
+          <div class="canton-card"><div class="c-lbl">13. MIZAN-FX</div><div class="c-val" id="c13Val">150 000 F</div></div>
+        </div>
+      </div>
+
+      <div class="form-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.74rem; font-weight:800; color:var(--emerald);">💸 CLÔTURE FIN DE MOIS &amp; VIREMENTS AUTO</span>
+          <span style="font-size:0.62rem; color:var(--gold-main); font-weight:700;">50 % Pool / 35 % Op / 15 % Waqf</span>
+        </div>
+        <div class="summary-strip">
+          <span>Pool Investisseurs (50%) : <strong id="poolShareLbl" style="color:var(--gold-main)">0 F</strong></span>
+          <span>Opérateur FEFEO (50%) : <strong id="fefeoShareLbl" style="color:var(--emerald)">0 F</strong></span>
+        </div>
+        <div class="summary-strip" style="border-color:var(--border-emerald);">
+          <span>Commissions Agent : <strong id="agentShareLbl" style="color:var(--gold-main)">0 F</strong></span>
+          <span>Fonds Sacrés Étanches : <strong id="sacredLbl" style="color:var(--emerald)">0 F</strong></span>
+        </div>
+        <button type="button" class="btn-emerald" onclick="runMonthlyAutoPayout()">⚡ Calculer Fin de Mois &amp; Virer aux Bénéficiaires (C7-WALLET)</button>
+        <div id="payoutReceiptBox" class="receipt-card" style="display:none;"></div>
+      </div>
+
+      <div class="form-box">
+        <div style="font-size:0.74rem; font-weight:800; color:var(--amber);">⚖️ SIMULATEUR SORTIE ANTICIPÉE ANTI-LIQUIDATION (ART. 4.3)</div>
+        <div class="row-2">
+          <input type="number" id="exitCapInp" class="inp" value="6000000" oninput="calcExitShield()" placeholder="Capital investi (FCFA)" />
+          <input type="number" id="exitMonthInp" class="inp" value="12" min="1" max="24" oninput="calcExitShield()" placeholder="Mois écoulés (sur 24)" />
+        </div>
+        <div class="receipt-card" id="exitSimResult" style="border-left-color:var(--amber);"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALE LECTURE & SIGNATURE ÉLECTRONIQUE DU CONTRAT V4.6 -->
+  <div id="contractModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--gold-main); font-size:0.86rem;">📜 CONTRAT D'INVESTISSEMENT PARTICIPATIF V4.6</strong>
+        <button type="button" onclick="closeContractModal()" class="pill-mini">✕ Fermer</button>
+      </div>
+      <div class="contract-scroll">
+        <strong>ENTRE FEFEO GROUP SARL (RCCM RC/DLA/2022/B/3075, Douala 2) ET L'INVESTISSEUR (RABB AL-MAL) :</strong><br/>
+        • <strong>Art. 1 (Nature Moudaraba / Moucharaka) :</strong> Souscription d'unités de participation (10 000 FCFA/part) affectées au Fonds Dédié « Pool Kiosques » sur les cantons <code>09. INFRA-ARATEK</code>, <code>12. BURAQ-ESCROW</code> et <code>13. MIZAN-FX</code>. Zéro intérêt fixe (0,00 % Ribā — Normes AAOIFI SS 13).<br/>
+        • <strong>Art. 4.1 &amp; 4.3 (Durée &amp; Protection des Kiosques) :</strong> Engagement ferme de 12 mois (&lt; 500 000 F) ou 24 mois (≥ 500 000 F). Aucune sortie anticipée ne peut entraîner la fermeture d'un kiosque. Sortie prioritaire par cession à un nouvel entrant (préavis 3 mois) ou rachat exceptionnel par FEFEO sur la Valeur Liquidative Nette Amortie avec décote forfaitaire de 25 % échelonnée sur 6 à 12 mois.<br/>
+        • <strong>Art. 5.2 (Clé 50 % / 50 % &amp; Virement Auto) :</strong> Partage mensuel automatique : 50 % aux Investisseurs au prorata des parts (virés directement sur leur Wallet / Mobile Money) et 50 % à FEFEO (dont 15 % Réserve &amp; Waqf).
+      </div>
+      <div class="row-2">
+        <input type="text" id="sigName" class="inp" placeholder="Nom complet / Société *" />
+        <input type="text" id="sigId" class="inp" placeholder="N° CNI / Passeport / RCCM *" />
+      </div>
+      <div class="row-2">
+        <input type="text" id="sigWallet" class="inp" placeholder="Tél OM / MTN / Wallet bénéficiaire *" />
+  <script>
+    const POS_KEY = 'ubuk_caisse_shield_v46_full';
+    let posState = JSON.parse(localStorage.getItem(POS_KEY) || 'null') || {
+      drawerCash: 550000, drawerEm: 450000, c09: 500000, c12: 350000, c13: 150000,
+      txJournal: [],
+      silentLedger: { agentPrime: 0, poolInvest: 0, fefeoNet: 0, sacredFunds: 0 },
+      beneficiaries: [
+        { name: 'M. Ibrahim Mouliom', wallet: 'OM 699 00 11 22', units: 200, cap: 2000000, paidTotal: 0 }
+      ],
+      lastContract: null
+    };
+    let currentOp = 'OP-03';
+    const CICO_OPS = ['OP-03', 'OP-04', 'OP-13'];
+    const OP_DEFAULTS = { 'OP-03': 5000, 'OP-04': 5000, 'OP-13': 10000, 'OP-02': 1000, 'OP-01': 1250, 'OP-31': 10000, 'OP-06': 500, 'OP-09': 1000, 'OP-10': 500, 'OP-11': 500, 'OP-08': 5000, 'OP-07': 2500 };
+
+    const savePos = () => localStorage.setItem(POS_KEY, JSON.stringify(posState));
+
+    function switchView(v) {
+      document.getElementById('viewPos').style.display = v === 'pos' ? 'flex' : 'none';
+      document.getElementById('viewShield').style.display = v === 'shield' ? 'flex' : 'none';
+      document.getElementById('tabBtnPos').classList.toggle('active', v === 'pos');
+      document.getElementById('tabBtnShield').classList.toggle('active', v === 'shield');
+      if (v === 'shield') calcExitShield();
+    }
+
+    function openContractModal() { document.getElementById('contractModal').style.display = 'flex'; }
+    function closeContractModal() { document.getElementById('contractModal').style.display = 'none'; }
+
+    function parlerPos(msg) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg); u.lang = 'fr-FR'; window.speechSynthesis.speak(u);
+    }
+
+    async function sha256Pos(str) {
+      const prev = posState.txJournal.length ? posState.txJournal[0].hash : '0'.repeat(64);
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${prev}|${str}`));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'SHA256-' + Date.now().toString(16);
+    }
+
+    async function signContractOnline() {
+      const name = document.getElementById('sigName').value.trim();
+      const idNum = document.getElementById('sigId').value.trim();
+      const wallet = document.getElementById('sigWallet').value.trim();
+      const cap = Number(document.getElementById('sigAmount').value) || 0;
+      if (!name || !idNum || !wallet || cap < 10000 || cap % 10000 !== 0) {
+        return alert('Veuillez remplir tous les champs (montant multiple de 10 000 FCFA).');
+      }
+      if (!document.getElementById('sigAgree').checked) {
+        return alert('Veuillez cocher la mention « Lu et approuvé ».');
+      }
+
+      const units = cap / 10000, dur = cap >= 500000 ? 24 : 12, ts = new Date().toISOString();
+      const hash = await sha256Pos(`CONTRAT-V4.6|${name}|${idNum}|${cap}|${ts}`);
+      posState.lastContract = { name, idNum, wallet, cap, units, dur, ts, hash };
+      posState.beneficiaries.push({ name, wallet, units, cap, paidTotal: 0 });
+      posState.c09 += Math.round(cap * 0.50);
+      posState.c12 += Math.round(cap * 0.35);
+      posState.c13 += Math.round(cap * 0.15);
+      posState.txJournal.unshift({ time: ts.slice(11, 19), fam: 'CONTRAT', op: 'SIGN-V4.6', client: name, mnt: cap, hash });
+      savePos(); updateDrawerUI(); renderJournal(); closeContractModal(); switchView('shield');
+      parlerPos(`Contrat participatif signé électroniquement pour ${name}.`);
+    }
+
+    function downloadSignedContract() {
+      const c = posState.lastContract;
+      const content = c
+        ? `CONTRAT D'INVESTISSEMENT PARTICIPATIF (MOUDARABA / MOUCHARAKA) — VERSION 4.6\nFEFEO GROUP SARL (RCCM RC/DLA/2022/B/3075 - NIU M052217354278H - Douala 2)\n------------------------------------------------------------------\nINVESTISSEUR (Rabb al-Mal) : ${c.name}\nPIÈCE IDENTITÉ / RCCM : ${c.idNum}\nWALLET / MOBILE MONEY VIREMENT AUTO : ${c.wallet}\nSOUSCRIPTION : ${c.units} unités × 10 000 FCFA = ${c.cap.toLocaleString('fr-FR')} FCFA\nDURÉE FERME : ${c.dur} mois (Art. 4.1 & 4.3 Protection Anti-Liquidation)\nCLÉ DE RÉPARTITION : 50 % Pool Investisseurs / 35 % FEFEO / 15 % Réserve & Waqf\nDATE SIGNATURE : ${c.ts}\nEMPREINTE CRYPTOGRAPHIQUE SHA-256 : ${c.hash}\nMention : Lu et approuvé, bon pour souscription participative.`
+        : `MODÈLE CONTRAT D'INVESTISSEMENT PARTICIPATIF V4.6 — FEFEO GROUP SARL (Douala 2)\nValeur unitaire : 10 000 FCFA | Cantons : 09. INFRA-ARATEK, 12. BURAQ-ESCROW, 13. MIZAN-FX | Clé : 50% Pool / 50% FEFEO | 0 % Ribā.`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+      a.download = c ? `Contrat_UBUK_V4.6_${c.name.replace(/\s+/g, '_')}.txt` : 'Contrat_Investissement_UBUK_V4.6.txt';
+      a.click();
+    }
+
+    async function runMonthlyAutoPayout() {
+      const poolAmt = posState.silentLedger.poolInvest;
+      const agentAmt = posState.silentLedger.agentPrime;
+      if (poolAmt <= 0 && agentAmt <= 0) {
+        return alert('Aucune commission ou dividende en attente de virement fin de mois.');
+      }
+
+      const totUnits = posState.beneficiaries.reduce((s, b) => s + b.units, 0);
+      let lines = [];
+      if (poolAmt > 0 && totUnits > 0) {
+        posState.beneficiaries.forEach(b => {
+          const part = Math.round(poolAmt * (b.units / totUnits));
+          b.paidTotal += part;
+          lines.push(`• ${b.name} (${b.wallet}) : <strong>+${part.toLocaleString('fr-FR')} FCFA</strong>`);
+        });
+      }
+      if (agentAmt > 0) {
+        lines.push(`• Opératrice Aminatou B. (C7-WALLET) : <strong>+${agentAmt.toLocaleString('fr-FR')} FCFA</strong>`);
+      }
+
+      const totalPaid = poolAmt + agentAmt;
+      const ts = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const hash = await sha256Pos(`VIREMENT-AUTO-FIN-MOIS|${totalPaid}|${ts}`);
+      posState.silentLedger.poolInvest = 0;
+      posState.silentLedger.agentPrime = 0;
+      posState.txJournal.unshift({ time: ts, fam: 'VIREMENT', op: 'PAYOUT-M', client: 'Virements Auto Fin de Mois', mnt: totalPaid, hash });
+      savePos(); updateDrawerUI(); renderJournal();
+
+      const box = document.getElementById('payoutReceiptBox');
+      box.style.display = 'block';
+      box.innerHTML = `✅ <strong>VIREMENTS AUTOMATIQUES FIN DE MOIS EXÉCUTÉS</strong><br/>${lines.join('<br/>')}<br/>Preuve SHA-256 : <span style="font-family:monospace; color:var(--gold-main)">${hash.slice(0, 28)}...</span>`;
+      parlerPos(`Virements automatiques de fin de mois effectués pour un total de ${totalPaid} francs CFA.`);
+    }
+
+    function selectPosOp(op, btn) {
+      currentOp = op;
+      document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('posAmount').value = OP_DEFAULTS[op] || 1000;
+      const isCico = CICO_OPS.includes(op);
+      document.getElementById('opTypeBadge').textContent = isCico ? 'Mode : CICO / Change (Cash ↔ Flotte)' : 'Mode : Encaissement Service / Collecte';
+      document.getElementById('opTypeBadge').style.color = isCico ? 'var(--gold-main)' : 'var(--emerald)';
+      previewSilentSplit();
+    }
+
+    function computeSilentEngine(op, amount) {
+      let fee = 0, totalClient = amount, cantonRoute = '01. C7-WALLET', agentPart = 0, netMargin = 0, isSacred = false;
+      if (op === 'OP-03') { cantonRoute = '01. C7-WALLET (Cash-In)'; const t = Math.round(amount * 0.004); agentPart = t >= 75 ? Math.max(50, Math.round(t * 0.5)) : Math.round(t * 0.5); netMargin = Math.max(0, t - agentPart); }
+      else if (op === 'OP-04') { fee = Math.min(2500, Math.max(50, Math.round(amount * 0.01))); cantonRoute = '12. C8-BURAQ-ESCROW'; agentPart = fee >= 75 ? Math.max(50, Math.round(fee * 0.5)) : Math.round(fee * 0.5); netMargin = Math.max(0, fee - agentPart); }
+      else if (op === 'OP-13') { cantonRoute = '13. C8-MIZAN-FX (Bay as-Sarf)'; netMargin = Math.round(amount * 0.015); }
+      else if (op === 'OP-02') { cantonRoute = '01. C7-WALLET (Collecte Journalière)'; }
+      else if (op === 'OP-01') { fee = amount >= 1250 ? 250 : 0; cantonRoute = '01. C7-WALLET + 08. WAKALA'; agentPart = fee > 0 ? 50 : 0; netMargin = Math.max(0, fee - agentPart); }
+      else if (op === 'OP-31') { totalClient = 10000; cantonRoute = '08. WAKALA (2k) + 09. INFRA (8k)'; agentPart = 2000; netMargin = 8000; }
+      else if (op === 'OP-06') { isSacred = true; const tab = Math.round(amount * 0.80), wak = amount - tab; cantonRoute = `03. TABARRU (${tab} F) + 08. WAKALA (${wak} F)`; netMargin = wak; }
+      else if (op === 'OP-09') { isSacred = true; const asn = Math.round(amount * 0.875), ami = amount - asn; cantonRoute = `04. ASNAF (${asn} F) + 05. AMILUN (${ami} F)`; agentPart = ami; }
+      else if (op === 'OP-10') { isSacred = true; cantonRoute = '06. C4-WAQF (100 % Intégral)'; }
+      else if (op === 'OP-11') { cantonRoute = '02. C5-GROUPES (Alvéole SILC)'; }
+      else if (op === 'OP-08') { fee = amount > 5000 ? Math.min(1500, Math.round(amount * 0.005)) : 0; totalClient = amount + fee; cantonRoute = fee > 0 ? '08. WAKALA' : '01. WALLET'; netMargin = fee; }
+      else if (op === 'OP-07') { fee = Math.round(amount * 0.01); cantonRoute = '12. C8-BURAQ-ESCROW'; netMargin = fee; }
+      const poolPart = isSacred ? 0 : Math.round(netMargin * 0.50);
+      return { fee, totalClient, cantonRoute, agentPart, poolPart, fefeoPart: netMargin - poolPart, isSacred };
+    }
+
+    function previewSilentSplit() {
+      const mnt = currentOp === 'OP-31' ? 10000 : Math.max(100, Number(document.getElementById('posAmount').value) || 0);
+      if (currentOp === 'OP-31') document.getElementById('posAmount').value = 10000;
+      const res = computeSilentEngine(currentOp, mnt);
+    async function reequilibrerAutoOp29() {
+      const half = Math.round((posState.drawerCash + posState.drawerEm) / 2);
+      posState.drawerEm = (posState.drawerCash + posState.drawerEm) - half;
+      posState.drawerCash = half;
+      const stamp = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const hash = await sha256Pos(`OP-29|${stamp}|${half}`);
+      posState.txJournal.unshift({ time: stamp, fam: 'SHIELD', op: 'OP-29', client: 'Float Shield 50/50', mnt: half, hash });
+      savePos();
+      updateDrawerUI();
+      renderJournal();
+      document.getElementById('posReceiptBox').innerHTML = `🛡️ <strong>FLOAT SHIELD RÉÉQUILIBRÉ (OP-29)</strong> • 50% Espèces / 50% E-Money scellé SHA-256.`;
+      parlerPos('Bouclier de liquidité rééquilibré à cinquante cinquante.');
+    }
+
+    function calcExitShield() {
+      const cap = Math.max(10000, Number(document.getElementById('exitCapInp').value) || 0);
+      const m = Math.min(24, Math.max(1, Number(document.getElementById('exitMonthInp').value) || 1));
+      const nav = cap - Math.min(cap * 0.40, Math.round((cap * 0.40) * (m / 24)));
+      const netRachat = Math.round(nav * 0.75);
+      document.getElementById('exitSimResult').innerHTML = `
+        <strong>Protection Kiosques (Art. 4.3) :</strong><br/>
+        • Voie 1 (Cession Repreneur) : <strong>${nav.toLocaleString('fr-FR')} F</strong> (0 F pris en caisse)<br/>
+        • Voie 2 (Rachat FEFEO -25 %) : <strong>${netRachat.toLocaleString('fr-FR')} F</strong> sur 12 mois (<strong>${Math.round(netRachat / 12).toLocaleString('fr-FR')} F/mois</strong>)
+      `;
+    }
+
+    function renderJournal() {
+      document.getElementById('txCountBadge').textContent = posState.txJournal.length + ' tx';
+      const list = document.getElementById('journalList');
+      list.innerHTML = posState.txJournal.map(t => `
+        <div class="journal-item">
+          <div style="display:flex; justify-content:space-between;">
+            <span><strong>${t.time}</strong> • [${t.fam}] ${t.op} (${t.client})</span>
+            <span style="color:var(--gold-main); font-weight:800;">${t.mnt.toLocaleString('fr-FR')} F</span>
+          </div>
+          <div style="font-family:monospace; font-size:0.56rem; color:var(--text-muted);">SHA-256: ${t.hash.slice(0, 32)}...</div>
+        </div>
+      `).join('');
+    }
+
+    function declencherSosCaisse() {
+      document.getElementById('posReceiptBox').innerHTML = `
+        🛡️ <strong style="color:var(--amber)">ALERTE SÉCURITÉ SILENCIEUSE (OP-30) ACTIVÉE</strong><br/>
+        Position GPS KSQ-DLA-K01 et flux Aratek transmis à Latif Connect et Observatoire 24/7.
+      `;
+      parlerPos('Alerte sécurité silencieuse transmise.');
+    }
+
+    async function clotureCaisseOp27() {
+      const h = await sha256Pos(`CLOTURE|${posState.drawerCash}|${posState.drawerEm}`);
+      document.getElementById('posReceiptBox').innerHTML = `
+        🔒 <strong>ARRÊTÉ DE CAISSE &amp; SHIELD (OP-27)</strong><br/>
+        Espèces : <strong>${posState.drawerCash.toLocaleString('fr-FR')} F</strong> • E-Money : <strong>${posState.drawerEm.toLocaleString('fr-FR')} F</strong><br/>
+        Pool 50% : ${posState.silentLedger.poolInvest} F | FEFEO 50% : ${posState.silentLedger.fefeoNet} F | Sacré : ${posState.silentLedger.sacredFunds} F<br/>
+        Sceau Clôture SHA-256 : <span style="font-family:monospace; color:var(--gold-main)">${h.slice(0, 28)}...</span>
+      `;
+      parlerPos('Clôture de caisse opération 27 scellée.');
+    }
+
+    previewSilentSplit();
+    updateDrawerUI();
+    renderJournal();
+  </script>
+</body>
+</html>
