@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.BURAQ • RADAR PROXIMITÉ, MOBILITÉ, RÉSIDENCES & ESCROW (V4.6)</title>
+  <style>
+    :root {
+      --bg-deep: #0B111A; --bg-panel: #131C2A; --bg-input: #0E1520;
+      --gold-main: #F5B81C; --gold-light: #FDE047; --emerald: #10B981;
+      --amber: #F59E0B; --text-main: #F8FAFC; --text-muted: #94A3B8;
+      --border-gold: rgba(245, 184, 28, 0.28); --border-emerald: rgba(16, 185, 129, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-deep); color: var(--text-main); min-height: 100vh; padding-bottom: 78px; }
+    .topbar { background: #080D14; border-bottom: 1px solid var(--border-gold); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { font-size: 1.02rem; color: var(--gold-main); font-weight: 800; }
+    .brand span { font-size: 0.64rem; color: var(--emerald); display: block; margin-top: 2px; font-weight: 600; }
+    .pill { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--emerald); color: var(--emerald); font-size: 0.65rem; padding: 5px 10px; border-radius: 99px; text-decoration: none; font-weight: 700; cursor: pointer; }
+    .ribbon { background: var(--bg-input); color: var(--gold-main); font-size: 0.62rem; text-align: center; padding: 6px; font-weight: 700; border-bottom: 1px solid var(--border-gold); }
+    .shell { max-width: 640px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 11px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tab-btn { background: var(--bg-panel); border: 1px solid var(--border-gold); color: var(--text-muted); padding: 9px 6px; border-radius: 11px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--gold-main); color: #0B111A; border-color: var(--gold-main); }
+    .card { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card-em { border-color: var(--border-emerald); }
+    .radar-box { background: radial-gradient(circle at center, rgba(16, 185, 129, 0.16) 0%, rgba(14, 21, 32, 0.95) 72%); border: 1px solid var(--border-emerald); border-radius: 14px; padding: 12px; text-align: center; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .f-chip { background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.25); color: var(--text-main); padding: 6px 10px; border-radius: 99px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
+    .f-chip.active { background: var(--emerald); color: #0B111A; border-color: var(--emerald); font-weight: 800; }
+    .prov-item { background: var(--bg-input); border: 1px solid rgba(245, 184, 28, 0.25); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag { display: inline-block; font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(245, 184, 28, 0.14); color: var(--gold-main); }
+    .tag-em { background: rgba(16, 185, 129, 0.14); color: var(--emerald); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inp, .sel { width: 100%; background: var(--bg-input); border: 1px solid rgba(245, 184, 28, 0.35); color: var(--text-main); padding: 9px 10px; border-radius: 10px; font-size: 0.78rem; outline: none; }
+    .btn-gold { width: 100%; background: var(--gold-main); color: #0B111A; border: none; padding: 11px; border-radius: 11px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+    .btn-em { background: var(--emerald); color: #0B111A; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 800; font-size: 0.72rem; cursor: pointer; }
+    .receipt { background: var(--bg-input); border-left: 4px solid var(--emerald); border-radius: 10px; padding: 10px; font-size: 0.7rem; line-height: 1.5; }
+    .legal { text-align: center; font-size: 0.6rem; color: var(--text-muted); padding: 8px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080D14; border-top: 1px solid var(--border-gold); display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 0; z-index: 50; }
+    .nav-item { text-align: center; text-decoration: none; color: var(--text-muted); font-size: 0.62rem; font-weight: 700; }
+    .nav-item.active { color: var(--gold-main); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>⚡ UBUK.BURAQ • PROXIMITÉ &amp; ESCROW</h1>
+      <span>TAXI • MOTO • LIVRAISON • RÉSIDENCES • ARTISANS • 0 % RIBĀ</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <a href="tel:*150*7711%23" class="pill">*150*7711#</a>
+      <a href="index.html" class="pill">← PORTAIL</a>
+    </div>
+  </header>
+  <div class="ribbon">CANTON 12. C8-BURAQ-ESCROW (OP-07 / OP-17) • BIOMÉTRIE ARATEK • PREUVE SHA-256</div>
+
+  <main class="shell">
+    <nav class="tabs">
+      <button type="button" id="bTab1" class="tab-btn active" onclick="showTab(1)">📡 Radar Proche</button>
+      <button type="button" id="bTab2" class="tab-btn" onclick="showTab(2)">🔒 Séquestre Course</button>
+      <button type="button" id="bTab3" class="tab-btn" onclick="showTab(3)">💳 Flotte &amp; Publier</button>
+    </nav>
+  <script>
+    const BQ_KEY = 'ubuk_buraq_radar_v46';
+    let bqState = JSON.parse(localStorage.getItem(BQ_KEY) || 'null') || {
+      nfcSpent: 15000,
+      nfcLimit: 50000,
+      cagnotte: 85000,
+      activeOrder: null,
+      history: [],
+      providers: [
+        { id: 'P-01', type: 'MOTO', icon: '🏍️', name: 'Moto Express — Moussa A. (Casque + GPS)', zone: 'Akwa II (Carrefour COAF)', distKm: 0.4, etaMin: 2, price: 500, rating: '4.9' },
+        { id: 'P-02', type: 'TAXI', icon: '🚕', name: 'Taxi Climatisé — Jean-Pierre M. (Toyota Corolla)', zone: 'Boulevard de la Liberté', distKm: 0.8, etaMin: 4, price: 1500, rating: '4.8' },
+        { id: 'P-03', type: 'RESIDENCE', icon: '🏠', name: 'Studio Meublé Haut Standing — Résidence Al-Baraka', zone: 'Akwa II / Bonapriso', distKm: 1.1, etaMin: 0, price: 18000, rating: '5.0' },
+        { id: 'P-04', type: 'LIVRAISON', icon: '📦', name: 'Tricycle & Colis Express — Ibrahim S.', zone: 'Marché Mboppi / Akwa', distKm: 1.6, etaMin: 6, price: 1500, rating: '4.9' },
+        { id: 'P-05', type: 'ARTISAN', icon: '🛠️', name: 'Électricien & Froid Solaires — Atelier Falah Tech', zone: 'Deïdo / Akwa', distKm: 2.3, etaMin: 12, price: 5000, rating: '4.8' },
+        { id: 'P-06', type: 'RESIDENCE', icon: '🏠', name: 'Appartement 2 Chambres Sécurisé — Bonamoussadi', zone: 'Bonamoussadi Sable', distKm: 4.8, etaMin: 0, price: 25000, rating: '4.7' }
+      ]
+    };
+
+    let activeCat = 'ALL';
+    const saveBq = () => localStorage.setItem(BQ_KEY, JSON.stringify(bqState));
+
+    function speakBq(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; window.speechSynthesis.speak(u);
+    }
+
+    async function sha256Bq(str) {
+      const prev = bqState.history.length ? bqState.history[0].hash : '0'.repeat(64);
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${prev}|${str}`));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function showTab(n) {
+      [1, 2, 3].forEach(i => {
+        document.getElementById('vTab' + i).style.display = i === n ? 'flex' : 'none';
+        document.getElementById('bTab' + i).classList.toggle('active', i === n);
+      });
+    }
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderRadar();
+    }
+
+    function renderRadar() {
+      const maxKm = Number(document.getElementById('radiusFilter').value) || 3;
+      const filtered = bqState.providers.filter(p => p.distKm <= maxKm && (activeCat === 'ALL' || p.type === activeCat));
+      document.getElementById('radarHeadline').textContent = `${filtered.length} service(s) disponible(s) dans un rayon de ${maxKm} km`;
+
+      document.getElementById('radarResults').innerHTML = filtered.length
+        ? filtered.map(p => `
+          <div class="prov-item">
+            <div>
+              <div style="font-size:0.78rem; font-weight:800; color:var(--gold-main);">${p.icon} ${p.name}</div>
+              <div style="font-size:0.64rem; color:var(--text-muted); margin-top:2px;">📍 ${p.zone} • <strong style="color:var(--emerald)">${p.distKm} km</strong> ${p.etaMin > 0 ? `(⏱️ ${p.etaMin} min)` : '(Disponible immédiatement)'} • ⭐ ${p.rating}</div>
+              <div style="margin-top:4px;"><span class="tag">${p.type}</span> <span class="tag tag-em">Dès ${p.price.toLocaleString('fr-FR')} FCFA</span></div>
+            </div>
+            <button type="button" class="btn-em" onclick="bookFromRadar('${p.id}')">Appeler / Réserver</button>
+          </div>`).join('')
+        : `<div class="receipt">Aucun prestataire dans un rayon de ${maxKm} km pour ce filtre. Élargissez le rayon ci-dessus.</div>`;
+    }
+
+    function bookFromRadar(pId) {
+      const p = bqState.providers.find(x => x.id === pId);
+      if (!p) return;
+      document.getElementById('escProvider').value = `${p.icon} ${p.name}`;
+      document.getElementById('escArr').value = p.type === 'RESIDENCE' ? '1 Nuitée Sécurisée' : 'Course / Prestation Proximité';
+      document.getElementById('escAmount').value = p.price;
+      showTab(2);
+      speakBq(`${p.name} sélectionné. Bloquez le montant en séquestre pour confirmer.`);
+    }
+
+    async function createEscrowOrder() {
+      const dep = document.getElementById('escDep').value.trim() || 'Akwa II';
+      const arr = document.getElementById('escArr').value.trim() || 'Destination';
+      const prov = document.getElementById('escProvider').value.trim() || 'Prestataire UBUK';
+      const amt = Number(document.getElementById('escAmount').value) || 0;
+      if (amt < 500) return alert('Montant minimum 500 FCFA.');
+
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      const fee = Math.round(amt * 0.10);
+      const netProvider = amt - fee;
+      const ts = new Date().toISOString();
+      const hash = await sha256Bq(`ESCROW-OP07|${prov}|${amt}|${otp}|${ts}`);
+
+      bqState.activeOrder = { dep, arr, prov, amt, fee, netProvider, otp, ts, hash };
+      saveBq(); renderEscrow();
+      speakBq(`Montant de ${amt} francs CFA bloqué en séquestre. Votre code secret de libération est ${otp.split('').join(' ')}.`);
+    }
+
+    async function releaseEscrowOrder() {
+      const ord = bqState.activeOrder;
+      if (!ord) return;
+      const inp = document.getElementById('otpConfirmInp').value.trim();
+      if (inp !== ord.otp) return alert(`Code OTP incorrect ! Saisissez le code secret affiché : ${ord.otp}`);
+
+      const ts = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const hash = await sha256Bq(`RELEASE-OP07|${ord.prov}|${ord.netProvider}|${ts}`);
+      bqState.history.unshift({
+        time: ts, prov: ord.prov, route: `${ord.dep} → ${ord.arr}`, amt: ord.amt, net: ord.netProvider, hash
+      });
+      bqState.activeOrder = null;
+      saveBq(); renderEscrow();
+      speakBq(`Prestation confirmée. ${ord.netProvider} francs CFA virés au prestataire.`);
+    }
+
+    function renderEscrow() {
+      const box = document.getElementById('activeEscrowBox');
+      if (bqState.activeOrder) {
+        const o = bqState.activeOrder;
+        box.style.display = 'flex';
+        box.innerHTML = `
+          <div style="color:var(--amber); font-weight:800; font-size:0.8rem;">🔒 FONDS CANTONNÉS DANS 12. C8-BURAQ-ESCROW (${o.amt.toLocaleString('fr-FR')} FCFA)</div>
+          <div style="font-size:0.7rem;"><strong>Prestataire :</strong> ${o.prov} (${o.dep} → ${o.arr})</div>
+          <div style="font-size:0.7rem;">Part Prestataire (90%) : <strong style="color:var(--emerald)">${o.netProvider.toLocaleString('fr-FR')} F</strong> | Commission Réseau (10%) : <strong>${o.fee.toLocaleString('fr-FR')} F</strong></div>
+          <div class="receipt" style="border-left-color:var(--amber);">
+            Code Secret OTP à communiquer uniquement à l'arrivée / remise des clés : <strong style="font-size:1rem; color:var(--gold-main); letter-spacing:2px;">${o.otp}</strong>
+          </div>
+          <div class="row-2">
+            <input type="text" id="otpConfirmInp" class="inp" placeholder="Saisir code OTP (${o.otp})" />
+            <button type="button" class="btn-em" onclick="releaseEscrowOrder()">✅ Libérer les Fonds</button>
+          </div>`;
+      } else {
+        box.style.display = 'none';
+      }
+
+      document.getElementById('escrowHistoryList').innerHTML = bqState.history.length
+        ? bqState.history.map(h => `
+          <div style="background:var(--bg-input); padding:8px; border-radius:9px; font-size:0.66rem; border:1px solid rgba(148,163,184,0.18);">
+            <strong>[${h.time}] ${h.prov}</strong> • ${h.route}<br/>
+            Payé : <strong>${h.amt.toLocaleString('fr-FR')} F</strong> (Net Prestataire : <span style="color:var(--emerald)">${h.net.toLocaleString('fr-FR')} F</span>)<br/>
+            <span style="font-family:monospace; color:var(--gold-main);">SHA-256 : ${h.hash.slice(0, 30)}...</span>
+          </div>`).join('')
+        : '<div style="font-size:0.68rem; color:var(--text-muted);">Aucun séquestre clôturé en session.</div>';
+    }
+
+    function tapNfcFleet() {
+      const cat = document.getElementById('nfcCat').value;
+      const amt = Number(document.getElementById('nfcAmt').value) || 0;
+      if (cat === 'HORS_PERIMETRE') { speakBq('Paiement refusé. Dépense hors périmètre.'); return alert('🛡️ Carte Flotte bloquée : catégorie hors périmètre autorisé !'); }
+      if (bqState.nfcSpent + amt > bqState.nfcLimit) { speakBq('Plafond journalier atteint.'); return alert('Plafond journalier de 50 000 FCFA dépassé.'); }
+      bqState.nfcSpent += amt; saveBq(); updateFleetUI();
+      speakBq(`Paiement flotte de ${amt} francs CFA validé.`);
+    }
+
+    function addFleetSaving() {
+      bqState.cagnotte += 1000; saveBq(); updateFleetUI();
+      speakBq('Dépôt de 1 000 francs CFA ajouté à votre cagnotte flotte.');
+    }
+
+    function publishProvider() {
+      const type = document.getElementById('newType').value;
+      const name = document.getElementById('newName').value.trim();
+      const zone = document.getElementById('newZone').value.trim() || 'Douala';
+      const price = Number(document.getElementById('newPrice').value) || 1000;
+      if (!name) return alert('Veuillez renseigner le nom du véhicule, résidence ou service.');
+      const icons = { TAXI: '🚕', MOTO: '🏍️', LIVRAISON: '📦', RESIDENCE: '🏠', ARTISAN: '🛠️' };
+      bqState.providers.unshift({
+        id: 'P-' + Date.now().toString().slice(-3), type, icon: icons[type], name, zone, distKm: 0.5, etaMin: type === 'RESIDENCE' ? 0 : 3, price, rating: '5.0'
+      });
+      document.getElementById('newName').value = '';
+      saveBq(); renderRadar(); showTab(1);
+      speakBq('Votre offre est maintenant visible sur le radar de proximité.');
+    }
+
+    function updateFleetUI() {
+    function renderEscrow() {
+      const box = document.getElementById('activeEscrowBox');
+      if (bqState.activeOrder) {
+        const o = bqState.activeOrder;
+        box.style.display = 'flex';
+        box.innerHTML = `
+          <div style="color:var(--amber); font-weight:800; font-size:0.8rem;">🔒 FONDS CANTONNÉS DANS 12. C8-BURAQ-ESCROW (${o.amt.toLocaleString('fr-FR')} FCFA)</div>
+          <div style="font-size:0.7rem;"><strong>Prestataire :</strong> ${o.prov} (${o.dep} → ${o.arr})</div>
+          <div style="font-size:0.7rem;">Part Prestataire (90%) : <strong style="color:var(--emerald)">${o.netProvider.toLocaleString('fr-FR')} F</strong> | Commission Réseau (10%) : <strong>${o.fee.toLocaleString('fr-FR')} F</strong></div>
+          <div class="receipt" style="border-left-color:var(--amber);">
+            Code Secret OTP à communiquer uniquement à l'arrivée / remise des clés : <strong style="font-size:1rem; color:var(--gold-main); letter-spacing:2px;">${o.otp}</strong>
+          </div>
+          <div class="row-2">
+            <input type="text" id="otpConfirmInp" class="inp" placeholder="Saisir code OTP (${o.otp})" />
+            <button type="button" class="btn-em" onclick="releaseEscrowOrder()">✅ Libérer les Fonds</button>
+          </div>`;
+      } else {
+        box.style.display = 'none';
+      }
+
+      document.getElementById('escrowHistoryList').innerHTML = bqState.history.length
+        ? bqState.history.map(h => `
+          <div style="background:var(--bg-input); padding:8px; border-radius:9px; font-size:0.66rem; border:1px solid rgba(148,163,184,0.18);">
+            <strong>[${h.time}] ${h.prov}</strong> • ${h.route}<br/>
+            Payé : <strong>${h.amt.toLocaleString('fr-FR')} F</strong> (Net Prestataire : <span style="color:var(--emerald)">${h.net.toLocaleString('fr-FR')} F</span>)<br/>
+            <span style="font-family:monospace; color:var(--gold-main);">SHA-256 : ${h.hash.slice(0, 30)}...</span>
+          </div>`).join('')
+        : '<div style="font-size:0.68rem; color:var(--text-muted);">Aucun séquestre clôturé en session.</div>';
+    }
+
+    function tapNfcFleet() {
+      const cat = document.getElementById('nfcCat').value;
+      const amt = Number(document.getElementById('nfcAmt').value) || 0;
+      if (cat === 'HORS_PERIMETRE') { speakBq('Paiement refusé. Dépense hors périmètre.'); return alert('🛡️ Carte Flotte bloquée : catégorie hors périmètre autorisé !'); }
+      if (bqState.nfcSpent + amt > bqState.nfcLimit) { speakBq('Plafond journalier atteint.'); return alert('Plafond journalier de 50 000 FCFA dépassé.'); }
+      bqState.nfcSpent += amt; saveBq(); updateFleetUI();
+      speakBq(`Paiement flotte de ${amt} francs CFA validé.`);
+    }
+
+    function addFleetSaving() {
+      bqState.cagnotte += 1000; saveBq(); updateFleetUI();
+      speakBq('Dépôt de 1 000 francs CFA ajouté à votre cagnotte flotte.');
+    }
+
+    function publishProvider() {
+      const type = document.getElementById('newType').value;
+      const name = document.getElementById('newName').value.trim();
+      const zone = document.getElementById('newZone').value.trim() || 'Douala';
+      const price = Number(document.getElementById('newPrice').value) || 1000;
+      if (!name) return alert('Veuillez renseigner le nom du véhicule, résidence ou service.');
+      const icons = { TAXI: '🚕', MOTO: '🏍️', LIVRAISON: '📦', RESIDENCE: '🏠', ARTISAN: '🛠️' };
+      bqState.providers.unshift({
+        id: 'P-' + Date.now().toString().slice(-3), type, icon: icons[type], name, zone, distKm: 0.5, etaMin: type === 'RESIDENCE' ? 0 : 3, price, rating: '5.0'
+      });
+      document.getElementById('newName').value = '';
+      saveBq(); renderRadar(); showTab(1);
+      speakBq('Votre offre est maintenant visible sur le radar de proximité.');
+    }
+
+    function updateFleetUI() {
+      document.getElementById('nfcBalanceTag').textContent = `${bqState.nfcSpent.toLocaleString('fr-FR')} / ${bqState.nfcLimit.toLocaleString('fr-FR')} F`;
+      document.getElementById('cagnotteVal').textContent = bqState.cagnotte.toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    renderRadar(); renderEscrow(); updateFleetUI();
+  </script>
+</body>
+</html>
