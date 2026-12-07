@@ -387,15 +387,7 @@
       const name = document.getElementById('newName').value.trim();
       const zone = document.getElementById('newZone').value.trim() || 'Douala';
       const price = Number(document.getElementById('newPrice').value) || 1000;
-      if (!name) return alert('Veuillez renseigner le nom du véhicule, résidence ou service.');
-      const icons = { TAXI: '🚕', MOTO: '🏍️', LIVRAISON: '📦', RESIDENCE: '🏠', ARTISAN: '🛠️' };
-      bqState.providers.unshift({
-        id: 'P-' + Date.now().toString().slice(-3), type, icon: icons[type], name, zone, distKm: 0.5, etaMin: type === 'RESIDENCE' ? 0 : 3, price, rating: '5.0'
-      });
-      document.getElementById('newName').value = '';
-      saveBq(); renderRadar(); showTab(1);
-      speakBq('Votre offre est maintenant visible sur le radar de proximité.');
-    }
+      if (!name) return alert('
 
     function updateFleetUI() {
       document.getElementById('nfcBalanceTag').textContent = `${bqState.nfcSpent.toLocaleString('fr-FR')} / ${bqState.nfcLimit.toLocaleString('fr-FR')} F`;
