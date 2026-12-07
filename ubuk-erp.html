@@ -311,17 +311,7 @@
         : `Dr: Tax Payable (${ht}) | Cr: Bank/Cash (${ht})`;
     }
 
-    async function generateReceipt() {
-      const cCode = document.getElementById('country').value;
-      const sCode = document.getElementById('sector').value;
-      const nature = document.getElementById('op-nature').value;
-      const regime = document.getElementById('tax-regime').value;
-      const label = document.getElementById('tx-label').value.trim() || 'Opération ERP';
-      const ht = Number(document.getElementById('tx-amount').value) || 0;
-      const out = document.getElementById('receipt-out');
 
-      if (ht <= 0) {
-        out.style.display = 'block';
     async function generateReceipt() {
       const cCode = document.getElementById('country').value;
       const sCode = document.getElementById('sector').value;
