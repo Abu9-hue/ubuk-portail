@@ -220,6 +220,24 @@
       </div>
       <div class="row-2">
         <input type="text" id="sigWallet" class="inp" placeholder="Tél OM / MTN / Wallet bénéficiaire *" />
+                <input type="number" id="sigAmount" class="inp" step="10000" value="500000" placeholder="Apport FCFA (multiple 10 000)" />
+      </div>
+      <label style="font-size:0.68rem; color:var(--emerald); display:flex; gap:6px; align-items:center;">
+        <input type="checkbox" id="sigAgree" /> Lu et approuvé, bon pour souscription participative et signature électronique SHA-256.
+      </label>
+      <button type="button" class="btn-validate" onclick="signContractOnline()">✍️ SIGNER ÉLECTRONIQUEMENT &amp; SCELLER SHA-256</button>
+    </div>
+  </div>
+
+  <footer class="legal-stamp"><strong>FEFEO GROUP SARL</strong> • Capital : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 • NIU : M052217354278H • Douala 2</footer>
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">🏠<br/>Portail</a>
+    <a href="ubuk-caisse.html" class="nav-item active">💵<br/>Caisse</a>
+    <a href="#" onclick="switchView('shield'); return false;" class="nav-item">🛡️<br/>Shield</a>
+    <a href="ubuk-staff.html" class="nav-item">🪪<br/>Staff</a>
+    <a href="ubuk-chat.html" class="nav-item">💬<br/>Alerte</a>
+  </nav>
+  
   <script>
     const POS_KEY = 'ubuk_caisse_shield_v46_full';
     let posState = JSON.parse(localStorage.getItem(POS_KEY) || 'null') || {
