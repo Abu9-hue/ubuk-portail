@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.ERP • PROGICIEL UNIVERSEL MULTI-PAYS & MULTI-ACTIVITÉS (V4.6)</title>
+  <style>
+    :root {
+      --bg-deep: #0B111A; --bg-panel: #131C2A; --bg-input: #0E1520;
+      --gold-main: #F5B81C; --gold-light: #FDE047; --emerald: #10B981;
+      --amber: #F59E0B; --text-main: #F8FAFC; --text-muted: #94A3B8;
+      --border-gold: rgba(245, 184, 28, 0.28); --border-emerald: rgba(16, 185, 129, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-deep); color: var(--text-main); min-height: 100vh; padding-bottom: 78px; }
+    header { background: #080D14; border-bottom: 1px solid var(--border-gold); padding: 12px 14px; }
+    .top-bar { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { font-size: 22px; background: rgba(245, 184, 28, 0.14); border: 1px solid var(--gold-main); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .brand h1 { font-size: 1rem; color: var(--gold-main); font-weight: 800; }
+    .brand p { font-size: 0.65rem; color: var(--emerald); font-weight: 600; }
+    .pill { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--emerald); border-radius: 99px; padding: 5px 10px; font-size: 0.65rem; color: var(--emerald); font-weight: 700; text-decoration: none; cursor: pointer; }
+    .sub-banner { background: var(--bg-input); padding: 6px 10px; font-size: 0.62rem; text-align: center; color: var(--gold-main); font-weight: 700; border-bottom: 1px solid var(--border-gold); }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .kpi-card { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .kpi-card.highlight { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+    .kpi-label { font-size: 0.58rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 0.85rem; font-weight: 800; color: var(--gold-main); margin-top: 3px; }
+    .kpi-card.highlight .kpi-val { color: var(--emerald); }
+    .box { background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .box h2 { font-size: 0.82rem; color: var(--gold-main); font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    label { display: block; font-size: 0.65rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+    select, input { width: 100%; padding: 9px 10px; border: 1px solid rgba(245, 184, 28, 0.35); border-radius: 10px; font-size: 0.78rem; background: var(--bg-input); color: var(--text-main); outline: none; }
+    .legal-banner { background: var(--bg-input); border-left: 4px solid var(--emerald); padding: 10px; border-radius: 10px; font-size: 0.7rem; line-height: 1.5; }
+    .legal-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag { background: rgba(245, 184, 28, 0.14); color: var(--gold-main); border: 1px solid var(--border-gold); font-size: 0.6rem; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+    .tag-em { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: var(--border-emerald); }
+    .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .module-card { background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 11px; padding: 10px; }
+    .module-card h3 { font-size: 0.76rem; color: var(--gold-main); margin-bottom: 4px; }
+    .module-card p { font-size: 0.66rem; color: var(--text-muted); line-height: 1.35; }
+    .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .qa-btn { background: var(--bg-input); border: 1px solid var(--border-gold); color: var(--text-main); padding: 8px 4px; border-radius: 9px; font-size: 0.64rem; font-weight: 700; cursor: pointer; text-align: center; }
+    .btn-gold { width: 100%; padding: 11px; background: var(--gold-main); color: #0B111A; font-weight: 800; font-size: 0.8rem; border: none; border-radius: 11px; cursor: pointer; text-transform: uppercase; }
+    .receipt-out { display: none; background: var(--bg-input); border: 1px dashed var(--emerald); padding: 10px; border-radius: 10px; font-size: 0.7rem; line-height: 1.5; word-break: break-word; }
+    .tx-row { background: var(--bg-input); border: 1px solid rgba(148, 163, 184, 0.18); padding: 8px; border-radius: 9px; font-size: 0.66rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .legal-foot { text-align: center; font-size: 0.6rem; color: var(--text-muted); padding: 6px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080D14; border-top: 1px solid var(--border-gold); display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 0; z-index: 100; }
+    .nav-item { color: var(--text-muted); text-decoration: none; font-size: 0.62rem; text-align: center; font-weight: 700; }
+    .nav-item.active { color: var(--gold-main); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">📊</div>
+        <div>
+          <h1>UBUK.ERP • PROGICIEL UNIVERSEL</h1>
+          <p>MULTI-PAYS AFRICAINS • MULTI-ACTIVITÉS • OFFLINE-FIRST</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="pill" onclick="exportErpAudit()">📥 AUDIT JSON</button>
+        <a href="index.html" class="pill">PORTAIL</a>
+      </div>
+    </div>
+  </header>
+  <div class="sub-banner">COMPTE 11. C8-KALAM-FORM • SYSCOHADA / IFRS / AAOIFI • 0 % RIBĀ • SHA-256</div>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Pays / Juridictions</div><div class="kpi-val">54 États</div></div>
+      <div class="kpi-card"><div class="kpi-label">Chiffre d'Affaires</div><div class="kpi-val" id="live-sales">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Stock / Unités</div><div class="kpi-val" id="live-stock">1 400</div></div>
+      <div class="kpi-card highlight"><div class="kpi-label">Conformité Audit</div><div class="kpi-val">100 %</div></div>
+    </section>
+
+    <section class="box">
+      <h2><span>⚖️ 1. Configuration Juridique, Fiscale &amp; Sectorielle</span><span class="tag tag-em" id="active-std-badge">SYSCOHADA</span></h2>
+      <div class="form-grid">
+        <div>
+          <label for="country">Pays / Juridiction Africaine</label>
+          <select id="country" onchange="updateERP()">
+            <option value="CM">🇨🇲 Cameroun (CEMAC • SYSCOHADA • TVA 19,25%)</option>
+            <option value="CI">🇨🇮 Côte d'Ivoire (UEMOA • SYSCOHADA • TVA 18%)</option>
+            <option value="SN">🇸🇳 Sénégal (UEMOA • SYSCOHADA • TVA 18%)</option>
+            <option value="GA">🇬🇦 Gabon (CEMAC • SYSCOHADA • TVA 18%)</option>
+            <option value="CD">🇨🇩 RD Congo (OHADA • SYSCOHADA • TVA 16%)</option>
+            <option value="BJ">🇧🇯 Bénin (UEMOA • MECeF DGI • TVA 18%)</option>
+            <option value="NG">🇳🇬 Nigeria (FIRS • IFRS • VAT 7,5%)</option>
+            <option value="KE">🇰🇪 Kenya (KRA e-TIMS • IFRS • VAT 16%)</option>
+            <option value="MA">🇲🇦 Maroc (CGNC • DGI • TVA 20%)</option>
+            <option value="ZA">🇿🇦 Afrique du Sud (SARS • IFRS • VAT 15%)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sector">Secteur d'Activité / Taille</label>
+          <select id="sector" onchange="updateERP()">
+            <option value="boutique">🛒 Commerce, Boutique &amp; Distribution</option>
+            <option value="informel">🧺 Secteur Informel &amp; Artisan (SMT Allégé)</option>
+            <option value="ecole">🎓 École, Université &amp; Formation</option>
+            <option value="sante">🏥 Clinique, Pharmacie &amp; Santé (Falah)</option>
+            <option value="emf">🏦 Microfinance (EMF) &amp; Coopérative SILC</option>
+            <option value="banque">🏛️ Banque Participative / Islamique (AAOIFI)</option>
+            <option value="pme">🛠️ PME, Industrie &amp; BTP</option>
+            <option value="transport">🚚 Transport, Logistique &amp; Séquestre Buraq</option>
+          </select>
+        </div>
+      </div>
+      <div class="legal-banner" id="legal-summary"></div>
+    </section>
+    <section class="box">
+      <h2><span>🧩 2. Modules Métiers Activés Automatiquement</span><span class="tag" id="sector-badge">4 MODULES</span></h2>
+      <div class="modules-grid" id="modules-container"></div>
+    </section>
+
+    <section class="box">
+      <h2><span>🧾 3. Écriture Comptable Universelle &amp; Facture Normalisée</span><span class="tag tag-em">PARTIE DOUBLE</span></h2>
+      <div class="qa-grid">
+        <button type="button" class="qa-btn" onclick="quickAction('VENTE')">💰 Vente / Recette</button>
+        <button type="button" class="qa-btn" onclick="quickAction('ACHAT')">📦 Achat Stock</button>
+        <button type="button" class="qa-btn" onclick="quickAction('PAIE')">👷 Paie &amp; Social</button>
+        <button type="button" class="qa-btn" onclick="quickAction('IMPOT')">🏛️ Taxe / Impôt</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="op-nature">Nature de l'Opération</label>
+          <select id="op-nature">
+            <option value="VENTE">Vente / Prestation (Encaissement)</option>
+            <option value="ACHAT">Achat Marchandises / Approvisionnement</option>
+            <option value="PAIE">Bulletin de Paie &amp; Cotisations Sociales</option>
+            <option value="IMPOT">Déclaration Fiscale / Impôt Libératoire</option>
+          </select>
+        </div>
+        <div>
+          <label for="tx-label">Libellé Pièce Justificative</label>
+          <input type="text" id="tx-label" placeholder="Ex: Facture Client #042" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="tx-amount">Montant Hors Taxes / Brut (<span id="currency-lbl">XAF</span>)</label>
+          <input type="number" id="tx-amount" value="25000" />
+        </div>
+        <div>
+          <label for="tax-regime">Régime Fiscal Appliqué</label>
+          <select id="tax-regime">
+            <option value="STANDARD">Régime Réel (TVA / VAT Standard)</option>
+            <option value="SMT_LIB">Régime Informel / Impôt Libératoire (0 % TVA)</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn-gold" onclick="generateReceipt()">✅ Comptabiliser (D/C) &amp; Sceller SHA-256</button>
+      <div class="receipt-out" id="receipt-out"></div>
+    </section>
+
+    <section class="box">
+      <h2><span>📒 4. Grand-Livre Immuable Chaîné SHA-256</span><span class="tag" id="journal-count">0 écriture</span></h2>
+      <div id="journal-list" style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;"></div>
+    </section>
+  </main>
+
+  <footer class="legal-foot"><strong>FEFEO GROUP SARL</strong> • Capital : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 • NIU : M052217354278H • Douala 2</footer>
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">🏠<br/>Portail</a>
+    <a href="ubuk-erp.html" class="nav-item active">📊<br/>ERP</a>
+    <a href="ubuk-caisse.html" class="nav-item">💵<br/>Caisse</a>
+    <a href="ubuk-bourse-talents.html" class="nav-item">🎓<br/>Talents</a>
+    <a href="ubuk-pay.html" class="nav-item">💳<br/>Pay</a>
+  </nav>
+  <script>
+    const ERP_KEY = 'ubuk_erp_universal_v46';
+
+    const countryRules = {
+      CM: { name: 'Cameroun', currency: 'XAF', std: 'SYSCOHADA Révisé', vat: 0.1925, vatLabel: 'TVA 19,25 % (17,5 % + CAC)', social: 'CNPS (15,4 %)', eInvoice: 'DGI Cameroun e-Facture', payRails: 'MTN MoMo • Orange Money • GIMAC' },
+      CI: { name: "Côte d'Ivoire", currency: 'XOF', std: 'SYSCOHADA Révisé', vat: 0.18, vatLabel: 'TVA 18 %', social: 'CNPS CI (15,75 %)', eInvoice: 'FNE DGI Côte d’Ivoire', payRails: 'Wave • Orange • MTN • PI-SPI' },
+      SN: { name: 'Sénégal', currency: 'XOF', std: 'SYSCOHADA Révisé', vat: 0.18, vatLabel: 'TVA 18 %', social: 'IPRES & CSS', eInvoice: 'DGID Sénégal', payRails: 'Wave • Orange Money • Free • PI-SPI' },
+      GA: { name: 'Gabon', currency: 'XAF', std: 'SYSCOHADA Révisé', vat: 0.18, vatLabel: 'TVA 18 %', social: 'CNSS Gabon', eInvoice: 'DGI Gabon', payRails: 'Airtel Money • Moov • GIMAC' },
+      CD: { name: 'RD Congo', currency: 'CDF', std: 'SYSCOHADA Révisé', vat: 0.16, vatLabel: 'TVA 16 %', social: 'CNSS RDC', eInvoice: 'DGI RDC (UF)', payRails: 'M-Pesa • Airtel • Orange Money' },
+      BJ: { name: 'Bénin', currency: 'XOF', std: 'SYSCOHADA Révisé', vat: 0.18, vatLabel: 'TVA 18 %', social: 'CNSS Bénin', eInvoice: 'MECeF / e-MECeF DGI', payRails: 'MTN MoMo • Moov • PI-SPI' },
+      NG: { name: 'Nigeria', currency: 'NGN', std: 'IFRS / IFRS SME', vat: 0.075, vatLabel: 'VAT 7,5 % (FIRS)', social: 'PENCOM & NSITF', eInvoice: 'FIRS TaxPro-Max', payRails: 'NIP Instant • Paystack • OPay • PAPSS' },
+      KE: { name: 'Kenya', currency: 'KES', std: 'IFRS / IFRS SME', vat: 0.16, vatLabel: 'VAT 16 % (KRA)', social: 'NSSF & SHIF', eInvoice: 'KRA e-TIMS API', payRails: 'M-Pesa • Airtel • PesaLink • PAPSS' },
+      MA: { name: 'Maroc', currency: 'MAD', std: 'CGNC Maroc', vat: 0.20, vatLabel: 'TVA 20 %', social: 'CNSS Maroc', eInvoice: 'DGI Maroc Facturation', payRails: 'CMI • CashPlus • Mobile Wallets' },
+      ZA: { name: 'Afrique du Sud', currency: 'ZAR', std: 'IFRS / SA GAAP', vat: 0.15, vatLabel: 'VAT 15 % (SARS)', social: 'UIF & SDL', eInvoice: 'SARS eFiling', payRails: 'PayShap • EFT • SnapScan' }
+    };
+
+    const sectorModules = {
+      boutique: [
+        { title: '🛒 Caisse POS & Code-Barres', desc: 'Encaissement rapide cash, Mobile Money et cartes NFC.' },
+        { title: '📦 Gestion Stocks & Alertes', desc: 'Suivi FIFO/CUMP multi-dépôts et inventaire tournant.' },
+        { title: '🧾 Facturation & TVA Locale', desc: 'Calcul automatique TVA/VAT et bordereaux normalisés.' },
+        { title: '🤝 Crédit Client & Fidélité', desc: 'Encours clients sans intérêt (0 % Ribā) et relances SMS.' }
+      ],
+      informel: [
+        { title: '🧺 Cahier Recettes / Dépenses (SMT)', desc: 'Comptabilité de trésorerie simplifiée conforme OHADA SMT.' },
+        { title: '🪙 Collecte Journalière & Tontine', desc: 'Épargne quotidienne reliée au wallet citoyen (OP-02).' },
+        { title: '🏛️ Impôt Libératoire / Synthétique', desc: 'Provision automatique des taxes communales et patentes.' },
+        { title: '🎙️ Saisie Vocale Multilingue', desc: 'Enregistrement des ventes par la voix en langues locales.' }
+      ],
+      ecole: [
+        { title: '🎓 Inscriptions & Matricules', desc: 'Dossiers élèves, cartes scolaires NFC et suivi effectifs.' },
+        { title: '💳 Tranches de Scolarité (OP-01)', desc: 'Ventilation automatique compte école + frais opérateur.' },
+        { title: '👩‍🏫 Paie Enseignants & Vacataires', desc: 'Calcul heures effectuées, retenues et bulletins paie.' },
+        { title: '📊 Bilan & Subventions', desc: 'Compte de résultat analytique par cycle et classe.' }
+      ],
+      sante: [
+        { title: '🏥 Dossier Patient & Consultation', desc: 'Accueil, actes médicaux et facturation transparente.' },
+        { title: '💊 Pharmacie & Péremption', desc: 'Traçabilité des lots médicaments et alertes péremption.' },
+        { title: '🛡️ Couverture Takaful Falah', desc: 'Prise en charge directe 80 % Tabarru sans avance.' },
+        { title: '🔬 Laboratoire & Imagerie', desc: 'Suivi examens et reversement honoraires praticiens.' }
+      ],
+      emf: [
+        { title: '🏦 Épargne & Comptes Cantonnés', desc: 'Ségrégation stricte des dépôts clients (COBAC/BCEAO).' },
+        { title: '🤝 Prêts Qard Hasan & Moudaraba', desc: 'Scoring automatique sans intérêt usuraire (0 % Ribā).' },
+        { title: '⚖️ Ratios Prudentiels Régulateur', desc: 'Suivi liquidité, solvabilité et couverture des risques.' },
+        { title: '👥 Alvéoles SILC / Coopératives', desc: 'Gestion des cycles d’épargne et partage Share-Out.' }
+      ],
+      banque: [
+        { title: '🏛️ Core Banking Participatif', desc: 'Grand-livre double conforme normes comptables AAOIFI.' },
+        { title: '📜 Contrats Mourabaha & Istisna', desc: 'Gestion des marges commerciales connues à l’avance.' },
+        { title: '🛡️ Conformité LBC-FT & KYC', desc: 'Filtrage biométrique Aratek et traçabilité SHA-256.' },
+        { title: '🌐 Passerelle USSD & PAPSS', desc: 'Interconnexion mobile offline et virements panafricains.' }
+      ],
+      pme: [
+        { title: '🏭 Production & Ordres Fabrication', desc: 'Nomenclatures matières premières et coûts de revient.' },
+        { title: '📄 Devis, Bons Livraison & Factures', desc: 'Cycle commercial complet avec suivi des règlements.' },
+        { title: '👷 RH, Paie & Cotisations Sociales', desc: 'Calcul automatique CNPS/IPRES/NSSF et IRPP.' },
+        { title: '📒 Grand-Livre, Balance & Bilan', desc: 'Liasses fiscales automatiques SYSCOHADA ou IFRS.' }
+      ],
+      transport: [
+        { title: '🚚 Flotte Véhicules & Carburant', desc: 'Suivi maintenance, assurance et rentabilité par véhicule.' },
+        { title: '🛡️ Séquestre Marchand Buraq', desc: 'Blocage des fonds jusqu’à confirmation de livraison.' },
+        { title: '📦 Bordereaux Fret & Douane', desc: 'Traçabilité des expéditions interurbaines et corridors.' },
+        { title: '💸 Reversement Chauffeurs Auto', desc: 'Partage instantané des courses sur Wallet mobile.' }
+      ]
+    };
+
+    let erpState = JSON.parse(localStorage.getItem(ERP_KEY) || 'null') || {
+      totalSales: 250000,
+      stockCount: 1400,
+      transactions: []
+    };
+
+    const saveErp = () => { localStorage.setItem(ERP_KEY, JSON.stringify(erpState)); renderLiveDashboard(); };
+
+    function updateERP() {
+      const cCode = document.getElementById('country').value;
+      const sCode = document.getElementById('sector').value;
+      const rule = countryRules[cCode];
+      const mods = sectorModules[sCode];
+
+      document.getElementById('active-std-badge').textContent = rule.std;
+      document.getElementById('currency-lbl').textContent = rule.currency;
+      document.getElementById('sector-badge').textContent = mods.length + ' MODULES';
+
+      document.getElementById('legal-summary').innerHTML = `
+        <strong>Juridiction Active : ${rule.name} (${rule.currency})</strong>
+        <div class="legal-tags">
+          <span class="tag">📒 ${rule.std}</span>
+          <span class="tag">🧾 ${rule.vatLabel}</span>
+          <span class="tag">👷 ${rule.social}</span>
+          <span class="tag tag-em">🏛️ ${rule.eInvoice}</span>
+          <span class="tag tag-em">📲 ${rule.payRails}</span>
+        </div>`;
+
+      document.getElementById('modules-container').innerHTML = mods.map(m => `
+        <div class="module-card">
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+        </div>`).join('');
+
+      renderLiveDashboard();
+    }
+
+    function quickAction(nat) {
+      document.getElementById('op-nature').value = nat;
+      const presets = {
+        VENTE: { lbl: 'Facture Client Comptoir #104', amt: 25000 },
+        ACHAT: { lbl: 'Approvisionnement Fournisseur Grossiste', amt: 80000 },
+        PAIE: { lbl: 'Salaire Mensuel Agent + Charges Sociales', amt: 120000 },
+        IMPOT: { lbl: 'Acompte Mensuel Impôt / TVA DGI', amt: 15000 }
+      };
+      document.getElementById('tx-label').value = presets[nat].lbl;
+      document.getElementById('tx-amount').value = presets[nat].amt;
+    }
+
+    function buildAccountingEntry(nature, std, ht, taxAmt, ttc) {
+      const isOhada = std.includes('SYSCOHADA') || std.includes('CGNC');
+      if (nature === 'VENTE') {
+        return isOhada
+          ? `D: 531000/521000 (${ttc}) | C: 701000 Ventes (${ht}) + 443100 TVA (${taxAmt})`
+          : `Dr: Cash/Bank (${ttc}) | Cr: Revenue (${ht}) + Output VAT (${taxAmt})`;
+      }
+      if (nature === 'ACHAT') {
+        return isOhada
+          ? `D: 601000 Achats (${ht}) + 445200 TVA Récup (${taxAmt}) | C: 401000/531000 (${ttc})`
+          : `Dr: Purchases (${ht}) + Input VAT (${taxAmt}) | Cr: Accounts Payable/Cash (${ttc})`;
+      }
+      if (nature === 'PAIE') {
+        const social = Math.round(ht * 0.154);
+        return isOhada
+          ? `D: 661000 Salaires (${ht}) + 664000 Charges Soc. (${social}) | C: 422000 Net + 431000 CNPS`
+          : `Dr: Payroll Expense (${ht}) + Social Contrib (${social}) | Cr: Net Pay + Social Liability`;
+      }
+      return isOhada
+        ? `D: 444100 / 641000 Impôts & Taxes (${ht}) | C: 521000 Trésorerie (${ht})`
+        : `Dr: Tax Payable (${ht}) | Cr: Bank/Cash (${ht})`;
+    }
+
+    async function generateReceipt() {
+      const cCode = document.getElementById('country').value;
+      const sCode = document.getElementById('sector').value;
+      const nature = document.getElementById('op-nature').value;
+      const regime = document.getElementById('tax-regime').value;
+      const label = document.getElementById('tx-label').value.trim() || 'Opération ERP';
+      const ht = Number(document.getElementById('tx-amount').value) || 0;
+      const out = document.getElementById('receipt-out');
+
+      if (ht <= 0) {
+        out.style.display = 'block';
+    async function generateReceipt() {
+      const cCode = document.getElementById('country').value;
+      const sCode = document.getElementById('sector').value;
+      const nature = document.getElementById('op-nature').value;
+      const regime = document.getElementById('tax-regime').value;
+      const label = document.getElementById('tx-label').value.trim() || 'Opération ERP';
+      const ht = Number(document.getElementById('tx-amount').value) || 0;
+      const out = document.getElementById('receipt-out');
+
+      if (ht <= 0) {
+        out.style.display = 'block';
+        out.innerHTML = `<span style="color:var(--amber);">⚠️ Veuillez saisir un montant valide supérieur à 0.</span>`;
+        return;
+      }
+
+      const rule = countryRules[cCode];
+      const applyVat = (nature === 'VENTE' || nature === 'ACHAT') && regime === 'STANDARD';
+      const taxAmt = applyVat ? Math.round(ht * rule.vat) : 0;
+      const ttc = ht + taxAmt;
+      const accounting = buildAccountingEntry(nature, rule.std, ht, taxAmt, ttc);
+
+      const ts = new Date().toISOString();
+      const prevHash = erpState.transactions.length ? erpState.transactions[0].hash : '0'.repeat(64);
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${prevHash}|${ts}|${cCode}|${sCode}|${nature}|${label}|${ttc}`));
+      const hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      if (nature === 'VENTE') {
+        erpState.totalSales += ttc;
+        if (erpState.stockCount > 0) erpState.stockCount -= 1;
+      } else if (nature === 'ACHAT') {
+        erpState.stockCount += 10;
+      }
+
+      erpState.transactions.unshift({
+        time: ts.slice(11, 19), country: cCode, currency: rule.currency, nature, label, ht, taxAmt, ttc, accounting, hash: hashHex
+      });
+      saveErp();
+
+      out.style.display = 'block';
+      out.innerHTML = `
+        <div style="color:var(--gold-main); font-weight:800;">✅ ÉCRITURE COMPTABLE SCELLÉE (${rule.name} • ${rule.std})</div>
+        <div><strong>Opération :</strong> [${nature}] ${label} (${sCode.toUpperCase()})</div>
+        <div><strong>Base HT :</strong> ${ht.toLocaleString('fr-FR')} ${rule.currency} | <strong>Taxe :</strong> ${taxAmt.toLocaleString('fr-FR')} ${rule.currency} | <strong>Total :</strong> <span style="color:var(--emerald); font-weight:800;">${ttc.toLocaleString('fr-FR')} ${rule.currency}</span></div>
+        <div><strong>Imputation Partie Double :</strong> <code>${accounting}</code></div>
+        <div style="margin-top:4px; font-family:monospace; color:var(--gold-main);">SHA-256 : ${hashHex}</div>`;
+    }
+
+    function renderLiveDashboard() {
+      const cCode = document.getElementById('country').value;
+      const cur = countryRules[cCode].currency;
+      document.getElementById('live-sales').textContent = erpState.totalSales.toLocaleString('fr-FR') + ' ' + cur;
+      document.getElementById('live-stock').textContent = erpState.stockCount.toLocaleString('fr-FR');
+      document.getElementById('journal-count').textContent = erpState.transactions.length + ' écriture(s)';
+
+      const list = document.getElementById('journal-list');
+      list.innerHTML = erpState.transactions.length
+        ? erpState.transactions.map(tx => `
+          <div class="tx-row">
+            <div>
+              <strong style="color:var(--gold-main);">[${tx.time} • ${tx.country}] ${tx.label}</strong>
+              <div style="color:var(--text-muted); font-size:0.6rem;">${tx.accounting}</div>
+              <div style="font-family:monospace; font-size:0.56rem; color:var(--emerald);">SHA-256: ${tx.hash.slice(0, 28)}...</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <strong style="color:var(--gold-main);">${tx.ttc.toLocaleString('fr-FR')} ${tx.currency}</strong><br/>
+              <span class="tag tag-em">${tx.nature}</span>
+            </div>
+          </div>`).join('')
+        : '<div style="font-size:0.68rem; color:var(--text-muted);">Aucune écriture enregistrée. Saisissez une opération ci-dessus pour alimenter le Grand-Livre SHA-256.</div>';
+    }
+
+    function exportErpAudit() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(erpState, null, 2)], { type: 'application/json' }));
+      a.download = `UBUK_ERP_AUDIT_SHA256_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    updateERP();
+  </script>
+</body>
+</html>
