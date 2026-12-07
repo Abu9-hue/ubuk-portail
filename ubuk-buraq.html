@@ -61,6 +61,114 @@
       <button type="button" id="bTab2" class="tab-btn" onclick="showTab(2)">🔒 Séquestre Course</button>
       <button type="button" id="bTab3" class="tab-btn" onclick="showTab(3)">💳 Flotte &amp; Publier</button>
     </nav>
+       <!-- ONGLET 1 : RADAR DE PROXIMITÉ -->
+    <section id="vTab1" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="radar-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="tag tag-em">📍 Position : Douala 2 (Akwa II)</span>
+          <select id="radiusFilter" onchange="renderRadar()" class="sel" style="width:auto; padding:5px 8px; font-size:0.7rem;">
+            <option value="1">Rayon ≤ 1 km</option>
+            <option value="3" selected>Rayon ≤ 3 km</option>
+            <option value="5">Rayon ≤ 5 km</option>
+            <option value="15">Toute la ville (15 km)</option>
+          </select>
+        </div>
+        <div style="font-size:0.84rem; font-weight:800; color:var(--gold-main);" id="radarHeadline">Scanning des prestataires certifiés UBUK autour de vous...</div>
+        <div style="font-size:0.66rem; color:var(--text-muted); margin-top:3px;">Tous les prestataires sont enrôlés biométriquement (OP-31) • Paiement protégé par séquestre</div>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="f-chip active" onclick="setCat('ALL', this)">🌐 Tous</button>
+        <button type="button" class="f-chip" onclick="setCat('TAXI', this)">🚕 Taxi / VTC</button>
+        <button type="button" class="f-chip" onclick="setCat('MOTO', this)">🏍️ Moto-Taxi</button>
+        <button type="button" class="f-chip" onclick="setCat('LIVRAISON', this)">📦 Livraison</button>
+        <button type="button" class="f-chip" onclick="setCat('RESIDENCE', this)">🏠 Résidence</button>
+        <button type="button" class="f-chip" onclick="setCat('ARTISAN', this)">🛠️ Artisan</button>
+      </div>
+
+      <div id="radarResults" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+
+    <!-- ONGLET 2 : SÉQUESTRE ACTIF & VALIDATION E-POD -->
+    <section id="vTab2" style="display:none; flex-direction:column; gap:10px;">
+      <div class="card card-em">
+        <h3 style="font-size:0.84rem; color:var(--gold-main);">🔒 Créer une Commande / Réservation sous Séquestre</h3>
+        <div class="row-2">
+          <input type="text" id="escDep" class="inp" value="Akwa II (Boulangerie COAF)" placeholder="Point de départ / Quartier" />
+          <input type="text" id="escArr" class="inp" placeholder="Destination / Durée séjour..." />
+        </div>
+        <div class="row-2">
+          <input type="text" id="escProvider" class="inp" placeholder="Prestataire choisi..." />
+          <input type="number" id="escAmount" class="inp" value="2500" placeholder="Montant FCFA" />
+        </div>
+        <button type="button" class="btn-gold" onclick="createEscrowOrder()">🔒 BLOQUER EN SÉQUESTRE (12. BURAQ-ESCROW)</button>
+      </div>
+
+      <div id="activeEscrowBox" class="card" style="display:none;"></div>
+
+      <div class="card">
+        <h3 style="font-size:0.8rem; color:var(--emerald);">📒 Historique Séquestres &amp; Courses Scellées SHA-256</h3>
+        <div id="escrowHistoryList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : CARTE FLOTTE NFC, CAGNOTTE MOTO & PUBLIER -->
+    <section id="vTab3" style="display:none; flex-direction:column; gap:10px;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:0.82rem; color:var(--gold-main);">⛽ Carte Flotte NFC (Anti-Détournement)</h3>
+          <span class="tag" id="nfcBalanceTag">15 000 / 50 000 F</span>
+        </div>
+        <div class="row-2">
+          <select id="nfcCat" class="sel">
+            <option value="CARBURANT">Station Carburant Agréée</option>
+            <option value="PEAGE">Poste de Péage / Pesage</option>
+            <option value="GARAGE">Garage Maintenance Certifié</option>
+            <option value="HORS_PERIMETRE">Dépense Hors Périmètre (Test Blocage)</option>
+          </select>
+          <input type="number" id="nfcAmt" class="inp" value="5000" />
+        </div>
+        <button type="button" class="btn-gold" onclick="tapNfcFleet()">💳 Simuler Paiement Carte NFC</button>
+      </div>
+
+      <div class="card card-em">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:0.82rem; color:var(--emerald);">🏍️ Cagnotte Épargne Flotte (OP-02 • 0 F Frais)</h3>
+          <strong style="color:var(--gold-main); font-size:0.95rem;" id="cagnotteVal">85 000 FCFA</strong>
+        </div>
+        <button type="button" class="btn-em" onclick="addFleetSaving()">+ Déposer 1 000 FCFA (Canton 01. C7-WALLET)</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.82rem; color:var(--gold-main);">➕ Publier mon Véhicule, Ma Résidence ou Mon Service sur le Radar</h3>
+        <div class="row-2">
+          <select id="newType" class="sel">
+            <option value="TAXI">🚕 Taxi / VTC</option>
+            <option value="MOTO">🏍️ Moto-Taxi Express</option>
+            <option value="LIVRAISON">📦 Livreur Colis / Fret</option>
+            <option value="RESIDENCE">🏠 Résidence Meublée (Nuitée)</option>
+            <option value="ARTISAN">🛠️ Artisan / Dépannage</option>
+          </select>
+          <input type="text" id="newName" class="inp" placeholder="Nom / Véhicule / Studio..." />
+        </div>
+        <div class="row-2">
+          <input type="text" id="newZone" class="inp" value="Akwa II / Douala" placeholder="Quartier..." />
+          <input type="number" id="newPrice" class="inp" value="2000" placeholder="Tarif base FCFA" />
+        </div>
+        <button type="button" class="btn-gold" onclick="publishProvider()">📡 Mettre en Ligne sur le Radar Proche</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal"><strong>FEFEO GROUP SARL</strong> • Capital : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 • NIU : M052217354278H • Douala 2</footer>
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">🏠<br/>Portail</a>
+    <a href="ubuk-buraq.html" class="nav-item active">⚡<br/>Buraq</a>
+    <a href="ubuk-caisse.html" class="nav-item">💵<br/>Caisse</a>
+    <a href="ubuk-pay.html" class="nav-item">💳<br/>Pay</a>
+    <a href="ubuk-falah.html" class="nav-item">🛡️<br/>Falah</a>
+              </nav>
+  
   <script>
     const BQ_KEY = 'ubuk_buraq_radar_v46';
     let bqState = JSON.parse(localStorage.getItem(BQ_KEY) || 'null') || {
