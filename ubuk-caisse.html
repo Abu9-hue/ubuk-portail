@@ -383,6 +383,54 @@
       const mnt = currentOp === 'OP-31' ? 10000 : Math.max(100, Number(document.getElementById('posAmount').value) || 0);
       if (currentOp === 'OP-31') document.getElementById('posAmount').value = 10000;
       const res = computeSilentEngine(currentOp, mnt);
+            document.getElementById('clientFeeLbl').textContent = res.fee.toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('clientTotalLbl').textContent = res.totalClient.toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    function updateDrawerUI() {
+      const tot = posState.drawerCash + posState.drawerEm, pctC = tot ? Math.round((posState.drawerCash / tot) * 100) : 50, pctE = 100 - pctC;
+      document.getElementById('cashPctLbl').textContent = pctC + '%'; document.getElementById('emPctLbl').textContent = pctE + '%';
+      document.getElementById('drawerCashAmt').textContent = posState.drawerCash.toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('drawerEmAmt').textContent = posState.drawerEm.toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('drawerCashBar').style.width = pctC + '%'; document.getElementById('drawerEmBar').style.width = pctE + '%';
+      document.getElementById('drawerCashBar').style.background = pctC < 20 ? 'var(--amber)' : 'var(--emerald)';
+      document.getElementById('drawerEmBar').style.background = pctE < 20 ? 'var(--amber)' : 'var(--gold-main)';
+      document.getElementById('shieldAlertBanner').style.display = (pctC < 20 || pctE < 20) ? 'flex' : 'none';
+      document.getElementById('c09Val').textContent = posState.c09.toLocaleString('fr-FR') + ' F';
+      document.getElementById('c12Val').textContent = posState.c12.toLocaleString('fr-FR') + ' F';
+      document.getElementById('c13Val').textContent = posState.c13.toLocaleString('fr-FR') + ' F';
+      document.getElementById('poolShareLbl').textContent = posState.silentLedger.poolInvest.toLocaleString('fr-FR') + ' F';
+      document.getElementById('fefeoShareLbl').textContent = posState.silentLedger.fefeoNet.toLocaleString('fr-FR') + ' F';
+      document.getElementById('agentShareLbl').textContent = posState.silentLedger.agentPrime.toLocaleString('fr-FR') + ' F';
+      document.getElementById('sacredLbl').textContent = posState.silentLedger.sacredFunds.toLocaleString('fr-FR') + ' F';
+      if (posState.lastContract) {
+        const c = posState.lastContract;
+        document.getElementById('signedContractBadge').innerHTML = `✅ <strong>Contrat V4.6 Signé :</strong> ${c.name} (${c.units} parts • ${c.cap.toLocaleString('fr-FR')} F) • Wallet : ${c.wallet}<br/>SHA-256 : <span style="font-family:monospace; color:var(--gold-main)">${c.hash.slice(0, 28)}...</span>`;
+      }
+    }
+
+    async function validerOperationCaisse() {
+      const client = document.getElementById('posClient').value.trim() || 'Usager Guichet', channel = document.getElementById('posChannel').value;
+      const mnt = currentOp === 'OP-31' ? 10000 : Math.max(100, Number(document.getElementById('posAmount').value) || 0);
+      const res = computeSilentEngine(currentOp, mnt), isCico = CICO_OPS.includes(currentOp);
+      if (isCico) {
+        if (currentOp === 'OP-04') { if (posState.drawerCash < mnt) return alert('Espèces insuffisantes !'); posState.drawerCash -= mnt; posState.drawerEm += (mnt + res.fee); posState.c12 += res.fee; }
+        else if (currentOp === 'OP-03') { if (posState.drawerEm < mnt) return alert('Flotte E-Money insuffisante !'); posState.drawerCash += mnt; posState.drawerEm -= mnt; }
+        else { posState.drawerCash += mnt; posState.c13 += (res.poolPart + res.fefeoPart); }
+      } else {
+        if (channel === 'ESPECES') posState.drawerCash += res.totalClient; else posState.drawerEm += res.totalClient;
+        if (currentOp === 'OP-31') posState.c09 += 8000; if (currentOp === 'OP-07') posState.c12 += res.fee;
+      }
+      posState.silentLedger.agentPrime += res.agentPart; posState.silentLedger.poolInvest += res.poolPart; posState.silentLedger.fefeoNet += res.fefeoPart;
+      if (res.isSacred) posState.silentLedger.sacredFunds += mnt;
+      const stamp = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), fam = isCico ? 'CICO' : 'SERVICE';
+      const hash = await sha256Pos(`KSQ-DLA-K01|${stamp}|${fam}|${currentOp}|${client}|${mnt}`);
+      posState.txJournal.unshift({ time: stamp, fam, op: currentOp, client, mnt, hash });
+      savePos(); updateDrawerUI(); renderJournal();
+      document.getElementById('posReceiptBox').innerHTML = `✅ <strong>REÇU SCELLÉ [${fam} • ${currentOp}]</strong><br/>Client : <strong>${client}</strong> (${channel}) • Canton : <span style="color:var(--emerald)">${res.cantonRoute}</span><br/>SHA-256 : <span style="font-family:monospace; color:var(--gold-main)">${hash.slice(0, 28)}...</span>`;
+      parlerPos(`Opération ${currentOp} de ${mnt} francs CFA enregistrée.`);
+    }
+    
     async function reequilibrerAutoOp29() {
       const half = Math.round((posState.drawerCash + posState.drawerEm) / 2);
       posState.drawerEm = (posState.drawerCash + posState.drawerEm) - half;
