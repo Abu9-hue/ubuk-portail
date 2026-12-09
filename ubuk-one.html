@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UBUK.ONE — Portail Central Souverain & Cockpit des 17 Satellites (Page 01/18)</title>
+<style>
+:root {
+  --bg: #070A0F;
+  --panel: #0B0F17;
+  --surface: #131924;
+  --border: #1E293B;
+  --gold: #F5B800;
+  --green: #10B981;
+  --cyan: #38BDF8;
+  --red: #EF4444;
+  --purple: #C084FC;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 16px;
+  line-height: 1.5;
+}
+.container { max-width: 1220px; margin: 0 auto; }
+header {
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.brand h1 { color: var(--gold); font-size: 1.45rem; letter-spacing: 0.5px; }
+.brand p { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--cyan);
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.badge-gold { border-color: var(--gold); color: var(--gold); }
+.badge-green { border-color: var(--green); color: var(--green); }
+.lang-switch button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.lang-switch button.active {
+  background: var(--gold);
+  color: #070A0F;
+  border-color: var(--gold);
+}
+
+/* COCKPIT SUPERIEUR : ATM 4 BOUTONS + CANTONNEMENT ADVANS + USSD */
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 {
+  color: var(--gold);
+  font-size: 1.02rem;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.atm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.atm-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.83rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.atm-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+.atm-btn span { font-size: 0.72rem; color: var(--green); font-weight: 600; }
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 6px 0 4px;
+  font-weight: 600;
+}
+select, input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.canton-info {
+  margin-top: 8px;
+  background: var(--surface);
+  border-left: 3px solid var(--green);
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #E2E8F0;
+}
+.btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.btn-gold { background: var(--gold); color: #070A0F; }
+.btn-red { background: var(--red); color: #fff; }
+
+/* BARRE DE FILTRE DES 5 POLES */
+.pole-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pole-tab {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.pole-tab.active {
+  background: var(--gold);
+  color: #070A0F;
+  border-color: var(--gold);
+}
+
+/* GRILLE DES 17 SATELLITES REELS */
+.sat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.sat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.sat-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.sat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.sat-num {
+  font-family: "Courier New", monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: var(--surface);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.sat-pole-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.p1 { background: #05261B; color: var(--green); border: 1px solid var(--green); }
+.p2 { background: #062230; color: var(--cyan); border: 1px solid var(--cyan); }
+.p3 { background: #1E1338; color: var(--purple); border: 1px solid var(--purple); }
+.p4 { background: #2A2105; color: var(--gold); border: 1px solid var(--gold); }
+.p5 { background: #2A0A0A; color: #FCA5A5; border: 1px solid var(--red); }
+
+.sat-card h3 { color: var(--text); font-size: 1rem; margin: 4px 0; }
+.sat-card p { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
+.sat-meta {
+  font-family: "Courier New", monospace;
+  font-size: 0.73rem;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.sat-link {
+  display: block;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.sat-link:hover { background: var(--gold); color: #070A0F; }
+
+/* JOURNAL BUS UBUK_CORE */
+.bus-log {
+  background: var(--panel);
+  border: 1px dashed var(--cyan);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+.hash-box {
+  font-family: "Courier New", monospace;
+  background: #04060A;
+  color: var(--gold);
+  padding: 7px 9px;
+  border-radius: 6px;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  border: 1px solid var(--border);
+  word-break: break-all;
+}
+
+.staff-banner {
+  background: #1A1503;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+.staff-banner a {
+  background: var(--gold);
+  color: #070A0F;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.76rem;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- EN-TETE SOUVERAIN UBUK.ONE -->
+  <header>
+    <div class="brand">
+      <h1 id="ui-title">UBUK.ONE — Portail Central Souverain (Page 01 / 18)</h1>
+      <p id="ui-sub">Architecture 5 Pôles • 17 Satellites Connectés • Banquier Dépositaire : Advans Cameroun (CA-102-002872)</p>
+    </div>
+    <div class="badges">
+      <span class="badge badge-gold">0,00 % RIBĀ • V3.1 / V6.4</span>
+      <span class="badge badge-green">13 CANTONS SYSCOHADA</span>
+      <span class="badge">USSD : *150*7711#</span>
+      <div class="lang-switch">
+        <button type="button" class="active" onclick="setLang('fr', this)">FR</button>
+        <button type="button" onclick="setLang('en', this)">EN</button>
+        <button type="button" onclick="setLang('ar', this)">AR</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- COCKPIT SUPERIEUR : ATM 4 BOUTONS + SELECTEUR 13 COMPTES CANTONNES + TEST CORE -->
+  <div class="cockpit-grid">
+    <!-- BLOC 1 : COCKPIT ATM 4 BOUTONS -->
+    <div class="card">
+      <h2 id="h-atm">Cockpit Express ATM 4 Boutons <span>OP-01 → OP-36</span></h2>
+      <div class="atm-grid">
+        <a href="ubuk-pay.html" class="atm-btn">
+          1. Cash-In / Cash-Out
+          <span>Dépôt 0 F • Retrait max 2 500 F</span>
+        </a>
+        <a href="ubuk-caisse.html" class="atm-btn">
+          2. Tontine SILC (3/3)
+          <span>Cotisation 0 F • Co-signature 3/3</span>
+        </a>
+        <a href="ubuk-falah.html" class="atm-btn">
+          3. Micro-Takaful FALAH
+          <span>80 % Tabarru' / 20 % Wakālah</span>
+        </a>
+        <a href="ubuk-lens.html" class="atm-btn">
+          4. Biométrie &amp; Preuve LENS
+          <span>Aratek FAP 60 • Reçu SHA-256</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- BLOC 2 : MATRICE ETANCHE DES 13 COMPTES CANTONNES (selectCanton13) -->
+    <div class="card">
+      <h2 id="h-canton">Matrice Étanche 13 Cantons <span>Advans Cameroun</span></h2>
+      <label for="cantonSelect">Sélectionner un Compte Cantonné (C01 à C13 / 521101–521113)</label>
+      <select id="cantonSelect" onchange="selectCanton13(this.value)">
+        <option value="C01">C01 (521101) — Dépôts Usagers &amp; Épargne Libre (Séquestre Tiers)</option>
+        <option value="C02">C02 (521102) — Caisses Groupes SILC 3/3 (Séquestre Tiers)</option>
+        <option value="C03">C03 (521103) — Fonds Tabarru' 80 % Micro-Takaful FALAH</option>
+        <option value="C04">C04 (521104) — Collecte Zakāh &amp; Subventions Indigents Cat. 1</option>
+        <option value="C05">C05 (521105) — Dotations Waqf Productif &amp; Qarḍ Ḥasan 0 %</option>
+        <option value="C06">C06 (521106) — Séquestre Marchand &amp; Livraison BURAQ</option>
+        <option value="C07">C07 (521107) — Scolarité Cantonnée Écoles (1 000 FCFA / élève)</option>
+        <option value="C08">C08 (521108) — Honoraires Gestion Wakālah 20 % (Exploitation)</option>
