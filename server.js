@@ -33,8 +33,26 @@ function readDB() {
 }
 
 function writeDB(data) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+
+  const sbUrl = process.env.SUPABASE_URL || 'https://supabase.co';
+  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (sbKey) {
+    axios.post(`${sbUrl}/rest/v1/ubuk_sync_state`, {
+      id: 'main_state',
+      payload: data,
+      updated_at: new Date().toISOString()
+    }, {
+      headers: {
+        apikey: sbKey,
+        Authorization: `Bearer ${sbKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      }
+    }).catch(err => console.error('Sync Supabase:', err.message));
+  }
 }
+
 
 // 1. INITIALISATION PAIEMENT / DON / SCOLARITÉ (CINETPAY)
 app.post('/api/pay/init', async (req, res) => {
