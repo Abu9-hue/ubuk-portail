@@ -392,7 +392,13 @@ document.querySelectorAll('a[href*="ubuk-superapp"]').forEach(link => {
     this.href = url.toString();
   });
 });
-    
+// --- RÉCEPTION LANGUE DEPUIS UBUK.PAY ---
+const incomingLang = new URLSearchParams(window.location.search).get('lang');
+if (incomingLang && ['fr', 'en', 'ar'].includes(incomingLang)) {
+  const btn = document.querySelector(`.lang-switch button[onclick*="'${incomingLang}'"]`);
+  setLang(incomingLang, btn);
+}
+  
   </script>
 </body>
 </html>
