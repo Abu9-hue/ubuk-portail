@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.ONE — Portail Souverain (5 Pôles • 18 Pages)</title>
+  <style>
+    :root {
+      --bg: #051610;
+      --panel: #0b261d;
+      --surface: #103529;
+      --gold: #f5b800;
+      --gold-soft: rgba(245, 184, 0, 0.14);
+      --green: #34d399;
+      --cyan: #22d3ee;
+      --text: #f3f7f5;
+      --muted: #8fa99f;
+      --border: rgba(245, 184, 0, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #051610;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 53, 41, 0.85), transparent 65%),
+        radial-gradient(circle at 85% 90%, rgba(245, 184, 0, 0.08), transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='56' height='98' viewBox='0 0 56 98' xmlns='http://w3.org d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23f5b800' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 100% 100%, 100% 100%, 56px 98px;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 40px;
+    }
+    html[lang="ar"] .ar-text { direction: rtl; text-align: right; }
+
+    /* BARRE SUPÉRIEURE */
+    .top-bar {
+      position: sticky; top: 0; z-index: 80;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px;
+      background: rgba(5, 22, 16, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 900; font-size: 16px; letter-spacing: 0.6px; color: var(--text); }
+    .brand-title span { color: var(--gold); }
+    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .lang-btn {
+      background: var(--panel); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--gold); color: #051610; border-color: var(--gold); }
+    .menu-toggle {
+      background: var(--surface); color: var(--gold);
+      border: 1px solid var(--gold); border-radius: 9px;
+      padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .container { max-width: 580px; margin: 14px auto 0; padding: 0 14px; }
+
+    /* VIDÉO ABEILLE */
+    .video-frame {
+      position: relative; width: 100%; height: 185px;
+      border-radius: 16px; overflow: hidden;
+      background: radial-gradient(circle at center, #103529 0%, #051610 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .video-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-fallback {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; pointer-events: none;
+    }
+    .bee-pulse { animation: pulseBee 2.6s infinite ease-in-out; }
+    @keyframes pulseBee {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); filter: drop-shadow(0 0 12px rgba(245, 184, 0, 0.55)); }
+    }
+    .video-caption {
+      position: absolute; bottom: 0; inset-x: 0;
+      background: linear-gradient(to top, rgba(5, 22, 16, 0.96) 20%, transparent);
+      padding: 20px 12px 10px; font-size: 11.5px; line-height: 1.4;
+    }
+    .video-caption span { color: var(--gold); font-weight: 800; }
+
+    /* BARRE COMPTE UNIQUE (SSO) & 5 PÔLES */
+    .sso-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--gold); color: #051610;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; gap: 8px;
+    }
+    .sso-label { font-size: 12px; font-weight: 900; letter-spacing: 0.3px; }
+    .sso-btn {
+      background: #051610; color: var(--gold); border: none;
+      border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .sso-btn.connected { background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
+
+    .poles-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .poles-tabs::-webkit-scrollbar { display: none; }
+    .pole-pill {
+      flex: 0 0 auto; background: var(--panel); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .pole-pill.active {
+      background: var(--gold-soft); color: var(--gold); border-color: var(--gold);
+    }
+
+    /* CARTES & GRILLE DU PÔLE ACTIF */
+    .card {
+      background: rgba(11, 38, 29, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+    .card-header-flex {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .pole-badge-count {
+      font-size: 10.5px; background: var(--surface); color: var(--green);
+      padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(52,211,153,0.3); font-weight: 700;
+    }
+    .pole-subtitle { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 400px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .cockpit-btn {
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+      transition: 0.2s;
+    }
+    .cockpit-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .page-tag-top {
+      display: flex; justify-content: space-between; font-size: 10px;
+      color: var(--gold); font-weight: 800; margin-bottom: 4px;
+    }
+    .cockpit-btn strong { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 3px; }
+    .cockpit-btn small { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+    /* CANTONNEMENT C01-C13 & CONTRÔLE AGENT */
+    .dark-select, .dark-input {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 12px; outline: none; margin-bottom: 8px;
+    }
+    .canton-desc {
+      font-size: 11px; color: var(--muted); background: rgba(5,22,16,0.65);
+      border: 1px dashed var(--border); border-radius: 10px; padding: 9px 11px; line-height: 1.4;
+    }
+    .btn-gold {
+      background: var(--gold); color: #051610; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 800; font-size: 12px; cursor: pointer; flex: 1;
+    }
+    .btn-outline {
+      background: transparent; color: var(--gold); border: 1px solid var(--gold);
+      border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+
+    /* TIROIR LATÉRAL 18 PAGES & MODALE SSO */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 95; backdrop-filter: blur(4px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: -100%; width: 90%; max-width: 390px; height: 100%;
+      background: #061c14; border-left: 1px solid var(--gold);
+      display: flex; flex-direction: column; z-index: 100; transition: right 0.28s ease;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .drawer-pole-title {
+      font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase;
+      margin: 10px 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(245,184,0,0.18);
+    }
+    .drawer-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; margin-bottom: 6px; text-decoration: none;
+    }
+    .drawer-item:hover { border-color: var(--gold); }
+    .drawer-item strong { display: block; color: var(--text); font-size: 12px; }
+    .drawer-item small { display: block; color: var(--muted); font-size: 10.5px; }
+    .drawer-foot { padding: 12px; border-top: 1px solid var(--border); }
+    .pay-cta {
+      display: block; text-align: center; background: var(--gold); color: #051610;
+      padding: 11px; border-radius: 10px; text-decoration: none; font-weight: 900; font-size: 13px;
+    }
+
+    /* MODALE COMPTE UNIQUE */
+    .sso-modal-box {
+      position: fixed; inset: 0; z-index: 110; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(0,0,0,0.82); backdrop-filter: blur(5px);
+    }
+    .sso-modal-box.open { display: flex; }
+    .sso-dialog {
+      background: #0b261d; border: 1px solid var(--gold); border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 380px;
+    }
+    .sso-role-item {
+      width: 100%; text-align: left; background: #051610; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
