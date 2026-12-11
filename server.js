@@ -282,6 +282,57 @@ app.get('/api/ubuk/bus/:module', (req, res) => {
     : list.filter(item => item.module.toLowerCase() === module.toLowerCase());
   res.json({ success: true, count: filtered.length, events: filtered });
 });
+// 8. SURVEILLANCE CAPACITÉ 80 % & PROCÉDURE PASSAGE MODE PAYANT
+app.get('/api/cron/check-capacity', async (req, res) => {
+  try {
+    const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const seuil = Number(process.env.CAPACITY_ALERT_THRESHOLD || 80);
+    const destinataires = (process.env.ALERT_RECIPIENT_EMAILS || 'contact@ubuk.net,algazelabuhamid@gmail.com').split(',');
+
+    const rpcRes = await axios.post(
+      `${sbUrl}/rest/v1/rpc/rpc_verifier_capacite_db`,
+      {},
+      { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' } }
+    );
+
+    const stats = rpcRes.data || {};
+    const pct = Number(stats.pourcentage_utilise || 0);
+
+    const procedurePaiement = {
+      alerte_declenchee: pct >= seuil,
+      utilisation_actuelle: `${stats.taille_utilisee_mb || 0} Mo / 500 Mo (${pct}%)`,
+      destinataires,
+      montants_a_regler: {
+        supabase_pro: '25 USD / mois (~15 500 XAF) — 8 Go DB + arrêt mise en pause',
+        vercel_pro: '20 USD / mois (~12 500 XAF) — 1 To bande passante + Cron étendu',
+        total_mensuel_estime: '45 USD / mois (~28 000 XAF)'
+      },
+      etapes_paiement: [
+        '1. Ouvrir Supabase Billing : https://supabase.com -> Choisir Pro (25 $/mois) avec Spend Cap activé.',
+        '2. Ouvrir Vercel Billing : https://vercel.com -> Passer en Pro (20 $/mois) et valider la carte bancaire.'
+      ]
+    };
+
+    if (pct >= seuil && process.env.RESEND_API_KEY) {
+      await axios.post(
+        'https://resend.com',
+        {
+          from: 'UBUK Monitoring <alertes@ubuk.net>',
+          to: destinataires,
+          subject: `[ALERTE UBUK ${pct}%] Passage mode payant requis — Montant & Procédure`,
+          text: `Seuil de ${seuil}% atteint (${procedurePaiement.utilisation_actuelle}).\n\nMONTANTS :\n- Supabase Pro : ${procedurePaiement.montants_a_regler.supabase_pro}\n- Vercel Pro : ${procedurePaiement.montants_a_regler.vercel_pro}\n- Total : ${procedurePaiement.montants_a_regler.total_mensuel_estime}\n\nPROCÉDURE :\n${procedurePaiement.etapes_paiement.join('\n')}`
+        },
+        { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    return res.json({ success: true, ...procedurePaiement });
+  } catch (err) {
+    console.error('Erreur Cron Capacité:', err.message);
+    return res.status(500).json({ error: 'Erreur vérification capacité', details: err.message });
+  }
+});
 
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
