@@ -1,0 +1,19 @@
+name: Maintenir Supabase Actif (Anti-Pause)
+
+on:
+  schedule:
+    # S'exécute automatiquement chaque jour à 08h00 UTC (09h00 heure du Cameroun)
+    - cron: '0 8 * * *'
+  workflow_dispatch: # Permet aussi de le tester manuellement en un clic
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requête légère vers Supabase
+        run: |
+          curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/"
+            
