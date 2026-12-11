@@ -11,8 +11,10 @@ jobs:
     steps:
       - name: Requête légère vers Supabase
         run: |
+          PROJECT_ID="ptjfigelhhroevmwswbp"
+          KEY="sb_publishable_PhTV_yeDZVd1UbFs9LylWg_eynyOwS7"
           curl -f -s -o /dev/null \
-            -H "apikey: sb_publishable_PhTV_yeDZVd1UbFs9LylWg_eynyOwS7" \
-            -H "Authorization: Bearer sb_publishable_PhTV_yeDZVd1UbFs9LylWg_eynyOwS7" \
-            "https://supabase.co"
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            "https://${PROJECT_ID}.supabase.co/rest/v1/"
             
