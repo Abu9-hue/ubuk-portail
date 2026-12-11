@@ -13,8 +13,12 @@ jobs:
         run: |
           PROJECT_ID="ptjfigelhhroevmwswbp"
           KEY="sb_publishable_PhTV_yeDZVd1UbFs9LylWg_eynyOwS7"
-          curl -f -s -o /dev/null \
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: $KEY" \
             -H "Authorization: Bearer $KEY" \
-            "https://${PROJECT_ID}.supabase.co/rest/v1/"
-            
+            "https://${PROJECT_ID}.supabase.co/rest/v1/")
+          echo "Réponse reçue de Supabase : HTTP $STATUS"
+          if [ "$STATUS" -eq 000 ] || [ "$STATUS" -ge 500 ]; then
+            exit 1
+          fi
+          
