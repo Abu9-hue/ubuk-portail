@@ -216,3 +216,157 @@
     .sso-role-item {
       width: 100%; text-align: left; background: #051610; color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    .sso-role-item:hover { border-color: var(--gold); background: var(--gold-soft); }
+  </style>
+</head>
+<body>
+
+  <!-- BARRE SUPÉRIEURE -->
+  <header class="top-bar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 100 100" fill="none">
+        <path d="M46 25 C43 18, 37 16, 34 21" stroke="#f5b800" stroke-width="3" stroke-linecap="round"/>
+        <path d="M54 25 C57 18, 63 16, 66 21" stroke="#f5b800" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="31" r="7" fill="#f5b800"/>
+        <path d="M46 44 C32 34, 13 33, 18 48 C22 59, 39 55, 45 48" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="2.5"/>
+        <path d="M54 44 C68 34, 87 33, 82 48 C78 59, 61 55, 55 48" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="2.5"/>
+        <path d="M45 43 L55 50 M55 43 L45 50" stroke="#f5b800" stroke-width="2.5"/>
+        <path d="M41 54 C41 49, 59 49, 59 54 L57 77 C56 83, 44 83, 43 77 Z" fill="#f5b800"/>
+        <line x1="42" y1="60" x2="58" y2="60" stroke="#051610" stroke-width="3"/>
+        <line x1="43" y1="68" x2="57" y2="68" stroke="#051610" stroke-width="3"/>
+      </svg>
+      <div>
+        <div class="brand-title">UBUK<span>.ONE</span></div>
+        <div class="brand-sub" data-i18n="sub_portal">Portail Souverain · 18 Pages</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="lang-btn active" onclick="setLang('fr', this)">FR</button>
+      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setLang('ar', this)">AR</button>
+      <button class="menu-toggle" onclick="toggleDrawer(true)">☰ 18</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CADRE RUCHE -->
+    <div class="video-frame">
+      <div class="video-fallback">
+        <svg class="bee-pulse" width="64" height="64" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="42" stroke="rgba(245,184,0,0.35)" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="50" cy="34" r="7" fill="#f5b800"/>
+          <path d="M41 52 C41 47, 59 47, 59 52 L56 76 C55 81, 45 81, 44 76 Z" fill="#f5b800"/>
+        </svg>
+      </div>
+      <div style="height:135px;"></div>
+      <div class="video-caption ar-text">
+        <span data-i18n="bee_badge" style="color:var(--gold);font-weight:800;">MODÈLE DE L'ABEILLE :</span>
+        <span data-i18n="bee_quote" style="color:var(--text);font-size:12px;">Abnégation collective, 0 % Ribā, traçabilité SHA-256.</span>
+      </div>
+    </div>
+
+    <!-- BARRE COMPTE UNIQUE (SSO) & 5 PROFILS -->
+    <div class="sso-strip">
+      <div class="sso-label" id="ssoStatusLabel" style="font-weight:800;">🔐 Compte Unique UBUK (SSO) · Hors-ligne prêt</div>
+      <button class="sso-btn" id="ssoTriggerBtn" onclick="toggleSsoModal(true)" style="font-weight:800;">Connexion / Profil</button>
+    </div>
+
+    <!-- ONGLETS DES 5 PÔLES -->
+    <div class="poles-tabs" id="polesTabs">
+      <button class="pole-pill active" onclick="selectPole(1, this)">1. Citoyen &amp; ACES</button>
+      <button class="pole-pill" onclick="selectPole(2, this)">2. Agent Marshall R+</button>
+      <button class="pole-pill" onclick="selectPole(3, this)">3. Marchand &amp; API</button>
+      <button class="pole-pill" onclick="selectPole(4, this)">4. École &amp; Santé</button>
+      <button class="pole-pill" onclick="selectPole(5, this)">5. Audit &amp; C01–C13</button>
+    </div>
+
+    <!-- GRILLE DYNAMIQUE DU PÔLE ACTIF -->
+    <section class="card ar-text" id="poleCard">
+      <div class="card-header-flex">
+        <div class="card-title" id="poleTitle" style="font-weight:800;color:var(--gold);">Pôle 1 · Citoyen, Foyer &amp; Alvéoles ACES</div>
+        <span class="pole-badge-count" id="poleCount">4 Modules</span>
+      </div>
+      <div class="pole-subtitle" id="poleSub" style="color:var(--muted);margin:4px 0 12px;">Épargne solidaire 3/3 signatures, Zakāt locale et identité biométrique.</div>
+      <div class="grid-2" id="poleGrid" style="grid-template-columns:repeat(2,1fr);gap:10px;"></div>
+    </section>
+
+    <!-- MATRICE ÉTANCHE DES 13 COMPTES CANTONNÉS -->
+    <section class="card ar-text" style="margin-top:14px;">
+      <div class="page-tag-top" style="font-size:11px;margin-bottom:8px;">
+        <span data-i18n="canton_title">MATRICE ÉTANCHE SYSCOHADA</span>
+        <span>C01 – C13</span>
+      </div>
+      <select class="dark-select" id="cantonSelect" onchange="updateCantonDesc()">
+        <option value="C01">C01 (521101) • Principal Usagers &amp; Dépôts</option>
+        <option value="C02">C02 (521102) • Épargne Solidaire ACES</option>
+        <option value="C03">C03 (521103) • Zakāt &amp; Redistribution</option>
+        <option value="C04">C04 (521104) • Séquestre Agricole &amp; Marché</option>
+        <option value="C05">C05 (521105) • Frais de Scolarité (1 000 XAF)</option>
+        <option value="C06">C06 (521106) • Exploitation Plateforme (250 XAF)</option>
+        <option value="C07">C07 (521107) • Commissions Agents Marshall R+</option>
+        <option value="C08">C08 (521108) • Santé Préventive &amp; Diagnostics</option>
+        <option value="C09">C09 (521109) • Réserve Liquidité &amp; Compensation</option>
+        <option value="C10">C10 (521110) • Infrastructure &amp; Terminaux Terrain</option>
+        <option value="C11">C11 (521111) • Transport Urbain &amp; Logistique</option>
+        <option value="C12">C12 (521112) • Fonds de Garantie &amp; Sécurité</option>
+        <option value="C13">C13 (521113) • Audit &amp; Gouvernance RASM</option>
+      </select>
+      <div class="canton-desc" id="cantonDesc" style="margin-top:8px;padding:8px;border-radius:8px;">
+        C01 • Sous-compte 521101 : Soldes individuels et règlements courants sans intérêt.
+      </div>
+    </section>
+
+    <!-- CONTRÔLE AGENT MARSHALL R+ & SONDE SUPABASE -->
+    <section class="card ar-text" style="margin-top:14px;">
+      <div class="card-title" style="font-weight:800;color:var(--gold);margin-bottom:8px;">Contrôle Terminal Marshall R+ &amp; Registre</div>
+      <input type="text" class="dark-input" id="agentCode" placeholder="Saisir ID Agent Marshall R+ (ex: MR-237-001)" />
+      <div style="display:flex;gap:8px;margin-top:9px;">
+        <button class="btn-gold" style="flex:1;border:none;border-radius:10px;cursor:pointer;" onclick="verifyAgent()">Vérifier Badge</button>
+        <button class="btn-outline" style="border-radius:10px;cursor:pointer;" onclick="toggleDrawer(true)">18 Pages ☰</button>
+      </div>
+      <div id="agentResult" style="font-size:12px;margin-top:8px;font-weight:700;"></div>
+    </section>
+
+    <footer class="legal-watermark" style="margin-top:18px;">
+      <strong>FEFEO GROUP SARL</strong> · Écosystème UBUK.ONE / UBUK.PAY / Latif Connect<br/>
+      <a href="https://ubuk.net" style="text-decoration:none;">app.ubuk.net</a> · USSD *150*7711# · contact@ubuk.net
+    </footer>
+  </main>
+
+  <!-- TIROIR LATÉRAL DES 18 MODULES -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer" style="width:300px;max-width:86vw;height:100vh;z-index:100;">
+    <div class="drawer-head" style="align-items:center;">
+      <strong style="color:var(--gold);font-size:13px;">LES 18 MODULES UBUK</strong>
+      <button onclick="toggleDrawer(false)" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="drawer-list" id="drawerList" style="padding:10px;"></div>
+    <div class="drawer-foot">
+      <a href="https://ubuk.net" class="pay-cta" style="background:var(--gold);color:#051610;text-decoration:none;">OUVRIR UBUK.PAY →</a>
+    </div>
+  </aside>
+
+  <!-- MODALE COMPTE UNIQUE SSO -->
+  <div class="sso-modal-box" id="ssoModal">
+    <div class="sso-dialog" style="border-radius:16px;max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--gold);font-size:14px;">🔐 Compte Unique Souverain (SSO)</strong>
+        <button onclick="toggleSsoModal(false)" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:grid;gap:8px;">
+        <button class="sso-role-item" style="background:var(--panel);color:#fff;padding:10px;border-radius:10px;cursor:pointer;" onclick="setSsoProfile('Citoyen / Membre ACES')">👤 Citoyen &amp; Membre ACES (C01 / C02)</button>
+        <button class="sso-role-item" style="background:var(--panel);color:#fff;padding:10px;border-radius:10px;cursor:pointer;" onclick="setSsoProfile('Agent Marshall R+')">📟 Agent Indépendant Marshall R+ (C07)</button>
+        <button class="sso-role-item" style="background:var(--panel);color:#fff;padding:10px;border-radius:10px;cursor:pointer;" onclick="setSsoProfile('Marchand API / Séquestre')">🏪 Marchand &amp; Intégrateur API (C04)</button>
+        <button class="sso-role-item" style="background:var(--panel);color:#fff;padding:10px;border-radius:10px;cursor:pointer;" onclick="setSsoProfile('École / Centre Santé')">🎓 Établissement Scolaire &amp; Santé (C05 / C08)</button>
+        <button class="sso-role-item" style="background:var(--panel);color:#fff;padding:10px;border-radius:10px;cursor:pointer;" onclick="setSsoProfile('Auditeur RASM')">🛡️ Gouvernance &amp; Audit SHA-256 (C13)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULES_18 = [
+      { num: "01", file: "ubuk-one.html", title: "UBUK.ONE", desc: "Portail Souverain & Ruche" },
+      { num: "02", file: "ubuk-pay.html", title: "UBUK.PAY", desc: "Passerelle Paiement & Checkout" },
+      { num: "03", file: "ubuk-agent.html", title: "UBUK.AGENT", desc: "Terminaux Marshall Aratek R+" },
+      { num: "04", file: "ubuk-bourse.html", title: "UBUK.BOURSE", desc: "Marché Agricole & Séquestre C04" },
+    
