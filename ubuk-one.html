@@ -386,3 +386,39 @@
       document.getElementById("drawerList").innerHTML = FIVE_POLES.map(p =>
         `<div class="drawer-pole-group">
           <div class="drawer-pole-title">${p.title[currentLang] || p.title.fr}</div>
+          ${p.pages.map(pg =>
+            `<a href="./${pg.file}" class="drawer-subitem">
+              <div>
+                <strong>↳ ${pg.name}</strong>
+                <small>${pg.desc}</small>
+              </div>
+              <span style="color:var(--gold);font-weight:900;">→</span>
+            </a>`
+          ).join("")}
+        </div>`
+      ).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderDrawer();
+    }
+
+    window.addEventListener("DOMContentLoaded", renderDrawer);
+  </script>
+</body>
+</html>
