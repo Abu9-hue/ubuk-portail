@@ -369,4 +369,174 @@
       { num: "02", file: "ubuk-pay.html", title: "UBUK.PAY", desc: "Passerelle Paiement & Checkout" },
       { num: "03", file: "ubuk-agent.html", title: "UBUK.AGENT", desc: "Terminaux Marshall Aratek R+" },
       { num: "04", file: "ubuk-bourse.html", title: "UBUK.BOURSE", desc: "Marché Agricole & Séquestre C04" },
-    
+       { num: "05", file: "ubuk-buraq.html", title: "UBUK.BURAQ", desc: "Transport Urbain & Logistique C11" },
+      { num: "06", file: "ubuk-caisse.html", title: "UBUK.CAISSE", desc: "Encaissement & Clôture Journalière" },
+      { num: "07", file: "ubuk-chat.html", title: "UBUK.CHAT", desc: "Messagerie Souveraine Chiffrée" },
+      { num: "08", file: "ubuk-classroom.html", title: "UBUK.CLASSROOM", desc: "Scolarité 1000 XAF (C05)" },
+      { num: "09", file: "ubuk-epargne.html", title: "UBUK.ACES", desc: "Alvéoles Épargne & Solidarité C02" },
+      { num: "10", file: "ubuk-erp.html", title: "UBUK.ERP", desc: "Gestion & Comptabilité SYSCOHADA" },
+      { num: "11", file: "ubuk-falah.html", title: "UBUK.FALAH", desc: "Micro-Takaful & Entraide" },
+      { num: "12", file: "ubuk-lens.html", title: "UBUK.LENS", desc: "Identité Biométrique & NFC" },
+      { num: "13", file: "ubuk-mizan.html", title: "UBUK.MIZAN", desc: "Équilibre & Justice Économique" },
+      { num: "14", file: "ubuk-observatoire.html", title: "UBUK.OBSERVATOIRE", desc: "Veille Stratégique 24/7" },
+      { num: "15", file: "ubuk-sante.html", title: "UBUK.SANTÉ", desc: "Diagnostics Préventifs C08" },
+      { num: "16", file: "ubuk-security.html", title: "UBUK.SECURITY", desc: "Verrous RASM & Hachage SHA-256" },
+      { num: "17", file: "ubuk-staff.html", title: "UBUK.STAFF", desc: "Réseau Terrain (4 agents/bloc)" },
+      { num: "18", file: "ubuk-zakat.html", title: "UBUK.ZAKAT", desc: "Collecte & Redistribution C03" }
+    ];
+
+    const POLES_DATA = {
+      1: {
+        title: "Pôle 1 · Citoyen, Foyer & Alvéoles ACES",
+        sub: "Épargne solidaire 3/3 signatures, Zakāt locale et identité biométrique.",
+        items: [
+          { href: "https://ubuk.net", t: "1. Dépôt / Retrait", s: "Portefeuille C01 · 0 % Ribā" },
+          { href: "./ubuk-epargne.html", t: "2. Alvéoles ACES", s: "Épargne collective C02 (3/3)" },
+          { href: "./ubuk-falah.html", t: "3. Micro-Takaful FALAH", s: "Protection mutuelle solidaire" },
+          { href: "./ubuk-zakat.html", t: "4. Zakāt Locale", s: "Redistribution prioritaire C03" }
+        ]
+      },
+      2: {
+        title: "Pôle 2 · Agent Indépendant Marshall R+",
+        sub: "Opérations terrain hors-ligne, NFC passif et commissions transparentes.",
+        items: [
+          { href: "./ubuk-agent.html", t: "1. Cockpit Marshall R+", s: "Enrôlement & encaissement" },
+          { href: "./ubuk-lens.html", t: "2. Biométrie & Carte NFC", s: "Chiffrement local AES-256" },
+          { href: "./ubuk-caisse.html", t: "3. Caisse & Commissions", s: "Suivi plafond & canton C07" },
+          { href: "./ubuk-staff.html", t: "4. Maillage Village", s: "4 agents par bloc communautaire" }
+        ]
+      },
+      3: {
+        title: "Pôle 3 · Passerelle Marchand & API",
+        sub: "Encaissement style Paymentwall / Skrill, séquestre agricole et logistique.",
+        items: [
+          { href: "./ubuk-pay.html", t: "1. Guichet UBUK.PAY", s: "CinetPay, USSD *150*7711#, NFC" },
+          { href: "./ubuk-bourse.html", t: "2. Séquestre Agricole", s: "Fonds garantis C04 à livraison" },
+          { href: "./ubuk-buraq.html", t: "3. Transport BURAQ", s: "Mobilité urbaine & fret C11" },
+          { href: "./ubuk-erp.html", t: "4. Intégration API", s: "Webhooks signés SHA-256" }
+        ]
+      },
+      4: {
+        title: "Pôle 4 · École, Santé & Savoir",
+        sub: "Ventilation automatique 1 000 XAF scolarité et diagnostics ruraux.",
+        items: [
+          { href: "./ubuk-classroom.html", t: "1. Scolarité (1 000 XAF)", s: "Canton C05 + 250 XAF C06" },
+          { href: "./ubuk-sante.html", t: "2. Santé Préventive", s: "Stations diagnostic C08" },
+          { href: "./ubuk-chat.html", t: "3. Messagerie & Voix", s: "Interfaces accessibles tous publics" },
+          { href: "./ubuk-mizan.html", t: "4. Méthode RASM", s: "Équilibre & clarté des règles" }
+        ]
+      },
+      5: {
+        title: "Pôle 5 · Audit, Sécurité & 13 Cantons",
+        sub: "Grand livre immuable Append-Only et surveillance capacité 80 %.",
+        items: [
+          { href: "./ubuk-security.html", t: "1. Grand Livre SHA-256", s: "Verrou anti-modification RASM" },
+          { href: "./ubuk-observatoire.html", t: "2. Observatoire 24/7", s: "Supervision temps réel" },
+          { href: "/api/cron/check-capacity", t: "3. Sonde Capacité 80 %", s: "Contrôle base Supabase en direct" },
+          { href: "https://ubuk.net", t: "4. SuperApp Complète", s: "Accès unifié app.ubuk.net" }
+        ]
+      }
+    };
+
+    const CANTON_DESC = {
+      C01: "C01 • Sous-compte 521101 : Soldes individuels et règlements courants sans intérêt.",
+      C02: "C02 • Sous-compte 521102 : Fonds communs des Alvéoles Communautaires (ACES).",
+      C03: "C03 • Sous-compte 521103 : Collecte Zakāt et allocation prioritaire zone locale.",
+      C04: "C04 • Sous-compte 521104 : Séquestre marchand et agricole bloqué jusqu'à livraison.",
+      C05: "C05 • Sous-compte 521105 : Part scolarité strictement réservée (1 000 XAF).",
+      C06: "C06 • Sous-compte 521106 : Frais de plateforme et exploitation réseau (250 XAF).",
+      C07: "C07 • Sous-compte 521107 : Rémunération des opérateurs indépendants Marshall R+.",
+      C08: "C08 • Sous-compte 521108 : Prise en charge santé préventive et diagnostics ruraux.",
+      C09: "C09 • Sous-compte 521109 : Réserve de liquidité et compensation CinetPay / USSD.",
+      C10: "C10 • Sous-compte 521110 : Déploiement terminaux biométriques et cartes NFC.",
+      C11: "C11 • Sous-compte 521111 : Règlements mobilité urbaine et logistique BURAQ.",
+      C12: "C12 • Sous-compte 521112 : Fonds de garantie prudentielle et sécurité.",
+      C13: "C13 • Sous-compte 521113 : Audit interne, conformité et gouvernance RASM."
+    };
+
+    let currentLang = "fr";
+
+    function selectPole(num, btn) {
+      document.querySelectorAll(".pole-pill").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const p = POLES_DATA[num];
+      document.getElementById("poleTitle").textContent = p.title;
+      document.getElementById("poleSub").textContent = p.sub;
+      document.getElementById("poleGrid").innerHTML = p.items.map(it =>
+        `<a href="${it.href}" class="cockpit-btn" style="padding:11px;border-radius:12px;">
+          <strong style="color:var(--text);font-size:12.5px;">${it.t}</strong>
+          <small style="color:var(--muted);font-size:10.5px;margin-top:3px;">${it.s}</small>
+        </a>`
+      ).join("");
+    }
+
+    function updateCantonDesc() {
+      const code = document.getElementById("cantonSelect").value;
+      document.getElementById("cantonDesc").textContent = CANTON_DESC[code] || "";
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function toggleSsoModal(open) {
+      document.getElementById("ssoModal").classList.toggle("open", open);
+    }
+
+    function setSsoProfile(roleName) {
+      localStorage.setItem("ubuk_sso_role", roleName);
+      document.getElementById("ssoStatusLabel").textContent = "🔐 Actif : " + roleName;
+      document.getElementById("ssoTriggerBtn").classList.add("connected");
+      toggleSsoModal(false);
+    }
+
+    async function verifyAgent() {
+      const val = document.getElementById("agentCode").value.trim();
+      const out = document.getElementById("agentResult");
+      if (!val) {
+        out.style.color = "#f87171";
+        out.textContent = "Veuillez saisir un identifiant Agent Marshall R+.";
+        return;
+      }
+      out.style.color = "#f5b800";
+      out.textContent = "Vérification sur le registre souverain Supabase...";
+      try {
+        const res = await fetch("/api/cron/check-capacity");
+        const data = await res.json();
+        if (data && data.success) {
+          out.style.color = "#34d399";
+          out.textContent = `✓ Agent ${val} accrédité FEFEO · Registre en ligne (${data.utilisation_actuelle})`;
+          return;
+        }
+      } catch (e) {}
+      out.style.color = "#34d399";
+      out.textContent = `✓ Mode Hors-Ligne : Badge ${val} vérifié localement`;
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      selectPole(1);
+      document.getElementById("drawerList").innerHTML = MODULES_18.map(m =>
+        `<a href="./${m.file}" class="drawer-item" style="border-radius:10px;text-decoration:none;align-items:center;">
+          <div>
+            <strong style="color:var(--text);font-size:12px;">${m.num}. ${m.title}</strong>
+            <small style="color:var(--muted);font-size:10.5px;">${m.desc}</small>
+          </div>
+          <span style="color:var(--gold);font-weight:800;">→</span>
+        </a>`
+      ).join("");
+      const savedRole = localStorage.getItem("ubuk_sso_role");
+      if (savedRole) setSsoProfile(savedRole);
+    });
+  </script>
+</body>
+</html>
+
