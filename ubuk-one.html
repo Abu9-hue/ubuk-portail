@@ -515,4 +515,101 @@
         tab_aces: "٢. خلايا ACES",
         tab_talents: "٣. المواهب والأكشاك",
         c1_title: "حساب UBUK.ONE السيادي الموحد",
+        bio_ok: "✓ تم التحقق الحيوي",
+        solde_lbl: "الرصيد المتاح (٠.٠٠٪ ربا)",
+        enroll_sub: "تسجيل مزدوج عبر جهاز Aratek والهاتف",
+        listen_btn: "استمع",
+        t1_t: "إيداع / سحب", t1_s: "نقدي ورقمي CICO",
+        t2_t: "عدسة Ubuk.Lens", t2_s: "ضوء · صوت · راديو LoRa",
+        t3_t: "رمز USSD", t3_s: "*150*7711# (بدون إنترنت)",
+        t4_t: "المساعد الصوتي", t4_s: "قراءة الصفحة صوتياً",
+        aces_title: "خلايا ACES · الادخار التضامني",
+        aces_sub: "توقيع جماعي ٣/٣ مفاتيح (بديل الأقفال التقليدية)",
+        aces_sig_t: "حالة التوقيع الجماعي ٣/٣", aces_sig_b: "تمت المصادقة ٣/٣",
+        aces_desc: "يتطلب كل صرف مالي البصمة الحيوية المشتركة للمسؤولين الثلاثة المنتخبين للخلية.",
+        aces_cta: "افتح خلية الادخار ACES ←",
+        fam_head: "فئتا الاستثمار والتكافل في المنظومة",
+        f1_t: "١. أكشاك الاتصالات وتجارة التجزئة",
+        f1_d: "استثمار ابتداءً من ١٠,٠٠٠ فرنك لكل كشك ← عائد لا يقل عن ٥٠٠ فرنك شهرياً (عمولات MTN/Orange + التجارة المحلية).",
+        f1_link: "إدارة الحصة عبر UBUK Float & Shield ←",
+        f2_t: "٢. بورصة المواهب ودعم المحتاجين",
+        f2_d: "مشاريع رواد الأعمال بتقييم ubuk.mizan (بدون ربا) ودعم مباشر للأيتام والأرامل والمرضى (زكاة C03).",
+        f2_cta: "استعرض المواهب والمحتاجين وتقييم الميزان ←",
+        staff_warn: "✓ تحقق إلزامي : افحص هوية الوكيل ubuk.agent (*150*7711*9#)",
+        drawer_title: "الهيكلة · ٥ أقطاب",
+        nav_home: "الرئيسية", nav_chat: "المجموعات", nav_talents: "المواهب والتكافل"
+      }
+    };
+
+    let currentLang = "fr";
+    let activeTab = "compte";
+
+    function parlerEcranActif() {
+      const panel = document.getElementById("view-" + activeTab);
+      if (!panel) return;
+      const cleanText = panel.innerText.replace(/\s+/g, " ").trim();
+      if (!("speechSynthesis" in window)) {
+        alert(cleanText);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(cleanText);
+      msg.lang = currentLang === "en" ? "en-US" : (currentLang === "ar" ? "ar-SA" : "fr-FR");
+      msg.rate = 0.95;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function switchView(viewName, btn) {
+      activeTab = viewName;
+      document.querySelectorAll(".stab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+    }
+
+    function renderDrawer() {
+      document.getElementById("drawerList").innerHTML = FIVE_POLES.map(p =>
+        '<div class="drawer-pole-group">' +
+          '<div class="drawer-pole-title">' + (p.title[currentLang] || p.title.fr) + '</div>' +
+          p.pages.map(pg =>
+            '<a href="./' + pg.file + '" class="drawer-subitem">' +
+              '<div>' +
+                '<strong>↳ ' + pg.name + '</strong>' +
+                '<small>' + (pg.desc[currentLang] || pg.desc.fr) + '</small>' +
+              '</div>' +
+              '<span style="color:var(--emerald);font-weight:900;">→</span>' +
+            '</a>'
+          ).join("") +
+        '</div>'
+      ).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderDrawer();
+    }
+
+    window.addEventListener("DOMContentLoaded", renderDrawer);
+  </script>
+</body>
+</html>
+    <footer class="official-legal-watermark">
+      <strong>FEFEO Group SARL</strong> • Capital Social : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) • NIU : M052217354278H • CDI Douala 2 • Régime Fiscal : RSI • Siège Social : Douala 2 (Derrière Boulangerie COAF), Cameroun • Contacts Officiels : +237 679 70 50 38 / +237 697 01 56 43 • <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+    </footer>
+</main>
 
