@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBUK.ONE — Everytime · Everywhere · Everyone | FEFEO Group SARL</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --emerald: #064e3b;
+      --emerald-dark: #04382a;
+      --emerald-soft: #ecfdf5;
+      --gold: #f5b800;
+      --gold-dark: #d97706;
+      --cyan: #06b6d4;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(6, 78, 59, 0.06) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23064e3b' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 84px;
+    }
+    html[lang="ar"] .ar-text { direction: rtl; text-align: right; }
+
+    .sys-ribbon {
+      background: var(--emerald);
+      color: #fef08a;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .top-bar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 14px;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .lang-box {
+      display: flex; align-items: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent; color: var(--muted); border: none;
+      padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--emerald); color: #ffffff; }
+    .menu-toggle {
+      background: var(--emerald); color: var(--gold);
+      border: 1px solid var(--emerald); border-radius: 9px;
+      padding: 6px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
+    .container { max-width: 520px; margin: 12px auto 0; padding: 0 14px; }
+
+    /* LOGO LIBRE SANS CADRE EN HAUT */
+    .hero-free {
+      padding: 8px 6px 4px;
+      text-align: center;
+    }
+    .hero-title {
+      font-size: 27px; font-weight: 900; color: var(--emerald);
+      letter-spacing: 0.04em; margin-top: 2px;
+    }
+    .hero-sub {
+      font-size: 12px; color: var(--muted); font-weight: 700;
+      letter-spacing: 0.04em; margin-top: 2px;
+    }
+
+    /* BOUTON DORÉ EXTERNE UBUK.PAY */
+    .pay-cta-main {
+      display: block; margin: 14px 0 12px;
+      background: var(--gold); color: #04130e;
+      text-decoration: none; border-radius: 12px; padding: 12px 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(245, 184, 0, 0.28);
+    }
+    .pay-cta-main strong { display: block; font-size: 15px; font-weight: 900; }
+    .pay-cta-main small { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.88; margin-top: 2px; }
+
+    /* CARTE ÉMERAUDE SOLDE SOUVERAIN & QR SHA-256 */
+    .sovereign-card {
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(6, 78, 59, 0.18);
+    }
+    .sov-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sov-pill {
+      display: inline-block; background: rgba(255, 255, 255, 0.14);
+      color: #fef08a; font-size: 10px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .sov-amount { font-size: 23px; font-weight: 900; color: #ffffff; letter-spacing: -0.01em; }
+    .sov-amount span { color: var(--gold); font-size: 15px; }
+    .sov-sub { font-size: 10.5px; color: #a7f3d0; margin-top: 3px; font-weight: 600; }
+    .qr-receipt-box {
+      background: #ffffff; color: var(--emerald);
+      border-radius: 10px; padding: 6px; text-align: center;
+      width: 62px; flex-shrink: 0;
+    }
+    .qr-receipt-box span { display: block; font-size: 8px; font-weight: 900; margin-top: 2px; }
+    .radar-strip {
+      margin-top: 11px; padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 9.5px; font-weight: 700; color: #fde047;
+    }
+
+    /* GRILLE 2x2 ACTIONS RAPIDES */
+    .grid-2x2 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px;
+    }
+    .action-tile {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px 11px;
+      text-decoration: none; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: 0.2s;
+    }
+    .action-tile:hover { border-color: var(--emerald); transform: translateY(-1px); }
+    .tile-ico {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--emerald-soft); color: var(--emerald);
+      display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+    }
+    .action-tile strong { display: block; font-size: 12px; font-weight: 800; color: var(--text); }
+    .action-tile small { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* BANDEAU CONTRÔLE OBLIGATOIRE AGENT */
+    .staff-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--emerald-soft); border: 1px solid #6ee7b7;
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 14px;
+      font-size: 11px; font-weight: 700; color: var(--emerald-dark);
+      text-decoration: none;
+    }
+
+    /* TIROIR LATÉRAL À DROITE : 5 PÔLES + SOUS-PAGES */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: -340px; width: 315px; max-width: 88vw; height: 100vh; z-index: 100;
+      background: var(--card); border-left: 2px solid var(--emerald);
+      display: flex; flex-direction: column; transition: right 0.25s ease;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; background: var(--emerald); color: #ffffff;
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .drawer-pole-group { margin-bottom: 14px; }
+    .drawer-pole-title {
+      font-size: 11px; font-weight: 900; color: var(--emerald);
+      padding-bottom: 4px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .drawer-subitem {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 5px; margin-left: 8px;
+      text-decoration: none;
+    }
+    .drawer-subitem:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .drawer-subitem strong { display: block; color: var(--text); font-size: 12px; }
+    .drawer-subitem small { display: block; color: var(--muted); font-size: 10px; }
+
+    /* FILIGRANE LÉGAL OFFICIEL (STRICTEMENT RÉSERVÉ À L'ACCUEIL UBUK.ONE) */
+    .official-legal-watermark {
+      text-align: center;
+      font-size: 9.5px;
+      color: rgba(100, 116, 139, 0.62);
+      line-height: 1.55;
+      padding: 12px 6px 6px;
+    }
+    .official-legal-watermark strong { color: rgba(6, 78, 59, 0.78); font-weight: 700; }
+    .official-legal-watermark a { color: rgba(6, 78, 59, 0.85); text-decoration: none; font-weight: 700; }
+
+    /* NAVIGATION BASSE */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+    }
+    .bnav-item {
+      text-decoration: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 9.5px; font-weight: 700; text-align: center;
+    }
+    .bnav-item.active, .bnav-item:hover { color: var(--emerald); }
+    .bnav-item span.ico { font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="sys-ribbon">● USSD *150*7711# · OFFLINE-READY · SMS SHA-256 · 13 CANTONS (C01–C13)</div>
+
+  <header class="top-bar">
+    <div class="lang-box">
+      <button class="lang-btn active" onclick="setLang('fr', this)">FR</button>
+      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setLang('ar', this)">AR</button>
+    </div>
+    <button class="menu-toggle" onclick="toggleDrawer(true)">5 Pôles ☰</button>
+  </header>
+
+  <main class="container">
+    <!-- LOGO OFFICIEL LIBRE SANS CADRE -->
+    <div class="hero-free">
+      <svg width="96" height="90" viewBox="0 -6 150 135" style="display:block;margin:0 auto;overflow:visible;" fill="none" xmlns="http://w3.org">
+        <path d="M68 24 C65 14, 58 9, 46 8" stroke="#d97706" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M82 24 C85 14, 92 9, 104 8" stroke="#d97706" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="75" cy="31" r="10.5" fill="#f5b800" stroke="#d97706" stroke-width="2.2"/>
+        <path d="M58 62 C56 50, 94 50, 92 62 C90 80, 83 94, 75 101 C67 94, 60 80, 58 62 Z" fill="#f5b800" stroke="#d97706" stroke-width="2.2"/>
+        <path d="M75 101 L75 106" stroke="#d97706" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M58 68 Q75 66 92 68" stroke="#064e3b" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M61 81 Q75 79 89 81" stroke="#064e3b" stroke-width="4.2" stroke-linecap="round"/>
+        <g stroke="#06b6d4" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="rgba(6,182,212,0.10)">
+          <path d="M75 48 C50 28, 10 24, 12 46 C14 63, 48 56, 75 48 C94 45, 118 55, 112 71 C107 83, 85 71, 75 48 Z"/>
+          <path d="M75 48 C100 28, 140 24, 138 46 C136 63, 102 56, 75 48 C56 45, 32 55, 38 71 C43 83, 65 71, 75 48 Z"/>
+        </g>
+      </svg>
+      <div class="hero-title">UBUK.ONE</div>
+      <div class="hero-sub" data-i18n="tagline">Everytime · Everywhere · Everyone</div>
+    </div>
+
+    <!-- BOUTON DORÉ EXTERNE -->
+    <a href="https://ubuk.net" class="pay-cta-main">
+      <strong data-i18n="open_pay_main">OUVRIR UBUK.PAY →</strong>
+      <small data-i18n="open_pay_sub">(ATM 4 Boutons + [CMD] &amp; Biométrie Ubuk.Lens)</small>
+    </a>
+
+    <!-- CARTE SOLDE SOUVERAIN & QR SHA-256 -->
+    <section class="sovereign-card ar-text">
+      <div class="sov-top">
+        <div>
+          <span class="sov-pill">13 Comptes Cantonnés (C01–C13)</span>
+          <div style="font-size:11px;color:#d1fae5;font-weight:700;" data-i18n="solde_lbl">SOLDE GLOBAL SOUVERAIN</div>
+          <div class="sov-amount">200 500 <span>FCFA</span></div>
+          <div class="sov-sub">0,00 % Ribā · Sans Intérêt · Canton C01</div>
+        </div>
+        <div class="qr-receipt-box">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="2" width="12" height="12" stroke="#064e3b" stroke-width="3"/>
+            <rect x="22" y="2" width="12" height="12" stroke="#064e3b" stroke-width="3"/>
+            <rect x="2" y="22" width="12" height="12" stroke="#064e3b" stroke-width="3"/>
+            <rect x="18" y="18" width="6" height="6" fill="#064e3b"/>
+            <rect x="28" y="24" width="6" height="10" fill="#064e3b"/>
+          </svg>
+          <span>SHA-256</span>
+        </div>
+      </div>
+      <div class="radar-strip">● RADAR 54 MINFI · OR (XAU) &amp; MATIÈRES 1ÈRES · ANTI-CONFLIT · COÛT DE LA VIE</div>
+    </section>
+
+    <!-- GRILLE 2x2 ACTIONS RAPIDES -->
+    <section class="grid-2x2 ar-text">
+      <a href="https://ubuk.net" class="action-tile">
+        <div class="tile-ico">💳</div>
+        <div><strong>CICO (OM · MTN)</strong><small>Dépôt / Retrait XAF</small></div>
+      </a>
+      <a href="./ubuk-epargne.html" class="action-tile">
+        <div class="tile-ico">🐝</div>
+        <div><strong>Alvéoles ACES</strong><small>Épargne solidaire 3/3</small></div>
+      </a>
+      <a href="./ubuk-pay.html" class="action-tile">
+        <div class="tile-ico">📲</div>
+        <div><strong>Scan QR / NFC</strong><small>Passerelle Marchand</small></div>
+      </a>
+      <a href="./ubuk-lens.html" class="action-tile">
+        <div class="tile-ico">👁️</div>
+        <div><strong>Ubuk.Lens</strong><small>Biométrie &amp; Vocal</small></div>
+      </a>
+    </section>
+
+    <!-- BANDEAU CONTRÔLE OBLIGATOIRE AGENT -->
+    <a href="./ubuk-staff.html" class="staff-banner ar-text">
+      <div>✓ <strong>CONTRÔLE OBLIGATOIRE :</strong> Vérifier l'agent <u>ubuk.staff</u> (*150*7711*9#)</div>
+      <span style="font-weight:900;">→</span>
+    </a>
+
+    <!-- FILIGRANE LÉGAL OFFICIEL (STRICTEMENT RÉSERVÉ À L'ACCUEIL UBUK.ONE) -->
+    <footer class="official-legal-watermark">
+      <strong>FEFEO Group SARL</strong> • Capital Social : 2 000 000 FCFA • RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) • NIU : M052217354278H • CDI Douala 2 • Régime Fiscal : RSI • Siège Social : Douala 2 (Derrière Boulangerie COAF), Cameroun • Contacts Officiels : +237 679 70 50 38 / +237 697 01 56 43 • <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+    </footer>
+  </main>
+  <!-- TIROIR LATÉRAL À DROITE : 5 PÔLES + SOUS-PAGES DÉDIÉES -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer">
+    <div class="drawer-head">
+      <strong style="font-size:13px;" data-i18n="drawer_title">ARCHITECTURE · 5 PÔLES</strong>
+      <button onclick="toggleDrawer(false)" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- BARRE DE NAVIGATION BASSE -->
+  <nav class="bottom-nav">
+    <a href="./ubuk-one.html" class="bnav-item active"><span class="ico">🏠</span><span>Accueil</span></a>
+    <a href="./ubuk-chat.html" class="bnav-item"><span class="ico">💬</span><span>Chats (200k+)</span></a>
+    <a href="./ubuk-classroom.html" class="bnav-item"><span class="ico">🎓</span><span>Académie</span></a>
+    <a href="https://ubuk.net" class="bnav-item"><span class="ico">💳</span><span>UBUK.PAY</span></a>
+    <a href="./ubuk-erp.html" class="bnav-item"><span class="ico">📊</span><span>UBUK.ERP</span></a>
+  </nav>
+
+  <script>
+    const FIVE_POLES = [
+      {
+        title: { fr: "1. PORTAIL & GOUVERNANCE", en: "1. PORTAL & GOVERNANCE", ar: "١. البوابة والحوكمة" },
+        pages: [
+          { file: "ubuk-one.html", name: "ubuk-one", desc: "Accueil Souverain & Cockpit 4 Boutons" },
+          { file: "ubuk-pay.html", name: "ubuk-pay", desc: "Passerelle Paiement CICO, USSD & API" },
+          { file: "ubuk-staff.html", name: "ubuk-staff", desc: "Accréditation Agent (*150*7711*9#)" }
+        ]
+      },
+      {
+        title: { fr: "2. ÉPARGNE, CAISSE & FALAH", en: "2. SAVINGS, VAULT & FALAH", ar: "٢. الادخار والصندوق والتكافل" },
+        pages: [
+          { file: "ubuk-epargne.html", name: "ubuk-epargne", desc: "Épargne Autonome & Alvéoles ACES" },
+          { file: "ubuk-caisse.html", name: "ubuk-caisse", desc: "Caisse Digitale 3 Signatures" },
+          { file: "ubuk-falah.html", name: "ubuk-falah", desc: "Micro-Takaful Falah 80/20" },
+          { file: "ubuk-sante.html", name: "ubuk-santé", desc: "Tiers-Payant Biométrique & Diagnostics" },
+          { file: "ubuk-bourse.html", name: "bourse-talents", desc: "Bourse Talents Qard Hasan 0 % Ribā" }
+        ]
+      },
+      {
+        title: { fr: "3. FINANCE ISLAMIQUE & FX", en: "3. ISLAMIC FINANCE & FX", ar: "٣. المالية الإسلامية والصرف" },
+        pages: [
+          { file: "ubuk-zakat.html", name: "ubuk-zakat", desc: "Zakāt 87,5 % / 12,5 % & Priorité Locale" },
+          { file: "ubuk-mizan.html", name: "ubuk-mizan", desc: "Ubuk-Mizan Bay aṣ-Ṣarf & Équilibre" }
+        ]
+      },
+      {
+        title: { fr: "4. PHYGITAL, BIOMÉTRIE & SÛRETÉ", en: "4. PHYGITAL, BIOMETRICS & SAFETY", ar: "٤. القياسات الحيوية والأمان" },
+        pages: [
+          { file: "ubuk-agent.html", name: "ubuk-agent", desc: "Poste Terrain CICO & Marshall R Plus" },
+          { file: "ubuk-lens.html", name: "ubuk-lens", desc: "Biométrie Multi-Modale (FAP 60 · Iris · Veine)" },
+          { file: "ubuk-security.html", name: "ubuk-security", desc: "Float Shield Kiosques & Verrou SHA-256" },
+          { file: "ubuk-chat.html", name: "ubuk-chat", desc: "Messagerie E2EE & Groupes 200k+" }
+        ]
+      },
+      {
+        title: { fr: "5. OBSERVATOIRE 54 ÉTATS, ÉCONOMIE & SAVOIR", en: "5. 54 STATES OBSERVATORY & KNOWLEDGE", ar: "٥. مرصد ٥٤ دولة والاقتصاد والمعرفة" },
+        pages: [
+          { file: "ubuk-observatoire.html", name: "ubuk-observatoire", desc: "Observatoire 54 États · MinFi / Conflits / Prix" },
+          { file: "ubuk-buraq.html", name: "ubuk-buraq", desc: "Transport Urbain & Logistique Buraq" },
+          { file: "ubuk-classroom.html", name: "ubuk-classroom", desc: "Scolarité 1 000 XAF (C05) + 250 XAF (C06)" },
+          { file: "ubuk-erp.html", name: "ubuk-erp", desc: "Comptabilité SYSCOHADA & API Marchand" }
+        ]
+      }
+    ];
+
+    const I18N = {
+      fr: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_pay_main: "OUVRIR UBUK.PAY →",
+        open_pay_sub: "(ATM 4 Boutons + [CMD] & Biométrie Ubuk.Lens)",
+        solde_lbl: "SOLDE GLOBAL SOUVERAIN",
+        drawer_title: "ARCHITECTURE · 5 PÔLES"
+      },
+      en: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_pay_main: "OPEN UBUK.PAY →",
+        open_pay_sub: "(4-Button ATM + [CMD] & Ubuk.Lens Biometrics)",
+        solde_lbl: "GLOBAL SOVEREIGN BALANCE",
+        drawer_title: "ARCHITECTURE · 5 PILLARS"
+      },
+      ar: {
+        tagline: "في كل وقت · في كل مكان · للجميع",
+        open_pay_main: "افتح محفظة UBUK.PAY ←",
+        open_pay_sub: "(صراف ٤ أزرار + القياسات الحيوية Ubuk.Lens)",
+        solde_lbl: "الرصيد السيادي الإجمالي",
+        drawer_title: "الهيكلة · ٥ أقطاب"
+      }
+    };
+
+    let currentLang = "fr";
+
+    function renderDrawer() {
+      document.getElementById("drawerList").innerHTML = FIVE_POLES.map(p =>
+        `<div class="drawer-pole-group">
+          <div class="drawer-pole-title">${p.title[currentLang] || p.title.fr}</div>
+          ${p.pages.map(pg =>
+            `<a href="./${pg.file}" class="drawer-subitem">
+              <div>
+                <strong>↳ ${pg.name}</strong>
+                <small>${pg.desc}</small>
+              </div>
+              <span style="color:var(--emerald);font-weight:900;">→</span>
+            </a>`
+          ).join("")}
+        </div>`
+      ).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderDrawer();
+    }
+
+    window.addEventListener("DOMContentLoaded", renderDrawer);
+  </script>
+</body>
+</html>
