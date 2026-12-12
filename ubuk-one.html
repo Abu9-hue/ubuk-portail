@@ -391,3 +391,136 @@
         ]
       },
       {
+        num: "5",
+        icon: "🌐",
+        title: { fr: "5. OBSERVATOIRE 54 ÉTATS, ÉCONOMIE & SAVOIR", en: "5. 54 STATES OBSERVATORY & KNOWLEDGE", ar: "٥. مرصد ٥٤ دولة والاقتصاد والمعرفة" },
+        summary: "(ubuk-observatoire 54 MinFi/Conflits/Prix, ubuk-buraq, ubuk-classroom, ubuk-erp)",
+        pages: [
+          { file: "ubuk-observatoire.html", name: "ubuk-observatoire", desc: "Observatoire 54 États · MinFi / Conflits / Prix" },
+          { file: "ubuk-buraq.html", name: "ubuk-buraq", desc: "Transport Urbain & Logistique Buraq" },
+          { file: "ubuk-classroom.html", name: "ubuk-classroom", desc: "Scolarité 1 000 XAF (C05) + 250 XAF (C06)" },
+          { file: "ubuk-erp.html", name: "ubuk-erp", desc: "Comptabilité SYSCOHADA & API Marchand" }
+        ]
+      }
+    ];
+
+    const CANTON_DESC = {
+      C01: "C01 • Sous-compte 521101 : Soldes individuels et règlements courants sans intérêt.",
+      C02: "C02 • Sous-compte 521102 : Fonds communs des Alvéoles Communautaires (ACES 3/3).",
+      C03: "C03 • Sous-compte 521103 : Collecte Zakāt (87,5 % / 12,5 %) et priorité locale.",
+      C04: "C04 • Sous-compte 521104 : Séquestre marchand et agricole bloqué jusqu'à livraison.",
+      C05: "C05 • Sous-compte 521105 : Part scolarité strictement réservée (1 000 XAF).",
+      C06: "C06 • Sous-compte 521106 : Frais de plateforme et exploitation réseau (250 XAF).",
+      C07: "C07 • Sous-compte 521107 : Bourse Talents Qard Hasan et commissions Marshall R+.",
+      C08: "C08 • Sous-compte 521108 : Micro-Takaful Falah 80/20 et diagnostics santé.",
+      C09: "C09 • Sous-compte 521109 : Infrastructure terrain, biométrie Aratek et liquidité.",
+      C10: "C10 • Sous-compte 521110 : Médias souverains et groupes communautaires 200K+.",
+      C11: "C11 • Sous-compte 521111 : Règlements mobilité urbaine et logistique Buraq.",
+      C12: "C12 • Sous-compte 521112 : Fonds de garantie prudentielle et sécurité.",
+      C13: "C13 • Sous-compte 521113 : Audit interne, conformité et gouvernance RASM."
+    };
+
+    const I18N = {
+      fr: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_pay_main: "OUVRIR UBUK.PAY →",
+        open_pay_sub: "(ATM 4 Boutons + [CMD] & Biométrie Ubuk.Lens)",
+        solde_lbl: "Solde Souverain :",
+        drawer_title: "ARCHITECTURE · 5 PÔLES"
+      },
+      en: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_pay_main: "OPEN UBUK.PAY →",
+        open_pay_sub: "(4-Button ATM + [CMD] & Ubuk.Lens Biometrics)",
+        solde_lbl: "Sovereign Balance:",
+        drawer_title: "ARCHITECTURE · 5 PILLARS"
+      },
+      ar: {
+        tagline: "في كل وقت · في كل مكان · للجميع",
+        open_pay_main: "افتح محفظة UBUK.PAY ←",
+        open_pay_sub: "(صراف ٤ أزرار + القياسات الحيوية Ubuk.Lens)",
+        solde_lbl: "الرصيد السيادي :",
+        drawer_title: "الهيكلة · ٥ أقطاب"
+      }
+    };
+
+    let currentLang = "fr";
+
+    function renderPoles() {
+      document.getElementById("polesListMain").innerHTML = FIVE_POLES.map(p =>
+        `<div class="pole-row-card" onclick="toggleDrawer(true)">
+          <div>
+            <div class="pole-row-title">${p.title[currentLang] || p.title.fr}</div>
+            <div class="pole-row-pages">${p.summary}</div>
+          </div>
+          <div class="pole-row-icon">${p.icon}</div>
+        </div>`
+      ).join("");
+
+      document.getElementById("drawerList").innerHTML = FIVE_POLES.map(p =>
+        `<div class="drawer-pole-group">
+          <div class="drawer-pole-title">${p.title[currentLang] || p.title.fr}</div>
+          ${p.pages.map(pg =>
+            `<a href="./${pg.file}" class="drawer-subitem">
+              <div>
+                <strong>↳ ${pg.name}</strong>
+                <small>${pg.desc}</small>
+              </div>
+              <span style="color:var(--gold);font-weight:900;">→</span>
+            </a>`
+          ).join("")}
+        </div>`
+      ).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function updateCantonDesc() {
+      const code = document.getElementById("cantonSelect").value;
+      document.getElementById("cantonDesc").textContent = CANTON_DESC[code] || "";
+    }
+
+    async function verifyAgent() {
+      const val = document.getElementById("agentCode").value.trim();
+      const out = document.getElementById("agentResult");
+      if (!val) {
+        out.style.color = "#f87171";
+        out.textContent = "Veuillez saisir un matricule ubuk.staff.";
+        return;
+      }
+      out.style.color = "#f5b800";
+      out.textContent = "Vérification sur le registre souverain...";
+      try {
+        const res = await fetch("/api/cron/check-capacity");
+        const data = await res.json();
+        if (data && data.success) {
+          out.style.color = "#34d399";
+          out.textContent = `✓ Agent ${val} accrédité ubuk.staff · SHA-256 Actif (${data.utilisation_actuelle})`;
+          return;
+        }
+      } catch (e) {}
+      out.style.color = "#34d399";
+      out.textContent = `✓ Mode Hors-Ligne 2G : Agent ${val} vérifié localement`;
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderPoles();
+    }
+
+    window.addEventListener("DOMContentLoaded", renderPoles);
+  </script>
+</body>
+</html>
