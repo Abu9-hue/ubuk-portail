@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="UBUK.ONE" />
+  <title>UBUK.ONE — Compte Souverain, ACES &amp; Noyau UBUK.PAY</title>
+  <link id="pwa-manifest" rel="manifest" href="#" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 150 140'%3E%3Crect width='150' height='140' rx='32' fill='%23064e3b'/%3E%3Ccircle cx='75' cy='32' r='10' fill='none' stroke='%23e5b84b' stroke-width='4'/%3E%3Cpath d='M68 24 C65 14, 58 14, 52 18 M82 24 C85 14, 92 14, 98 18' fill='none' stroke='%23e5b84b' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M72 46 C48 28, 15 45, 38 72 C52 88, 68 62, 75 56 C82 62, 98 88, 112 72 C135 45, 102 28, 78 46' fill='none' stroke='%2322d3ee' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M58 65 C56 94, 75 112, 75 112 C75 112, 94 94, 92 65 Z' fill='none' stroke='%23e5b84b' stroke-width='4'/%3E%3Cpath d='M59 77 L91 77 M62 89 L88 89 M67 100 L83 100' stroke='%23e5b84b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-cream: #f7f6f0;
+      --card: #ffffff;
+      --emerald: #064e3b;
+      --emerald-dark: #04382a;
+      --emerald-soft: #ecfdf5;
+      --gold: #e5b84b;
+      --gold-dark: #c69320;
+      --cyan: #22d3ee;
+      --text: #0f172a;
+      --muted: #52606d;
+      --border: #e2dfd5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-cream);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23064e3b' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34'/%3E%3C/g%3E%3C/svg%3E");
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    html[lang="ar"] .ar-text { direction: rtl; text-align: right; }
+
+    /* ÉCRAN VERROU PIN / BIOMÉTRIE */
+    .pin-gate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 25%, #0a634b 0%, #04251c 100%);
+      color: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .pin-gate.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+    .pin-box {
+      width: 100%; max-width: 340px; text-align: center;
+      background: rgba(4, 34, 25, 0.78); border: 1px solid rgba(229, 184, 75, 0.45);
+      border-radius: 20px; padding: 22px 18px; backdrop-filter: blur(8px);
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 14px 0; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--gold); background: transparent; transition: 0.15s;
+    }
+    .pin-dot.filled { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
+    .pin-key {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(229,184,75,0.3);
+      color: #fff; font-size: 18px; font-weight: 800; padding: 12px 0;
+      border-radius: 12px; cursor: pointer;
+    }
+    .pin-key:active { background: var(--gold); color: #04130e; }
+    .pin-bio-btn {
+      margin-top: 12px; width: 100%; padding: 10px; border-radius: 11px;
+      border: 1px solid var(--cyan); background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    /* EN-TÊTE RUCHE */
+    .hive-header-zone {
+      background-color: #063b2c;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(6, 78, 59, 0.72), rgba(4, 34, 25, 0.94)),
+        url("./ruche-bg.png"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23e5b84b' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, cover, 56px 98px;
+      background-position: center;
+      color: #ffffff;
+      padding: 12px 14px 18px;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 520px; margin: 0 auto 10px; gap: 6px; flex-wrap: wrap;
+    }
+    .lang-box { display: flex; align-items: center; gap: 4px; }
+    .lang-btn {
+      background: rgba(6, 59, 44, 0.85);
+      border: 1px solid rgba(229, 184, 75, 0.45);
+      color: #fff; border-radius: 8px;
+      padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #04130e; border-color: #fde68a;
+    }
+    .voice-pill {
+      background: #042219; color: var(--cyan);
+      border: 1px solid var(--cyan); border-radius: 9px;
+      padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .ussd-pill {
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #04130e; text-decoration: none;
+      border-radius: 9px; padding: 5px 9px;
+      font-size: 10.5px; font-weight: 900;
+    }
+    .mode-pill {
+      background: rgba(34, 211, 238, 0.14); color: #ecfeff;
+      border: 1px solid rgba(34, 211, 238, 0.5); border-radius: 9px;
+      padding: 5px 8px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .menu-toggle {
+      background: rgba(4, 34, 25, 0.92);
+      border: 1.5px solid var(--gold); color: var(--gold);
+      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
+    .hero-free { text-align: center; max-width: 520px; margin: 0 auto; }
+    .hero-title { font-size: 26px; font-weight: 900; letter-spacing: 0.06em; color: #fff; margin-top: 2px; }
+    .hero-ar-sub { font-size: 15px; font-weight: 800; color: var(--gold); }
+    .hero-sub { font-size: 11px; color: #d1fae5; margin-top: 2px; }
+
+    /* FIL CENTRAL LIBRE */
+    .container { max-width: 520px; margin: 14px auto 0; padding: 0 14px; }
+
+    .pay-cta-main {
+      display: block; margin: 0 0 14px; padding: 14px 16px; border-radius: 15px;
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #04130e; text-decoration: none;
+      text-align: center; box-shadow: 0 6px 18px rgba(229, 184, 75, 0.35);
+      border: 1.5px solid #fef3c7;
+    }
+    .pay-cta-main strong { display: block; font-size: 15px; font-weight: 900; }
+    .pay-cta-main small { display: block; font-size: 11px; font-weight: 700; opacity: 0.9; margin-top: 2px; }
+
+    .screen-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: #eae7dc; padding: 5px; border-radius: 13px; margin-bottom: 12px;
+    }
+    .stab {
+      background: transparent; border: none; border-radius: 9px;
+      padding: 8px 4px; font-size: 10.5px; font-weight: 800; color: var(--muted);
+      cursor: pointer; text-align: center;
+    }
+    .stab.active {
+      background: var(--emerald); color: #ffffff;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.28);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 11px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-emerald-highlight {
+      background: var(--emerald); color: #ffffff;
+      border-radius: 14px; padding: 14px; margin-bottom: 11px;
+    }
+    .dual-code-pill {
+      display: inline-block; background: #fef3c7; color: #92400e;
+      border: 1px solid #fcd34d; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .badge-ok {
+      display: inline-block; background: #ecfdf5; color: #065f46;
+      border: 1px solid #6ee7b7; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* MODE ARCHITECTE (MASQUÉ PAR DÉFAUT EN MODE USAGER) */
+    .arch-only { display: none; }
+    body.architect-mode .arch-only { display: inline-block; }
+    body.architect-mode .arch-block { display: block; }
+    .arch-block { display: none; margin-top: 6px; font-size: 10.5px; color: #065f46; background: #ecfdf5; padding: 6px 8px; border-radius: 8px; border: 1px dashed #34d399; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .tile-btn {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 10px;
+      text-decoration: none; color: var(--text); text-align: left; cursor: pointer;
+    }
+    .tile-btn:hover { border-color: var(--emerald); }
+    .tile-btn strong { display: block; font-size: 12.5px; font-weight: 800; margin-top: 4px; }
+    .tile-btn small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    .family-box {
+      border-left: 4px solid var(--emerald);
+      background: var(--bg-cream); border-radius: 10px;
+      padding: 10px 11px; margin-bottom: 9px;
+    }
+    .family-box.gold-accent { border-left-color: var(--gold-dark); }
+    .btn-emerald {
+      background: var(--emerald); color: #ffffff; border: none;
+      border-radius: 10px; padding: 11px; font-weight: 800; font-size: 12.5px;
+<body>
+
+  <!-- ÉCRAN D'ENTRÉE : CODE PIN & BIOMÉTRIE -->
+  <div class="pin-gate" id="pinGate">
+    <div class="pin-box">
+      <svg width="64" height="60" viewBox="0 0 150 140" aria-hidden="true">
+        <circle cx="75" cy="30" r="10" fill="none" stroke="#e5b84b" stroke-width="4.5"/>
+        <path d="M68 23 C65 13, 58 13, 52 17 M82 23 C85 13, 92 13, 98 17" fill="none" stroke="#e5b84b" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M72 45 C48 26, 12 44, 36 72 C50 88, 68 62, 75 56 C82 62, 100 88, 114 72 C138 44, 102 26, 78 45" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+        <path d="M58 63 C56 94, 75 112, 75 112 C75 112, 94 94, 92 63 Z" fill="none" stroke="#e5b84b" stroke-width="4.5"/>
+        <path d="M59 75 L91 75 M62 87 L88 87 M67 98 L83 98" stroke="#e5b84b" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div style="font-weight:900; font-size:17px; letter-spacing:0.06em; margin-top:4px;">UBUK.ONE · ACCÈS SOUVERAIN</div>
+      <div style="font-size:11px; color:#a7f3d0; margin-top:2px;" data-i18n="pin_sub">Entrez votre code PIN (démo : 7711) ou validez par biométrie</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-key" onclick="clearPin()" style="font-size:13px; color:#fca5a5;">EFF</button>
+        <button type="button" class="pin-key" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-key" onclick="unlockApp()" style="font-size:13px; color:#6ee7b7;">OK</button>
+      </div>
+      <button type="button" class="pin-bio-btn" onclick="unlockApp()" data-i18n="pin_bio">🖐️ Déverrouillage Biométrique / Marshall 8R Plus</button>
+    </div>
+  </div>
+
+  <!-- ZONE EN-TÊTE RUCHE SOUVERAINE -->
+  <div class="hive-header-zone">
+    <header class="top-bar">
+      <div class="lang-box">
+        <button type="button" class="lang-btn active" onclick="setLang('fr', this)">FR</button>
+        <button type="button" class="lang-btn" onclick="setLang('en', this)">EN</button>
+        <button type="button" class="lang-btn" onclick="setLang('ar', this)">عربي</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="voice-pill" onclick="parlerEcranActif()" title="Lecture vocale">🔊</button>
+        <a href="tel:*150*7711%23" class="ussd-pill">*150*7711#</a>
+        <button type="button" class="mode-pill" id="modeToggleBtn" onclick="toggleArchitectMode()">👁️ Usager</button>
+        <button type="button" class="menu-toggle" onclick="toggleDrawer(true)" data-i18n="menu_btn">6 Couronnes ☰</button>
+      </div>
+    </header>
+
+    <div class="hero-free">
+      <svg width="92" height="86" viewBox="0 0 150 140" aria-label="Abeille Souveraine UBUK">
+        <defs>
+          <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="goldGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#goldGlow)" stroke="#e5b84b" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M68 23 C65 13, 58 13, 52 17"/>
+          <path d="M82 23 C85 13, 92 13, 98 17"/>
+        </g>
+        <circle cx="75" cy="30" r="10" fill="none" stroke="#e5b84b" stroke-width="4" filter="url(#goldGlow)"/>
+        <g filter="url(#goldGlow)" stroke="#e5b84b" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M58 63 C56 94, 75 112, 75 112 C75 112, 94 94, 92 63 Z"/>
+          <path d="M58 75 L92 75"/>
+          <path d="M61 87 L89 87"/>
+          <path d="M66 98 L84 98"/>
+        </g>
+        <g filter="url(#cyanGlow)" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round">
+          <path d="M72 45 C48 26, 12 44, 36 72 C50 88, 68 62, 75 56"/>
+          <path d="M78 45 C102 26, 138 44, 114 72 C100 88, 82 62, 75 56"/>
+        </g>
+      </svg>
+      <div class="hero-title">UBUK.ONE</div>
+      <div class="hero-ar-sub">أوبوك وان · النواة السيادية</div>
+      <div class="hero-sub" data-i18n="tagline">Everytime · Everywhere · Everyone · Noyau UBUK.PAY &amp; 6 Couronnes</div>
+    </div>
+  </div>
+
+  <!-- FIL CENTRAL LIBRE -->
+  <main class="container">
+    <a href="./ubuk-pay.html" class="pay-cta-main">
+      <strong data-i18n="open_pay_main">⚡ OUVRIR LE NOYAU UBUK.PAY</strong>
+      <small data-i18n="open_pay_sub">Double Rail (MTN / Orange &amp; UBUK) · CICO · USSD &amp; Biométrie</small>
+    </a>
+
+    <div class="screen-tabs">
+      <button type="button" class="stab active" onclick="switchView('compte', this)" data-i18n="tab_compte">1. Mon Compte</button>
+      <button type="button" class="stab" onclick="switchView('aces', this)" data-i18n="tab_aces">2. Groupe ACES</button>
+      <button type="button" class="stab" onclick="switchView('talents', this)" data-i18n="tab_talents">3. Solidarité &amp; Kiosques</button>
+    </div>
+
+    <!-- ÉCRAN 1 : COMPTE UNIQUE UBUK.ONE -->
+    <div class="view-panel active" id="view-compte">
+      <div class="card ar-text">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <span class="dual-code-pill arch-only">C01 · L7-SOUVERAIN · SHA-256</span>
+            <div style="font-size:15px; font-weight:900; color:var(--emerald-dark);" data-i18n="c1_title">Compte Souverain UBUK.ONE</div>
+          </div>
+          <span class="badge-ok" data-i18n="bio_ok">✓ Biométrie Validée</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px;">
+          <div>
+            <div style="font-size:11px; color:var(--muted);" data-i18n="solde_lbl">Solde Disponible</div>
+            <div style="font-size:22px; font-weight:900; color:var(--text);">125 000 <span style="font-size:12px; color:var(--emerald);">XAF</span></div>
+            <div style="font-size:10px; color:var(--muted);" data-i18n="enroll_sub">Double Enrôlement : Smartphone + Kiosque Marshall 8R Plus</div>
+          </div>
+          <button type="button" onclick="parlerEcranActif()" style="background:var(--emerald-soft); border:1px solid #6ee7b7; color:var(--emerald-dark); border-radius:9px; padding:7px 10px; cursor:pointer; text-align:center;">
+            <strong style="display:block; font-size:11px;" data-i18n="listen_btn">🔊 ÉCOUTER</strong>
+            <span style="font-size:8.5px;">Guide vocal</span>
+          </button>
+        </div>
+        <div class="arch-block">Architecture : Canton C01/L7 · Double rail CICO Telcos (MTN/Orange) synchronisé sur grand livre SYSCOHADA.</div>
+      </div>
+
+      <div class="grid-2 ar-text">
+        <a href="./ubuk-pay.html" class="tile-btn">
+          <div style="font-size:18px;">💸</div>
+          <strong data-i18n="t1_t">Dépôt / Retrait</strong>
+          <small data-i18n="t1_s">CICO Double Rail &amp; Mobile Money</small>
+        </a>
+        <a href="./ubuk-lens.html" class="tile-btn">
+          <div style="font-size:18px;">📡</div>
+          <strong data-i18n="t2_t">Ubuk.Lens</strong>
+          <small data-i18n="t2_s">Lumière · Son · Air/LoRa Offline</small>
+        </a>
+        <a href="tel:*150*7711%23" class="tile-btn">
+          <div style="font-size:18px;">📲</div>
+          <strong data-i18n="t3_t">Code USSD</strong>
+          <small data-i18n="t3_s">*150*7711# Hors-Ligne</small>
+        </a>
+        <button type="button" onclick="parlerEcranActif()" class="tile-btn">
+          <div style="font-size:18px;">🎙️</div>
+          <strong data-i18n="t4_t">Assistant Vocal</strong>
+          <small data-i18n="t4_s">Lire cet écran à voix haute</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 2 : ALVÉOLES ACES -->
+    <div class="view-panel" id="view-aces">
+      <div class="card-emerald-highlight ar-text">
+        <div style="font-size:10.5px; color:var(--gold); font-weight:800;" data-i18n="aces_title">ALVÉOLES COMMUNAUTAIRES D'ÉPARGNE ET DE SOLIDARITÉ (ACES)</div>
+        <div style="font-size:18px; font-weight:900; margin:4px 0;">Alvéole Al-Baraka · Douala</div>
+        <div style="font-size:22px; font-weight:900; color:var(--gold);">1 450 000 XAF</div>
+        <div style="font-size:11px; color:#d1fae5; margin-top:3px;" data-i18n="aces_sub">Caisse Digitale à 3 Signatures Biométriques / PIN</div>
+        <div class="arch-block" style="color:#04130e;">Canton C02 · L5-GROUPES · Règle Takaful 80 % Tabarru / 20 % Gestion.</div>
+      </div>
+
+      <div class="card ar-text">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:13px;" data-i18n="aces_sig_t">Statut Collégial 3/3</strong>
+          <span class="badge-ok">3 Clés Actives</span>
+        </div>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;" data-i18n="aces_desc">
+          Chaque décaissement exige la validation biométrique ou PIN des 3 responsables élus de l'alvéole.
+        </p>
+        <a href="./ubuk-epargne.html?vue=aces" class="btn-emerald" data-i18n="aces_cta">Ouvrir mon Alvéole ACES →</a>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 3 : SOLIDARITÉ, TALENTS & KIOSQUES -->
+    <div class="view-panel" id="view-talents">
+      <div class="card ar-text">
+        <div style="font-size:13.5px; font-weight:900; color:var(--emerald-dark); margin-bottom:10px;" data-i18n="fam_head">
+          Opportunités, Solidarité &amp; Kiosques
+        </div>
+
+        <div class="family-box gold-accent">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:12px;" data-i18n="f1_t">1. Kiosques Hybrides Double Rail</strong>
+            <span class="dual-code-pill">Float Shield · SHA-256</span>
+          </div>
+          <p style="font-size:11px; color:var(--muted); margin-bottom:7px;" data-i18n="f1_d">
+            Opérations Telcos (MTN/Orange) et réseau UBUK supervisées en temps réel par la caisse centrale.
+          </p>
+          <a href="./ubuk-security.html" style="font-size:11px; font-weight:800; color:var(--emerald); text-decoration:none;" data-i18n="f1_link">Gérer sur UBUK Float Shield →</a>
+        </div>
+
+        <div class="family-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:12px;" data-i18n="f2_t">2. Talents &amp; 4 Nécessiteux Prioritaires</strong>
+            <span class="dual-code-pill">C07 · L6 &amp; C03 Zakāt</span>
+          </div>
+          <p style="font-size:11px; color:var(--muted); margin-bottom:7px;" data-i18n="f2_d">
+            Valorisation des compétences locales et soutien direct aux 4 catégories de nécessiteux prioritaires.
+          </p>
+          <a href="./ubuk-solidarite-talents.html" style="font-size:11px; font-weight:800; color:var(--emerald); text-decoration:none;" data-i18n="f2_cta">Ouvrir Talents &amp; Nécessiteux →</a>
+        </div>
+      </div>
+    </div>
+
+    <a href="./ubuk-agent.html" class="staff-banner">
+      <div data-i18n="staff_warn">✓ CONTRÔLE AGENT &amp; MARSHALL 8R PLUS (*150*7711*9#)</div>
+      <span style="font-weight:900;">→</span>
+    </a>
+
+    <footer class="official-legal-watermark">
+      <strong>FEFEO Group SARL</strong> · Architecture Souveraine 1 Portail + 16 Pages Dédiées<br />
+      Conforme SYSCOHADA, IFRS &amp; Réglementations Zones Économiques Africaines · <a href="./ubuk-erp.html">UBUK-ERP</a>
+    </footer>
+  </main>
+
+  <!-- TIROIR LATÉRAL À DROITE : 6 COURONNES (PÔLES) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Menu des 6 Couronnes">
+    <div class="drawer-head">
+      <strong style="font-size:12.5px; letter-spacing:0.04em;" data-i18n="drawer_title">6 COURONNES · UBUK.ONE</strong>
+      <button type="button" onclick="toggleDrawer(false)" style="background:none; border:none; color:#fff; font-size:18px; font-weight:900; cursor:pointer;">✕</button>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- BARRE DE NAVIGATION BASSE -->
+  <nav class="bottom-nav">
+    <a href="./ubuk-one.html" class="bnav-item active"><span class="ico">🐝</span><span data-i18n="nav_home">Accueil</span></a>
+    <a href="./ubuk-chat.html" class="bnav-item"><span class="ico">💬</span><span data-i18n="nav_chat">Chat</span></a>
+    <a href="./ubuk-solidarite-talents.html" class="bnav-item"><span class="ico">🤝</span><span data-i18n="nav_talents">Solidarité</span></a>
+    <a href="./ubuk-pay.html" class="bnav-item"><span class="ico">⚡</span><span>UBUK.PAY</span></a>
+    <a href="./ubuk-erp.html" class="bnav-item"><span class="ico">📊</span><span>ERP</span></a>
+  </nav>
+
+  <script>
+    // LES 6 COURONNES (PÔLES) ORIENTÉES UTILISATEUR AUTOUR DU NOYAU UBUK.PAY
+    const SIX_COURONNES = [
+      {
+        title: {
+          fr: "1. KIOSQUE, TERRAIN & SÛRETÉ",
+          en: "1. KIOSK, FIELD & SECURITY",
+          ar: "١. الكشك والميدان والأمان"
+        },
+        pages: [
+          { file: "ubuk-one.html", name: "ubuk-one", desc: { fr: "Portail Central & Gouvernance (C01/L7)", en: "Central Portal & Governance (C01/L7)", ar: "البوابة المركزية والحوكمة" } },
+          { file: "ubuk-pay.html", name: "ubuk-pay", desc: { fr: "Noyau Double Rail Telcos & UBUK, USSD, API", en: "Dual-Rail Telcos & UBUK Core, USSD, API", ar: "نواة الدفع المزدوج والمحفظة" } },
+          { file: "ubuk-agent.html", name: "ubuk-agent", desc: { fr: "Accréditation (*150*7711*9#) & Marshall 8R Plus", en: "Agent Accreditation & Marshall 8R Plus", ar: "اعتماد الوكلاء وجهاز مارشال" } },
+          { file: "ubuk-caisse.html", name: "ubuk-caisse", desc: { fr: "Caisse 3 Signatures & Supervision Float", en: "3-Signature Vault & Float Supervision", ar: "الصندوق الرقمي ثلاثي التوقيع" } },
+          { file: "ubuk-security.html", name: "ubuk-security", desc: { fr: "Float Shield Kiosques & Verrou SHA-256", en: "Float Shield Kiosks & SHA-256 Lock", ar: "درع السيولة وقفل التشفير" } },
+          { file: "ubuk-chat.html", name: "ubuk-chat", desc: { fr: "Messagerie E2EE & Groupes 200k+ (C10)", en: "E2EE Messaging & 200k+ Groups (C10)", ar: "المراسلة المشفرة والمجموعات" } },
+          { file: "ubuk-lens.html", name: "ubuk-lens", desc: { fr: "Satellite 11 : Lumière · Son · Air/LoRa", en: "Satellite 11: Light · Sound · Air/LoRa", ar: "العدسة الذكية والاتصال دون إنترنت" } }
+        ]
+      },
+      {
+        title: {
+          fr: "2. INDIVIDU, FOYER & SOLIDARITÉ",
+          en: "2. INDIVIDUAL, HOUSEHOLD & SOLIDARITY",
+          ar: "٢. الفرد والأسرة والتضامن"
+        },
+        pages: [
+          { file: "ubuk-sante.html", name: "ubuk-santé", desc: { fr: "Tiers-Payant Biométrique & Diagnostics", en: "Biometric Third-Party Payment & Diagnostics", ar: "التأمين الصحي البيومتري" } },
+          { file: "ubuk-falah.html", name: "ubuk-falah", desc: { fr: "Micro-Takaful Falah 80/20 (C08 · Tabarru)", en: "Falah 80/20 Micro-Takaful (C08 · Tabarru)", ar: "التكافل الاجتماعي فلاح ٨٠/٢٠" } },
+          { file: "ubuk-solidarite-talents.html", name: "ubuk-solidarite-talents", desc: { fr: "Bourse Talents & 4 Nécessiteux Prioritaires", en: "Talents Exchange & 4 Priority Needy Groups", ar: "بورصة المواهب والمحتاجين الأربعة" } },
+          { file: "ubuk-epargne.html?vue=foyer", name: "ubuk-epargne (Foyer)", desc: { fr: "Épargne Personnelle & Projets du Foyer", en: "Personal & Household Savings Plan", ar: "ادخار الأسرة والمشاريع" } }
+        ]
+      },
+      {
+        title: {
+          fr: "3. ACES & FINANCE ISLAMIQUE",
+          en: "3. ACES & ISLAMIC FINANCE",
+          ar: "٣. خلايا الادخار والتمويل الإسلامي"
+        },
+        pages: [
+          { file: "ubuk-epargne.html?vue=aces", name: "ubuk-epargne (ACES)", desc: { fr: "Épargne Collective ACES (C02 · L5-GROUPES)", en: "ACES Community Savings (C02 · L5-GROUPS)", ar: "الادخار الجماعي التضامني" } },
+          { file: "ubuk-zakat.html?vue=collecte", name: "ubuk-zakat", desc: { fr: "Zakāt 87,5 % / 12,5 % (C03 · L3-ZAKAT)", en: "Zakāt 87.5% / 12.5% (C03 · L3-ZAKAT)", ar: "الزكاة ٨٧.٥٪ / ١٢.٥٪" } },
+          { file: "ubuk-mizan.html", name: "ubuk-mizan", desc: { fr: "Ubuk-Mizan Bay aṣ-Ṣarf & Équilibre FX", en: "Ubuk-Mizan Bay aṣ-Ṣarf & FX Balance", ar: "الميزان والصرف الفوري" } }
+        ]
+      },
+      {
+        title: {
+          fr: "4. SAVOIR, CLASSROOM & BIBLIOTHÈQUE",
+          en: "4. KNOWLEDGE, CLASSROOM & LIBRARY",
+          ar: "٤. المعرفة والفصل الدراسي والمكتبة"
+        },
+        pages: [
+          { file: "ubuk-classroom.html", name: "ubuk-classroom", desc: { fr: "Scolarité 1 000 XAF, Bibliothèque & Formation", en: "1,000 XAF Tuition, Library & Training", ar: "التعليم والرسوم ١٠٠٠ فرنك والمكتبة" } },
+          { file: "ubuk-zakat.html?vue=bourses", name: "ubuk-zakat (Bourses)", desc: { fr: "Bourses & Dotations Études (Fī Sabīlillāh)", en: "Student Grants & Scholarships", ar: "منح الطلاب في سبيل الله" } },
+          { file: "ubuk-epargne.html?vue=education", name: "ubuk-epargne (Études)", desc: { fr: "Plan Épargne Scolaire & Fournitures", en: "Education & School Supplies Savings", ar: "خطة الادخار الدراسي" } }
+        ]
+      },
+      {
+        title: {
+          fr: "5. MOBILITÉ & OBSERVATOIRE 54 ÉTATS",
+          en: "5. MOBILITY & 54-STATE OBSERVATORY",
+          ar: "٥. النقل ومرصد ٥٤ دولة"
+        },
+        pages: [
+          { file: "ubuk-buraq.html", name: "ubuk-buraq", desc: { fr: "Transport Urbain & Logistique Buraq (C11)", en: "Buraq Urban Transport & Logistics (C11)", ar: "النقل الحضري والخدمات اللوجستية" } },
+          { file: "ubuk-observatoire.html", name: "ubuk-observatoire", desc: { fr: "Observatoire 54 États · MinFi / Conflits / Prix", en: "54-State Observatory · MinFi / Conflicts / Prices", ar: "مرصد ٥٤ دولة والأسعار" } }
+        ]
+      },
+      {
+        title: {
+          fr: "6. ERP UNIVERSEL & COMPTABILITÉ",
+          en: "6. UNIVERSAL ERP & ACCOUNTING",
+          ar: "٦. نظام تخطيط الموارد الشامل والمحاسبة"
+        },
+        pages: [
+          { file: "ubuk-erp.html", name: "ubuk-erp", desc: { fr: "SaaS Tous Secteurs · SYSCOHADA, IFRS & Zones Africaines", en: "All-Sector SaaS · SYSCOHADA, IFRS & African Zones", ar: "نظام شامل لجميع القطاعات ومتوافق مع القوانين الإفريقية" } }
+        ]
+      }
+    ];
+
+    const I18N = {
+      fr: {
+        pin_sub: "Entrez votre code PIN (démo : 7711) ou validez par biométrie",
+        pin_bio: "🖐️ Déverrouillage Biométrique / Marshall 8R Plus",
+        menu_btn: "6 Couronnes ☰",
+        tagline: "Everytime · Everywhere · Everyone · Noyau UBUK.PAY & 6 Couronnes",
+        open_pay_main: "⚡ OUVRIR LE NOYAU UBUK.PAY",
+        open_pay_sub: "Double Rail (MTN / Orange & UBUK) · CICO · USSD & Biométrie",
+        tab_compte: "1. Mon Compte",
+        tab_aces: "2. Groupe ACES",
+        tab_talents: "3. Solidarité & Kiosques",
+        c1_title: "Compte Souverain UBUK.ONE",
+        bio_ok: "✓ Biométrie Validée",
+        solde_lbl: "Solde Disponible",
+        enroll_sub: "Double Enrôlement : Smartphone + Kiosque Marshall 8R Plus",
+        listen_btn: "🔊 ÉCOUTER",
+        t1_t: "Dépôt / Retrait",
+        t1_s: "CICO Double Rail & Mobile Money",
+        t2_t: "Ubuk.Lens",
+        t2_s: "Lumière · Son · Air/LoRa Offline",
+        t3_t: "Code USSD",
+        t3_s: "*150*7711# Hors-Ligne",
+        t4_t: "Assistant Vocal",
+        t4_s: "Lire cet écran à voix haute",
+        aces_title: "ALVÉOLES COMMUNAUTAIRES D'ÉPARGNE ET DE SOLIDARITÉ (ACES)",
+        aces_sub: "Caisse Digitale à 3 Signatures Biométriques / PIN",
+        aces_sig_t: "Statut Collégial 3/3",
+        aces_desc: "Chaque décaissement exige la validation biométrique ou PIN des 3 responsables élus de l'alvéole.",
+        aces_cta: "Ouvrir mon Alvéole ACES →",
+        fam_head: "Opportunités, Solidarité & Kiosques",
+        f1_t: "1. Kiosques Hybrides Double Rail",
+        f1_d: "Opérations Telcos (MTN/Orange) et réseau UBUK supervisées en temps réel par la caisse centrale.",
+        f1_link: "Gérer sur UBUK Float Shield →",
+        f2_t: "2. Talents & 4 Nécessiteux Prioritaires",
+        f2_d: "Valorisation des compétences locales et soutien direct aux 4 catégories de nécessiteux prioritaires.",
+        f2_cta: "Ouvrir Talents & Nécessiteux →",
+        staff_warn: "✓ CONTRÔLE AGENT & MARSHALL 8R PLUS (*150*7711*9#)",
+        drawer_title: "6 COURONNES · UBUK.ONE",
+        nav_home: "Accueil",
+        nav_chat: "Chat",
+        nav_talents: "Solidarité"
+      },
+      en: {
+        pin_sub: "Enter your PIN (demo: 7711) or verify with biometrics",
+        pin_bio: "🖐️ Biometric Unlock / Marshall 8R Plus",
+        menu_btn: "6 Crowns ☰",
+        tagline: "Everytime · Everywhere · Everyone · UBUK.PAY Core & 6 Crowns",
+        open_pay_main: "⚡ OPEN UBUK.PAY CORE",
+        open_pay_sub: "Dual Rail (MTN / Orange & UBUK) · CICO · USSD & Biometrics",
+        tab_compte: "1. My Account",
+        tab_aces: "2. ACES Vault",
+        tab_talents: "3. Solidarity & Kiosks",
+        c1_title: "UBUK.ONE Sovereign Account",
+        bio_ok: "✓ Biometrics Verified",
+        solde_lbl: "Available Balance",
+        enroll_sub: "Dual Enrollment: Smartphone + Marshall 8R Plus Kiosk",
+        listen_btn: "🔊 LISTEN",
+        t1_t: "Deposit / Cash-Out",
+        t1_s: "Dual-Rail CICO & Mobile Money",
+        t2_t: "Ubuk.Lens",
+        t2_s: "Light · Sound · Air/LoRa Offline",
+        t3_t: "USSD Code",
+        t3_s: "*150*7711# Offline",
+        t4_t: "Voice Assistant",
+        t4_s: "Read this screen aloud",
+        aces_title: "COMMUNITY SAVINGS & SOLIDARITY CELLS (ACES)",
+        aces_sub: "3-Signature Biometric / PIN Digital Vault",
+        aces_sig_t: "Collegial 3/3 Status",
+        aces_desc: "Every disbursement requires biometric or PIN approval from the 3 elected cell leaders.",
+        aces_cta: "Open my ACES Vault →",
+        fam_head: "Opportunities, Solidarity & Kiosks",
+        f1_t: "1. Dual-Rail Hybrid Kiosks",
+        f1_d: "Telco operations (MTN/Orange) and UBUK ledger supervised in real time by the central vault.",
+        f1_link: "Manage on UBUK Float Shield →",
+        f2_t: "2. Talents & 4 Priority Needy Groups",
+        f2_d: "Local skills marketplace and direct support for the 4 priority needy categories.",
+        f2_cta: "Open Talents & Priority Aid →",
+        staff_warn: "✓ MANDATORY AGENT & MARSHALL 8R PLUS CHECK (*150*7711*9#)",
+        drawer_title: "6 CROWNS · UBUK.ONE",
+        nav_home: "Home",
+        nav_chat: "Chat",
+        nav_talents: "Solidarity"
+      },
+      ar: {
+        pin_sub: "أدخل الرمز السري (تجريبي: 7711) أو تحقق بالبصمة",
+        pin_bio: "🖐️ فتح القفل البيومتري / مارشال 8R بلس",
+        menu_btn: "٦ تيجان ☰",
+        tagline: "في كل وقت · في كل مكان · للجميع · نواة UBUK.PAY و٦ تيجان",
+        open_pay_main: "⚡ افتح نواة UBUK.PAY",
+        open_pay_sub: "المسار المزدوج (MTN / Orange و UBUK) · السحب والإيداع",
+        tab_compte: "١. حسابي",
+        tab_aces: "٢. خلية ACES",
+        tab_talents: "٣. التضامن والأكشاك",
+        c1_title: "حساب UBUK.ONE السيادي",
+        bio_ok: "✓ تم التحقق البيومتري",
+        solde_lbl: "الرصيد المتاح",
+        enroll_sub: "تسجيل مزدوج: الهاتف الذكي + كشك مارشال 8R بلس",
+        listen_btn: "🔊 استمع",
+        t1_t: "إيداع / سحب",
+        t1_s: "المسار المزدوج والمحفظة",
+        t2_t: "عدسة Ubuk.Lens",
+        t2_s: "الضوء · الصوت · لورا دون إنترنت",
+        t3_t: "رمز USSD",
+        t3_s: "*150*7711# دون إنترنت",
+        t4_t: "المساعد الصوتي",
+        t4_s: "قراءة الشاشة صوتياً",
+        aces_title: "خلايا الادخار والتضامن المجتمعي (ACES)",
+        aces_sub: "خزينة رقمية بثلاثة توقيعات بيومترية",
+        aces_sig_t: "حالة التوقيع الجماعي ٣/٣",
+        aces_desc: "يتطلب كل صرف موافقة المسؤولين الثلاثة المنتخبين للخلية.",
+        aces_cta: "افتح خلية ACES ←",
+        fam_head: "الفرص والتضامن والأكشاك",
+        f1_t: "١. الأكشاك الهجينة ذات المسار المزدوج",
+        f1_d: "إشراف فوري على عمليات الاتصالات وشبكة أوبوك.",
+        f1_link: "إدارة درع السيولة ←",
+        f2_t: "٢. المواهب والمحتاجون الأربعة ذوو الأولوية",
+        f2_d: "تثمين الكفاءات المحلية والدعم المباشر للفئات الأربع المستحقة.",
+        f2_cta: "افتح بوابة المواهب والمحتاجين ←",
+        staff_warn: "✓ فحص هوية الوكيل وجهاز مارشال (*150*7711*9#)",
+        drawer_title: "٦ تيجان · UBUK.ONE",
+        nav_home: "الرئيسية",
+        nav_chat: "الدردشة",
+        nav_talents: "التضامن"
+      }
+    };
+
+    let currentLang = "fr";
+    let activeTab = "compte";
+    let pinBuffer = "";
+
+    function updatePinDots() {
+      document.querySelectorAll("#pinDots .pin-dot").forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(unlockApp, 180);
+      }
+    }
+
+    function clearPin() {
+      pinBuffer = "";
+      updatePinDots();
+    }
+
+    function unlockApp() {
+      document.getElementById("pinGate").classList.add("unlocked");
+      sessionStorage.setItem("ubuk_unlocked", "1");
+    }
+
+    function toggleArchitectMode() {
+      const isArch = document.body.classList.toggle("architect-mode");
+      const btn = document.getElementById("modeToggleBtn");
+      btn.textContent = isArch ? "📐 Architecte" : "👁️ Usager";
+      btn.style.borderColor = isArch ? "#e5b84b" : "rgba(34, 211, 238, 0.5)";
+    }
+
+    function parlerEcranActif() {
+      const panel = document.getElementById("view-" + activeTab);
+      if (!panel) return;
+      const cleanText = panel.innerText.replace(/\s+/g, " ").trim();
+      if (!("speechSynthesis" in window)) {
+        alert(cleanText);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(cleanText);
+      msg.lang = currentLang === "en" ? "en-US" : currentLang === "ar" ? "ar-SA" : "fr-FR";
+      msg.rate = 0.95;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function switchView(viewName, btn) {
+      activeTab = viewName;
+      document.querySelectorAll(".stab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+    }
+
+    function togglePoleGroup(idx) {
+      const grp = document.getElementById("pole-grp-" + idx);
+      if (grp) grp.classList.toggle("expanded");
+    }
+
+    function renderDrawer() {
+      const container = document.getElementById("drawerList");
+      container.innerHTML = SIX_COURONNES.map((p, idx) => {
+        const expandedClass = idx === 0 ? " expanded" : "";
+        const itemsHtml = p.pages.map(pg =>
+          '<a href="./' + pg.file + '" class="drawer-subitem">' +
+            '<div>' +
+              '<strong>↳ ' + pg.name + '</strong>' +
+              '<small>' + (pg.desc[currentLang] || pg.desc.fr) + '</small>' +
+            '</div>' +
+            '<span style="color:var(--emerald); font-weight:900;">→</span>' +
+          '</a>'
+        ).join("");
+        return (
+          '<div class="drawer-pole-group' + expandedClass + '" id="pole-grp-' + idx + '">' +
+            '<button type="button" class="drawer-pole-title" onclick="togglePoleGroup(' + idx + ')">' +
+              '<span>' + (p.title[currentLang] || p.title.fr) + '</span>' +
+              '<span>▾</span>' +
+            '</button>' +
+            '<div class="drawer-pole-items">' + itemsHtml + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderDrawer();
+    }
+
+    function initPwaManifest() {
