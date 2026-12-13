@@ -993,17 +993,26 @@
       { id: "REC-SHA256-11F0", label: "Souscription Falah Central (80/20)", amount: "- 1 000 FCFA", date: "05 Déc · 16:30" }
     ];
 
-    function previewUserPhoto(input) {
+      function previewUserPhoto(input) {
       if (!input.files || !input.files[0]) return;
       const reader = new FileReader();
       reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        localStorage.setItem("ubuk_user_photo", dataUrl);
-        const sasImg = document.getElementById("sasPhotoPreviewImg");
-        const sasIco = document.getElementById("sasPhotoIcon");
-        if (sasImg) { sasImg.src = dataUrl; sasImg.style.display = "block"; }
-        if (sasIco) sasIco.style.display = "none";
-        applyUserPhoto(dataUrl);
+        const imgTemp = new Image();
+        imgTemp.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imgTemp, 0, 0, 180, 180);
+          const compactDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          try { localStorage.setItem("ubuk_user_photo", compactDataUrl); } catch (err) {}
+          const sasImg = document.getElementById("sasPhotoPreviewImg");
+          const sasIco = document.getElementById("sasPhotoIcon");
+          if (sasImg) { sasImg.src = compactDataUrl; sasImg.style.display = "block"; }
+          if (sasIco) sasIco.style.display = "none";
+          applyUserPhoto(compactDataUrl);
+        };
+        imgTemp.src = e.target.result;
       };
       reader.readAsDataURL(input.files[0]);
     }
@@ -1023,10 +1032,8 @@
       const pays = document.getElementById("regCountryCode").value;
       const tel = document.getElementById("regPhone1").value.replace(/\s+/g, "");
       const pin = document.getElementById("regPinCode").value.trim();
-      const photoData = localStorage.getItem("ubuk_user_photo");
       const err = document.getElementById("sasErrorMsg");
 
-      if (!photoData) { err.textContent = "📸 Photo obligatoire : prenez ou choisissez votre photo avant d'entrer."; err.style.display = "block"; return; }
       if (nom.length < 3) { err.textContent = "⚠️ Veuillez saisir votre nom complet."; err.style.display = "block"; return; }
       if (tel.length < 7) { err.textContent = "⚠️ Numéro de téléphone invalide."; err.style.display = "block"; return; }
       if (!/^\d{4}$/.test(pin)) { err.textContent = "⚠️ Le code PIN doit comporter exactement 4 chiffres."; err.style.display = "block"; return; }
@@ -1044,9 +1051,11 @@
       document.getElementById("idCardName").textContent = nom;
       document.getElementById("idCardInitials").textContent = initials;
       document.getElementById("idCardCode").textContent = idSouverain;
-      applyUserPhoto(photoData);
+      const savedPhoto = localStorage.getItem("ubuk_user_photo");
+      if (savedPhoto) applyUserPhoto(savedPhoto);
       document.getElementById("pinGate").classList.add("unlocked");
     }
+    
 
     function toggleArchitectMode() {
       const isArch = document.body.classList.toggle("architect-mode");
