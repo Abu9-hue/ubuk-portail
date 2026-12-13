@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#063b2c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="UBUK.ONE" />
+  <title>UBUK.ONE — Compte Souverain, ACES &amp; UBUK.ERP</title>
+  <link id="pwa-manifest" rel="manifest" href="#" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 165'%3E%3Crect width='180' height='165' rx='36' fill='%23063b2c'/%3E%3Cpath d='M81 28 C74 14, 62 12, 51 16 M99 28 C106 14, 118 12, 129 16' fill='none' stroke='%23e5b84b' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='38' r='11.5' fill='%23e5b84b'/%3E%3Cg fill='%23e5b84b'%3E%3Cpath d='M72 72 L108 72 L105 89 L75 89 Z'/%3E%3Cpath d='M75 94 L105 94 L100 111 L80 111 Z'/%3E%3Cpath d='M81 116 L99 116 L90 140 Z'/%3E%3C/g%3E%3Cg stroke='%2322d3ee' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M90 60 C63 35, 14 38, 20 65 C25 84, 56 79, 74 67 C57 76, 40 94, 55 103 C70 109, 84 84, 90 60 Z'/%3E%3Cpath d='M90 60 C117 35, 166 38, 160 65 C155 84, 124 79, 106 67 C123 76, 140 94, 125 103 C110 109, 96 84, 90 60 Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --bg-cream: #f8f7f2;
+      --card: #ffffff;
+      --emerald: #064e3b;
+      --emerald-dark: #042b20;
+      --emerald-soft: #ecfdf5;
+      --gold: #e5b84b;
+      --gold-dark: #b45309;
+      --cyan: #22d3ee;
+      --text: #0f172a;
+      --muted: #52606d;
+      --border: #e2dfd5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* FOND BLANC ALVÉOLAIRE BISEAUTÉ EN FILIGRANE DISCRET */
+    body {
+      background-color: var(--bg-white);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(6, 78, 59, 0.025) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' stroke='%23064e3b' stroke-opacity='0.05'/%3E%3Cpath d='M28 2L54 17V49L28 64L2 49V17Z' stroke='%23ffffff' stroke-opacity='0.75'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, 56px 98px;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 98px;
+      overflow-x: hidden;
+    }
+
+    html[lang="ar"] .ar-text { direction: rtl; text-align: right; }
+
+    /* BARRES ET BOUTONS DORÉS AVEC CONTOUR BLANC OBLIGATOIRE */
+    .btn-gold-white, .ussd-pill {
+      background: linear-gradient(135deg, #f3ce6b 0%, #d49b27 100%) !important;
+      color: #042219 !important;
+      border: 1.5px solid #ffffff !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+      font-weight: 900 !important;
+      text-decoration: none;
+    }
+
+    /* SAS D'ENTRÉE SOUVERAIN PALIER 1 */
+    .pin-gate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 25%, #0a634b 0%, #031c15 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .pin-gate.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+    .pin-box {
+      width: 100%; max-width: 365px; text-align: left;
+      background: #ffffff; color: #0f172a;
+      border: 2.5px solid var(--gold); border-radius: 20px; padding: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+    }
+
+    /* EN-TÊTE RUCHE ALVÉOLAIRE COMPACT (1 LIGNE) */
+    .hive-header-zone {
+      background-color: #063b2c;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(16, 110, 82, 0.55) 0%, rgba(4, 24, 18, 0.94) 85%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' stroke='%2302140e' stroke-opacity='0.55'/%3E%3Cpath d='M28 2L54 17V49L28 64L2 49V17Z' stroke='%23e5b84b' stroke-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, 56px 98px;
+      color: #ffffff;
+      padding: 10px 12px 14px;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .top-bar-compact {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 520px; margin: 0 auto 10px; gap: 6px;
+      background: rgba(4, 24, 18, 0.72); padding: 6px 8px;
+      border-radius: 12px; border: 1px solid rgba(229, 184, 75, 0.45);
+    }
+    .lang-box { display: flex; align-items: center; gap: 4px; }
+    .lang-btn {
+      background: rgba(6, 59, 44, 0.9); border: 1px solid rgba(229, 184, 75, 0.45);
+      color: #fff; border-radius: 7px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .lang-btn.active { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #04130e; border-color: #ffffff; }
+    .ussd-pill { border-radius: 9px; padding: 6px 11px; font-size: 11.5px; letter-spacing: 0.03em; white-space: nowrap; }
+    .menu-toggle {
+      background: #042219; border: 1.5px solid var(--gold); color: var(--gold);
+      border-radius: 9px; padding: 5px 10px; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+
+    .hero-free { text-align: center; max-width: 520px; margin: 0 auto; }
+    .hero-title { font-size: 25px; font-weight: 900; letter-spacing: 0.08em; color: var(--gold); margin-top: 2px; }
+    .hero-ar-sub { font-size: 14px; font-weight: 800; color: #6ee7b7; }
+    .hero-sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; letter-spacing: 0.03em; }
+
+    /* FIL CENTRAL LIBRE */
+    .container { max-width: 520px; margin: 12px auto 0; padding: 0 13px; }
+
+    .screen-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: #eae7dc; padding: 5px; border-radius: 13px; margin-bottom: 12px;
+    }
+    .stab {
+      background: transparent; border: none; border-radius: 9px;
+      padding: 8px 4px; font-size: 10.5px; font-weight: 800; color: var(--muted); cursor: pointer;
+    }
+    .stab.active { background: var(--emerald); color: #ffffff; box-shadow: 0 2px 6px rgba(6, 78, 59, 0.28); }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 11px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .dual-code-pill {
+      display: inline-block; background: #fef3c7; color: #92400e;
+      border: 1px solid #fcd34d; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* DOUBLE LECTURE */
+    .arch-only { display: none; }
+    body.architect-mode .arch-only { display: inline-block; }
+    body.architect-mode .arch-block { display: block; }
+    .arch-block {
+      display: none; margin-top: 8px; font-size: 10.5px; color: #065f46;
+      background: #ecfdf5; padding: 7px 9px; border-radius: 8px; border: 1px dashed #34d399;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 8px; }
+    .tile-btn {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 9px; text-decoration: none; color: var(--text); cursor: pointer;
+    }
+    .tile-btn:hover { border-color: var(--emerald); }
+    .tile-btn strong { display: block; font-size: 12px; font-weight: 800; margin-top: 4px; }
+    .tile-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .btn-emerald {
+      background: var(--emerald); color: #ffffff; border: none;
+      border-radius: 10px; padding: 11px; font-weight: 800; font-size: 12.5px;
+      width: 100%; cursor: pointer; text-align: center; display: block; text-decoration: none;
+    }
+    .staff-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--emerald-soft); border: 1px solid #a7f3d0;
+      border-radius: 11px; padding: 11px 12px; font-size: 11px; font-weight: 800;
+      color: var(--emerald-dark); text-decoration: none; margin-bottom: 12px;
+    }
+
+    /* TIROIR LATÉRAL (6 COURONNES) */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 900;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: -340px; width: 315px; max-width: 88vw; height: 100%;
+      background: var(--card); border-left: 2px solid var(--gold); z-index: 950;
+      display: flex; flex-direction: column; transition: right 0.28s ease;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; background: var(--emerald); color: #fff; border-bottom: 1.5px solid var(--gold);
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .drawer-pole-group { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+    .drawer-pole-title {
+      width: 100%; background: #f1efe6; border: none; text-align: left; font-size: 11px;
+      font-weight: 900; color: var(--emerald-dark); padding: 9px 11px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-pole-items { padding: 6px; display: none; background: #fff; }
+    .drawer-pole-group.expanded .drawer-pole-items { display: block; }
+    .drawer-subitem {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-cream); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 5px; text-decoration: none; color: var(--text);
+    }
+    .drawer-subitem:last-child { margin-bottom: 0; }
+    .drawer-subitem strong { display: block; font-size: 11.5px; font-weight: 800; color: var(--emerald-dark); }
+    .drawer-subitem small { display: block; font-size: 10px; color: var(--muted); }
+
+    /* PIED DE PAGE OFFICIEL EN FILIGRANE DISCRET SUR FOND BLANC */
+    .official-legal-watermark {
+      background: rgba(255, 255, 255, 0.88); color: #64748b;
+      border: 1px solid rgba(6, 78, 59, 0.16); border-radius: 14px;
+      padding: 13px 12px; margin-top: 14px; text-align: center; font-size: 10px; line-height: 1.6;
+    }
+    .official-legal-watermark strong { color: #064e3b; }
+    .official-legal-watermark a { color: #059669; font-weight: 800; text-decoration: none; }
+
+    /* BARRE DU BAS AGRANDIE */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 800; height: 72px;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px);
+      border-top: 1.5px solid rgba(229, 184, 75, 0.45);
+      box-shadow: 0 -6px 20px rgba(6, 78, 59, 0.08);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px 10px;
+    }
+    .bnav-item {
+      text-decoration: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; gap: 3px;
+      background: none; border: none; cursor: pointer; font-family: inherit;
+    }
+    .bnav-item.active, .bnav-item:hover { color: var(--emerald); }
+    .bnav-item span.ico { font-size: 20px; }
+    .bnav-center-pay { margin-top: -24px; }
+    .bnav-center-pay .pay-orb {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #064e3b 0%, #032219 100%);
+      border: 2px solid #ffffff; box-shadow: 0 6px 18px rgba(6, 78, 59, 0.45), 0 0 0 2px #e5b84b;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+
+    /* MODALES (CARTE OFFICIELLE 3D, HISTORIQUE SHA-256 & ASSISTANT VOCAL) */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 980;
+      background: rgba(2, 16, 12, 0.86); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .flip-scene { width: 100%; max-width: 356px; height: 224px; perspective: 1200px; cursor: pointer; margin: 0 auto; }
+    .flip-card {
+      width: 100%; height: 100%; position: relative;
+      transition: transform 0.85s cubic-bezier(0.34, 1.36, 0.64, 1); transform-style: preserve-3d;
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 18px; padding: 16px 18px; color: #fff; overflow: hidden;
+      border: 1.5px solid rgba(229, 184, 75, 0.72);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #0d543e 0%, #063829 52%, #032219 100%);
+    }
+    .card-back { transform: rotateY(180deg); padding: 0; }
+    .infinity-circles { position: relative; width: 56px; height: 34px; }
+    .infinity-circles span { position: absolute; top: 0; width: 34px; height: 34px; border-radius: 50%; }
+    .circle-emerald {
+      left: 0; background: radial-gradient(circle at 35% 35%, #5eead4, #059669 75%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.65); mix-blend-mode: screen;
+    }
+    .circle-gold {
+      right: 0; background: radial-gradient(circle at 65% 35%, #fef08a, #d97706 75%);
+      box-shadow: 0 0 14px rgba(229, 184, 75, 0.65); mix-blend-mode: screen;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SAS D'ENTRÉE SOUVERAIN PALIER 1 (PHOTO OBLIGATOIRE + NOM + PAYS + TÉLÉPHONE + PIN) -->
+  <div class="pin-gate" id="pinGate">
+    <div class="pin-box">
+      <div style="margin-bottom:10px;">
+        <div style="font-weight:900; font-size:16px; color:#0f172a;">🐝 Bienvenue dans la Ruche UBUK</div>
+        <div style="font-size:11px; color:#334155; line-height:1.45; margin-top:4px;">
+          <em>Adhésion Universelle Phase 1 (UBUK.LENS) • Everytime • Everywhere • Everyone.</em>
+        </div>
+      </div>
+
+      <!-- CAPTURE PHOTO OBLIGATOIRE -->
+      <div style="display:flex; align-items:center; gap:10px; background:#ecfdf5; border:1.5px solid #059669; border-radius:11px; padding:9px 10px; margin-bottom:9px;">
+        <div style="width:52px; height:56px; border-radius:9px; background:#063b2c; color:#e5b84b; display:flex; align-items:center; justify-content:center; font-size:22px; border:1.5px solid #e5b84b; overflow:hidden; flex-shrink:0;">
+          <img id="sasPhotoPreviewImg" src="" alt="Aperçu" style="display:none; width:100%; height:100%; object-fit:cover;" />
+          <span id="sasPhotoIcon">📷</span>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <label for="regUserPhoto" style="display:block; font-size:11.5px; font-weight:900; color:#064e3b; cursor:pointer;">📸 Photo d'identité (Obligatoire)</label>
+          <div style="font-size:9.5px; color:#047857; margin-bottom:4px;">Selfie ou photo galerie pour votre carte</div>
+          <input type="file" id="regUserPhoto" accept="image/*" capture="user" onchange="previewUserPhoto(this)" style="font-size:10.5px; width:100%;" />
+        </div>
+      </div>
+
+      <input type="text" id="regFullName" autocomplete="name" placeholder="Votre Nom complet..."
+        style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; margin-bottom:8px; outline:none;" />
+
+      <select id="regCountryCode" aria-label="Indicatif pays"
+        style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; margin-bottom:8px; outline:none;">
+        <option value="237" selected>🇨🇲 Cameroun (+237)</option>
+        <option value="221">🇸🇳 Sénégal (+221)</option>
+        <option value="225">🇨🇮 Côte d'Ivoire (+225)</option>
+        <option value="223">🇲🇱 Mali (+223)</option>
+        <option value="226">🇧🇫 Burkina Faso (+226)</option>
+        <option value="241">🇬🇦 Gabon (+241)</option>
+        <option value="242">🇨🇬 Congo (+242)</option>
+        <option value="243">🇨🇩 RD Congo (+243)</option>
+        <option value="235">🇹🇩 Tchad (+235)</option>
+        <option value="236">🇨🇫 Centrafrique (+236)</option>
+        <option value="240">🇬🇶 Guinée Équatoriale (+240)</option>
+        <option value="229">🇧🇯 Bénin (+229)</option>
+        <option value="228">🇹🇬 Togo (+228)</option>
+        <option value="227">🇳🇪 Niger (+227)</option>
+        <option value="224">🇬🇳 Guinée (+224)</option>
+      </select>
+
+      <input type="tel" id="regPhone1" autocomplete="tel-national" placeholder="Numéro de téléphone..." inputmode="tel"
+        style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; margin-bottom:8px; outline:none;" />
+
+      <input type="password" id="regPinCode" maxlength="4" placeholder="Code PIN Secret 4 chiffres (Sécurité perte téléphone)" inputmode="numeric"
+        style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; margin-bottom:8px; outline:none;" />
+
+      <div id="sasErrorMsg" style="display:none; color:#b91c1c; font-size:11px; font-weight:700; margin-bottom:8px;"></div>
+
+      <button type="button" onclick="validerSasEntree()"
+        style="width:100%; padding:12px; border-radius:10px; border:1.5px solid #ffffff; background:#16a34a; color:#ffffff; font-weight:900; font-size:13px; cursor:pointer;">
+        🐝 Rejoindre la Ruche (Générer mon N° Souverain L)
+      </button>
+    </div>
+  </div>
+
+  <!-- EN-TÊTE RUCHE COMPACT SUR 1 SEULE LIGNE -->
+  <div class="hive-header-zone">
+    <header class="top-bar-compact">
+      <div class="lang-box">
+        <button type="button" class="lang-btn active" onclick="setLang('fr', this)">FR</button>
+        <button type="button" class="lang-btn" onclick="setLang('en', this)">EN</button>
+        <button type="button" class="lang-btn" onclick="setLang('ar', this)">عربي</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <a href="tel:*150*7711%23" onclick="openUssdModal()" class="ussd-pill">USSD : *150*7711#</a>
+        <button type="button" class="menu-toggle" onclick="toggleDrawer(true)" title="6 Couronnes">☰</button>
+      </div>
+    </header>
+
+    <div class="hero-free">
+      <!-- LOGO ABEILLE PUR TEL QUEL (SANS TEXTE PARASITE) -->
+      <svg width="88" height="82" viewBox="0 0 180 165" aria-label="Logo Abeille UBUK">
+        <defs>
+          <filter id="ubukCyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="ubukGoldGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#ubukGoldGlow)" stroke="#e5b84b" stroke-width="4.5" fill="none" stroke-linecap="round">
+          <path d="M81 28 C74 14, 62 12, 51 16"/>
+          <path d="M99 28 C106 14, 118 12, 129 16"/>
+        </g>
+        <circle cx="90" cy="38" r="11.5" fill="#e5b84b" filter="url(#ubukGoldGlow)"/>
+        <g fill="#e5b84b" filter="url(#ubukGoldGlow)">
+          <path d="M72 72 L108 72 L105 89 L75 89 Z"/>
+          <path d="M75 94 L105 94 L100 111 L80 111 Z"/>
+          <path d="M81 116 L99 116 L90 140 Z"/>
+        </g>
+        <g filter="url(#ubukCyanGlow)" stroke="#22d3ee" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M90 60 C63 35, 14 38, 20 65 C25 84, 56 79, 74 67 C57 76, 40 94, 55 103 C70 109, 84 84, 90 60 Z"/>
+          <path d="M90 60 C117 35, 166 38, 160 65 C155 84, 124 79, 106 67 C123 76, 140 94, 125 103 C110 109, 96 84, 90 60 Z"/>
+        </g>
+      </svg>
+
+      <div class="hero-title">UBUK.ONE</div>
+      <div class="hero-ar-sub">أوبوك وان · النواة السيادية</div>
+      <div class="hero-sub" data-i18n="tagline">Everytime · Everywhere · Everyone</div>
+    </div>
+  </div>
+
+  <!-- FIL CENTRAL LIBRE -->
+  <main class="container">
+    <!-- BARRE DORÉE UBUK.ERP • SAAS PRO AVEC CONTOUR BLANC -->
+    <div class="btn-gold-white" style="border-radius:14px; padding:11px 13px; margin-bottom:13px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <a href="./ubuk-erp.html" style="text-decoration:none; color:#042219; flex:1; text-align:left;">
+        <div style="font-size:14.5px; font-weight:900; letter-spacing:0.03em;" data-i18n="open_erp_main">UBUK.ERP &bull; SAAS PRO</div>
+        <div style="font-size:9.5px; font-weight:800; opacity:0.9;" data-i18n="open_erp_sub">Tous Secteurs Économiques &amp; Financiers &middot; SYSCOHADA / IFRS</div>
+      </a>
+      <select aria-label="Choisir un secteur ERP" onchange="if(this.value) window.location.href='./ubuk-erp.html?secteur=' + this.value;"
+        style="background:#042219; color:#f3ce6b; border:1.5px solid #ffffff; border-radius:8px; padding:7px 8px; font-size:10.5px; font-weight:900; cursor:pointer; outline:none;">
+        <option value="">SECTOR ▾</option>
+        <option value="sante">🏥 Santé &amp; Pharmacies</option>
+        <option value="education">🎓 Écoles &amp; Universités</option>
+        <option value="finance">🏦 EMF, Banques &amp; Takaful</option>
+        <option value="commerce">🏪 Boutiques &amp; Négoce</option>
+        <option value="agro">🌾 Agro-Industrie &amp; Mines</option>
+        <option value="transport">🚚 Transport &amp; BTP</option>
+      </select>
+    </div>
+
+    <div class="screen-tabs">
+      <button type="button" class="stab active" onclick="switchView('compte', this)" data-i18n="tab_compte">1. Mon Compte</button>
+      <button type="button" class="stab" onclick="switchView('aces', this)" data-i18n="tab_aces">2. ACES</button>
+      <button type="button" class="stab" onclick="switchView('talents', this)" data-i18n="tab_talents">3. Solidarité &amp; Talents</button>
+    </div>
+
+    <!-- ÉCRAN 1 : IDENTITÉ NUMÉRIQUE & PORTEFEUILLE -->
+    <div class="view-panel active" id="view-compte">
+      <div class="card ar-text" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-size:15px; font-weight:900; color:var(--emerald-dark);" data-i18n="c1_title">Identité Numérique &amp; Portefeuille</div>
+          <span class="dual-code-pill arch-only">C01 · L7-WALLET</span>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#ffffff 0%,#f5f3eb 100%); border:1.5px solid #dcd8c8; border-radius:14px; padding:12px; box-shadow:0 4px 12px rgba(6,78,59,0.08);">
+          <div style="font-size:10px; font-weight:900; letter-spacing:0.05em; color:var(--emerald-dark);">CARTE D'IDENTITÉ BIOMÉTRIQUE &amp; QR</div>
+          <div style="font-size:9.5px; color:var(--muted); margin-bottom:10px;" id="idCardPhaseSub">Enrôlement Phase 1 · Canal Universel UBUK.LENS (L)</div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <label for="regUserPhoto" title="Changer la photo" style="width:54px; height:62px; border-radius:10px; background:var(--emerald); color:#e5b84b; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; border:1.5px solid var(--gold); flex-shrink:0; overflow:hidden; cursor:pointer;">
+              <img id="idCardPhotoImg" src="" alt="Photo" style="display:none; width:100%; height:100%; object-fit:cover;" />
+              <span id="idCardInitials">UB</span>
+            </label>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:14px; font-weight:900; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="idCardName">Citoyen Souverain</div>
+              <div style="font-size:10.5px; font-weight:800; color:var(--emerald-dark); margin-top:2px; word-break:break-all;" id="idCardCode">UBK-U-237-695210726-L8F3A-7</div>
+            </div>
+            <svg width="46" height="46" viewBox="0 0 36 36" aria-label="QR Identité" style="flex-shrink:0; border:1px solid #cbd5e1; border-radius:6px; padding:2px; background:#fff;">
+              <path fill="#0f172a" d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h4v4h-4V4zm0 8h4v4h-4v-4zm-4 4h4v4h-4v-4zm8 0h4v4h-4v-4zm4 4h4v4h-4v-4zm-8 4h4v4h-4v-4zm4 4h4v4h-4v-4zm4 4h4v4h-4v-4zm-12 0h4v4h-4v-4z"/>
+            </svg>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <span id="idSealBadge" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:999px; padding:3px 10px; font-size:10px; font-weight:800;">
+              🟡 Sceau UBUK.LENS (L) · Actif
+            </span>
+            <div style="width:28px; height:20px; border-radius:4px; background:linear-gradient(135deg,#f59e0b,#d97706); border:1px solid #92400e; opacity:0.85;"></div>
+          </div>
+        </div>
+
+        <div id="offlineIndicator" style="display:none; text-align:center; margin-top:9px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:9px; padding:5px 10px; font-size:10.5px; font-weight:800;">
+          📡 Mode Hors-Ligne détecté · Opérations mises en file d'attente locale
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; padding:10px 2px; border-bottom:1px solid var(--border); margin-top:4px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:var(--text);" data-i18n="solde_lbl">Solde Portefeuille</div>
+            <div style="font-size:10.5px; color:var(--muted);" data-i18n="enroll_sub">Disponible (Mobile Money / Caisse)</div>
+          </div>
+          <div style="font-size:18px; font-weight:900; color:var(--emerald-dark);" id="walletBalanceDisplay">125 000 FCFA</div>
+        </div>
+
+        <div class="grid-2" style="margin-top:11px;">
+          <a href="tel:*150*7711%23" onclick="openUssdModal()" class="tile-btn" style="background:#059669; color:#ffffff; border-color:#047857; text-align:center;">
+            <div style="font-size:18px;">📞</div>
+            <strong style="color:#ffffff;" data-i18n="t3_t">Code USSD : *150*7711#</strong>
+            <small style="color:#d1fae5;" data-i18n="t3_s">Clavier &amp; Menu Hors-Ligne</small>
+          </a>
+          <a href="./ubuk-pay.html" class="tile-btn" style="text-align:center;">
+            <div style="font-size:18px;">⇄</div>
+            <strong data-i18n="t1_t">Dépôt / Retrait</strong>
+            <small data-i18n="t1_s">Cash-In / Cash-Out</small>
+          </a>
+          <button type="button" onclick="openVoiceModal()" class="tile-btn" style="text-align:center;">
+            <div style="font-size:18px;">🎙️</div>
+            <strong data-i18n="t4_t">Assistant Vocal</strong>
+            <small data-i18n="t4_s">Dicter un ordre ou écouter</small>
+          </button>
+          <button type="button" onclick="openHistoryModal()" class="tile-btn" style="text-align:center;">
+            <div style="font-size:18px;">🕒</div>
+            <strong data-i18n="t2_t">Historique</strong>
+            <small data-i18n="t2_s">Situation &amp; reçus SHA-256</small>
+          </button>
+        </div>
+        <div class="arch-block">Architecture : Canton C01/L7-WALLET · Sceau L (UBUK.LENS) évolutif vers D (Double Enrôlement) sur ubuk.pay.</div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 2 : ACES (9 POCHETTES FAVEC & GOUVERNANCE EXCO) -->
+    <div class="view-panel" id="view-aces">
+      <div class="card ar-text" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div>
+            <div style="font-size:15px; font-weight:900; color:var(--emerald-dark);" data-i18n="aces_title">ACES · Espoir de Moungo</div>
+            <div style="font-size:10px; color:var(--muted);">Patrimoine Collectif de l'Alvéole · 148 Membres Actifs</div>
+          </div>
+          <span class="dual-code-pill arch-only">FAVEC · C02 / C08 / C03 / C05</span>
+        </div>
+
+        <div style="background:var(--bg-cream); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+            <span style="font-size:10.5px; font-weight:900; color:var(--emerald-dark);">📦 CAISSE LOCALE ALVÉOLE (5 POCHETTES)</span>
+            <span style="font-size:12px; font-weight:900; color:var(--gold-dark);">1 450 000 FCFA</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px;">
+            <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">1. Épargne Collective</div>
+              <strong style="color:var(--text);">920 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">2. Crédits en cours</div>
+              <strong style="color:var(--text);">310 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">3. Falah Local (Urgences)</div>
+              <strong style="color:var(--emerald-dark);">95 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">4. Amendes &amp; Pénalités</div>
+              <strong style="color:var(--text);">25 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px; grid-column:span 2;">
+              <div style="color:var(--muted);">5. Marge Bénéficiaire (Ventes Groupées)</div>
+              <strong style="color:var(--gold-dark);">100 000 FCFA</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#f8fdfb; border:1px solid #a7f3d0; border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:10.5px; font-weight:900; color:var(--emerald-dark); margin-bottom:7px;">🏛️ FONDS FÉDÉRAUX &amp; SOLIDAIRES DU GROUPE (4 POCHETTES)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px;">
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">6. Falah Central (80/20)</div>
+              <strong style="color:var(--emerald-dark);">220 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">7. Zakāt du Groupe</div>
+              <strong style="color:var(--emerald-dark);">65 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">8. Ṣadaqah (Dons libres)</div>
+              <strong style="color:var(--emerald-dark);">40 000 FCFA</strong>
+            </div>
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px;">
+              <div style="color:var(--muted);">9. Waqf Communautaire</div>
+              <strong style="color:var(--emerald-dark);">150 000 FCFA</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1.5px solid #6ee7b7; background:#ffffff; border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:11px; font-weight:900; color:var(--emerald-dark);">BUREAU DE L'ALVÉOLE · VALIDATION 3/3</div>
+          <div style="font-size:9.5px; color:var(--muted); margin-bottom:8px;">3 responsables élus par les membres (gestion courante de l'alvéole)</div>
+
+          <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">
+            <div style="background:var(--bg-cream); border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:11px; font-weight:800;">✓ Président : M. Samuel N'Guessan</div>
+                <div style="font-size:9.5px; color:#059669; font-weight:700;">Validé (Code PIN &amp; Biométrie)</div>
+              </div>
+              <span>🖐️</span>
+            </div>
+            <div style="background:var(--bg-cream); border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:11px; font-weight:800;">✓ Secrétaire : Mme Aminata Diallo</div>
+                <div style="font-size:9.5px; color:#059669; font-weight:700;">Validé (Code PIN &amp; Biométrie)</div>
+              </div>
+              <span>🖐️</span>
+            </div>
+            <div style="background:var(--bg-cream); border:1px solid #a7f3d0; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:11px; font-weight:800;">✓ Trésorière : Mme Clarisse Kamga</div>
+                <div style="font-size:9.5px; color:#059669; font-weight:700;">Validé (Code PIN &amp; Biométrie)</div>
+              </div>
+              <span>🖐️</span>
+            </div>
+          </div>
+
+          <div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:7px 9px; font-size:10px; color:#92400e; line-height:1.45;">
+            <strong>🏛️ EXCO Local (Collège des Staffs de la Localité) :</strong> Se réunit en urgence pour toute décision dépassant le cadre de l'alvéole (sinistres lourds Falah Central, urgences Zakāt/Waqf).
+          </div>
+        </div>
+
+        <a href="./ubuk-epargne.html?vue=aces" class="btn-emerald" data-i18n="aces_cta">🪙 Gérer l'Alvéole &amp; Partage de Fin de Cycle →</a>
+        <div class="arch-block">Architecture FAVEC : 9 pochettes cantonnées (C02 interne vs C08/C03/C05 fédéraux) · Calculs de partage de fin de cycle sur ubuk-epargne.html.</div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 3 : SOLIDARITÉ & TALENTS (2 CADRANS DÉFILANTS AVEC CADRES PHOTO) -->
+    <div class="view-panel" id="view-talents">
+      <div class="card ar-text" style="padding:13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:14px; font-weight:900; color:var(--emerald-dark);" data-i18n="fam_head">Vitrine Solidarité &amp; Talents</div>
+          <span class="dual-code-pill arch-only">C07 · L6 &amp; C03 Zakāt</span>
+        </div>
+
+        <div style="font-size:11px; font-weight:900; color:var(--emerald-dark); margin:4px 0 6px;">✨ 1. Talents Africains · Qarḍ Ḥasan (0 % Intérêt)</div>
+        <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory;">
+          <div style="min-width:225px; flex-shrink:0; scroll-snap-align:start; background:#063b2c; color:#fff; border:1.5px solid var(--gold); border-radius:12px; overflow:hidden;">
+            <div style="height:84px; background:linear-gradient(135deg,#0d5c46,#032219); display:flex; align-items:center; justify-content:center; border-bottom:1px solid rgba(229,184,75,0.35); position:relative;">
+              <span style="font-size:32px;">🪵</span>
+              <span style="position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.65); color:#fef08a; font-size:9px; font-weight:800; padding:2px 6px; border-radius:6px;">📸 Atelier Bois</span>
+              <span style="position:absolute; top:6px; left:8px; background:var(--gold); color:#04130e; font-size:8.5px; font-weight:900; padding:2px 6px; border-radius:5px;">N° UBK-2026-001</span>
+            </div>
+            <div style="padding:9px 10px;">
+              <div style="font-size:12px; font-weight:900;">Mamadou B. · Sculpture &amp; Mobilier</div>
+              <div style="font-size:9.5px; color:#a7f3d0; margin:2px 0 6px;">Outillage atelier · Remboursement 0 %</div>
+              <div style="background:rgba(255,255,255,0.15); height:6px; border-radius:99px; overflow:hidden; margin-bottom:4px;">
+                <div style="width:86%; height:100%; background:var(--gold);"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:800;">
+                <span style="color:#6ee7b7;">86 % financé</span><span style="color:var(--gold);">0 % intérêt</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="min-width:225px; flex-shrink:0; scroll-snap-align:start; background:#063b2c; color:#fff; border:1.5px solid var(--gold); border-radius:12px; overflow:hidden;">
+            <div style="height:84px; background:linear-gradient(135deg,#0d5c46,#032219); display:flex; align-items:center; justify-content:center; border-bottom:1px solid rgba(229,184,75,0.35); position:relative;">
+              <span style="font-size:32px;">🍯</span>
+              <span style="position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.65); color:#fef08a; font-size:9px; font-weight:800; padding:2px 6px; border-radius:6px;">📸 Karité &amp; Miel</span>
+              <span style="position:absolute; top:6px; left:8px; background:var(--gold); color:#04130e; font-size:8.5px; font-weight:900; padding:2px 6px; border-radius:5px;">N° UBK-2026-014</span>
+            </div>
+            <div style="padding:9px 10px;">
+              <div style="font-size:12px; font-weight:900;">Aïssatou K. · Agro-Transformation</div>
+              <div style="font-size:9.5px; color:#a7f3d0; margin:2px 0 6px;">Presse solaire · Coopérative féminine</div>
+              <div style="background:rgba(255,255,255,0.15); height:6px; border-radius:99px; overflow:hidden; margin-bottom:4px;">
+                <div style="width:72%; height:100%; background:var(--gold);"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:800;">
+                <span style="color:#6ee7b7;">72 % financé</span><span style="color:var(--gold);">0 % intérêt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px; font-weight:900; color:var(--emerald-dark); margin:8px 0 6px;">🤝 2. Solidarité · Les 4 Nécessiteux Prioritaires (Zakāt / Ṣadaqah)</div>
+        <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory;">
+          <div style="min-width:185px; flex-shrink:0; scroll-snap-align:start; background:var(--bg-cream); border:1.5px solid #6ee7b7; border-radius:12px; overflow:hidden;">
+            <div style="height:74px; background:linear-gradient(135deg,#ecfdf5,#d1fae5); display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #a7f3d0;">
+              <span style="font-size:28px;">🎒</span>
+              <span style="position:absolute; top:6px; left:6px; font-size:8.5px; font-weight:900; background:#065f46; color:#fff; padding:2px 6px; border-radius:99px;">1 · ORPHELIN · N° 0042</span>
+            </div>
+            <div style="padding:8px 9px;">
+              <div style="font-size:11.5px; font-weight:900; color:var(--text);">Scolarité &amp; Soins Falah</div>
+              <div style="background:#e2e8f0; height:6px; border-radius:99px; overflow:hidden; margin:6px 0 4px;">
+                <div style="width:90%; height:100%; background:#059669;"></div>
+              </div>
+              <div style="font-size:9.5px; font-weight:800; color:#059669;">90 % pris en charge</div>
+            </div>
+          </div>
+
+          <div style="min-width:185px; flex-shrink:0; scroll-snap-align:start; background:var(--bg-cream); border:1.5px solid #6ee7b7; border-radius:12px; overflow:hidden;">
+            <div style="height:74px; background:linear-gradient(135deg,#ecfdf5,#d1fae5); display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #a7f3d0;">
+              <span style="font-size:28px;">🏡</span>
+              <span style="position:absolute; top:6px; left:6px; font-size:8.5px; font-weight:900; background:#065f46; color:#fff; padding:2px 6px; border-radius:99px;">2 · VEUVE · N° 0019</span>
+            </div>
+            <div style="padding:8px 9px;">
+              <div style="font-size:11.5px; font-weight:900; color:var(--text);">Soutien Foyer &amp; Activité</div>
+              <div style="background:#e2e8f0; height:6px; border-radius:99px; overflow:hidden; margin:6px 0 4px;">
+                <div style="width:84%; height:100%; background:#059669;"></div>
+              </div>
+              <div style="font-size:9.5px; font-weight:800; color:#059669;">84 % pris en charge</div>
+            </div>
+          </div>
+
+          <div style="min-width:185px; flex-shrink:0; scroll-snap-align:start; background:var(--bg-cream); border:1.5px solid #6ee7b7; border-radius:12px; overflow:hidden;">
+            <div style="height:74px; background:linear-gradient(135deg,#ecfdf5,#d1fae5); display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #a7f3d0;">
+              <span style="font-size:28px;">🏥</span>
+              <span style="position:absolute; top:6px; left:6px; font-size:8.5px; font-weight:900; background:#065f46; color:#fff; padding:2px 6px; border-radius:99px;">3 · MALADE · N° 0087</span>
+            </div>
+            <div style="padding:8px 9px;">
+              <div style="font-size:11.5px; font-weight:900; color:var(--text);">Tiers-Payant Falah 0 F</div>
+              <div style="background:#e2e8f0; height:6px; border-radius:99px; overflow:hidden; margin:6px 0 4px;">
+                <div style="width:78%; height:100%; background:#059669;"></div>
+              </div>
+              <div style="font-size:9.5px; font-weight:800; color:#059669;">78 % pris en charge</div>
+            </div>
+          </div>
+
+          <div style="min-width:185px; flex-shrink:0; scroll-snap-align:start; background:var(--bg-cream); border:1.5px solid #6ee7b7; border-radius:12px; overflow:hidden;">
+            <div style="height:74px; background:linear-gradient(135deg,#ecfdf5,#d1fae5); display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #a7f3d0;">
+              <span style="font-size:28px;">⛺</span>
+              <span style="position:absolute; top:6px; left:6px; font-size:8.5px; font-weight:900; background:#065f46; color:#fff; padding:2px 6px; border-radius:99px;">4 · SINISTRÉ · N° 0105</span>
+            </div>
+            <div style="padding:8px 9px;">
+              <div style="font-size:11.5px; font-weight:900; color:var(--text);">Urgence &amp; Relogement</div>
+              <div style="background:#e2e8f0; height:6px; border-radius:99px; overflow:hidden; margin:6px 0 4px;">
+                <div style="width:65%; height:100%; background:#059669;"></div>
+              </div>
+              <div style="font-size:9.5px; font-weight:800; color:#059669;">65 % pris en charge</div>
+            </div>
+          </div>
+        </div>
+
+        <a href="./ubuk-solidarite-talents.html" class="btn-emerald" style="margin-top:6px;" data-i18n="f2_cta">Ouvrir la Grande Vitrine Solidarité &amp; Talents →</a>
+      </div>
+    </div>
+
+    <a href="./ubuk-agent.html" class="staff-banner">
+      <div data-i18n="staff_warn">✓ VÉRIFIER L'ACCRÉDITATION D'UN AGENT (*150*7711*9#)</div>
+      <span style="font-weight:900;">→</span>
+    </a>
+
+    <footer class="official-legal-watermark">
+      <strong>FEFEO Group SARL</strong> &bull; Capital Social : 2 000 000 FCFA &bull; RCCM : RC/DLA/2022/B/3075 du 24/05/2022 (TPI Douala-Bonanjo) &bull; NIU : M052217354278H &bull; CDI Douala 2 &bull; Régime Fiscal : RSI &bull; Siège Social : Douala 2 (Derrière Boulangerie COAF), Cameroun &bull; Contacts Officiels : <strong style="color:#0f172a;">+237 679 70 50 38 / +237 697 01 56 43</strong> &bull; <a href="mailto:contact@ubuk.net">contact@ubuk.net</a>
+    </footer>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Menu des 6 Couronnes">
+    <div class="drawer-head">
+      <strong style="font-size:12.5px;" data-i18n="drawer_title">6 COURONNES · UBUK.ONE</strong>
+      <button type="button" onclick="toggleDrawer(false)" style="background:none; border:none; color:#fff; font-size:18px; font-weight:900; cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:8px 12px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:10.5px; font-weight:800; color:var(--muted);">Affichage des comptes :</span>
+      <button type="button" id="modeToggleBtn" onclick="toggleArchitectMode()" style="background:var(--emerald); color:#fff; border:none; border-radius:999px; padding:4px 10px; font-size:10px; font-weight:800; cursor:pointer;">👁️ Mode Usager</button>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+  <!-- 1. MODALE CARTE OFFICIELLE UBUK PAY • FALAH (3D RECTO / VERSO HAUTE FIDÉLITÉ) -->
+  <div class="modal-backdrop" id="cardModalBackdrop" onclick="if(event.target===this) closeModal('cardModalBackdrop')">
+    <div style="width:100%; max-width:365px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; color:#e5b84b; margin-bottom:10px; font-size:12px; font-weight:900;">
+        <span>💳 CARTE HYBRIDE UBUK PAY &bull; FALAH</span>
+        <button type="button" onclick="closeModal('cardModalBackdrop')" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer; font-weight:900;">✕</button>
+      </div>
+
+      <div class="flip-scene" onclick="document.getElementById('ubukFlipCard').classList.toggle('flipped')">
+        <div class="flip-card" id="ubukFlipCard">
+          <!-- RECTO HAUTE FIDÉLITÉ -->
+          <div class="card-face" style="display:flex; flex-direction:column; justify-content:space-between; text-align:left;">
+            <svg viewBox="0 0 220 220" style="position:absolute; right:-24px; top:-18px; width:225px; height:225px; pointer-events:none;">
+              <defs>
+                <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+              </defs>
+              <g fill="none" stroke="url(#goldRim)" stroke-width="2.5" opacity="0.55">
+                <rect x="42" y="42" width="136" height="136"/>
+                <rect x="42" y="42" width="136" height="136" transform="rotate(45 110 110)"/>
+                <rect x="56" y="56" width="108" height="108" transform="rotate(22.5 110 110)"/>
+                <rect x="56" y="56" width="108" height="108" transform="rotate(67.5 110 110)"/>
+                <circle cx="110" cy="110" r="82"/><circle cx="110" cy="110" r="64"/>
+              </g>
+            </svg>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:2;">
+              <div>
+                <svg width="38" height="36" viewBox="0 0 180 165">
+                  <path d="M81 28 C74 14, 62 12, 51 16 M99 28 C106 14, 118 12, 129 16" fill="none" stroke="#e5b84b" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="90" cy="38" r="11.5" fill="#e5b84b"/>
+                  <g fill="#e5b84b">
+                    <path d="M72 72 L108 72 L105 89 L75 89 Z"/><path d="M75 94 L105 94 L100 111 L80 111 Z"/><path d="M81 116 L99 116 L90 140 Z"/>
+                  </g>
+                  <g stroke="#22d3ee" stroke-width="5" fill="none" stroke-linecap="round">
+                    <path d="M90 60 C63 35, 14 38, 20 65 C25 84, 56 79, 74 67 C57 76, 40 94, 55 103 C70 109, 84 84, 90 60 Z"/>
+                    <path d="M90 60 C117 35, 166 38, 160 65 C155 84, 124 79, 106 67 C123 76, 140 94, 125 103 C110 109, 96 84, 90 60 Z"/>
+                  </g>
+                </svg>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:5px;">
+                  <svg width="38" height="28" viewBox="0 0 38 28">
+                    <rect x="0.5" y="0.5" width="37" height="27" rx="5" fill="url(#goldRim)" stroke="#fef08a" stroke-width="1"/>
+                    <path d="M13 1 V27 M25 1 V27 M1 9 H13 M25 9 H37 M1 19 H13 M25 19 H37" stroke="#78350f" stroke-width="1.1" fill="none"/>
+                  </svg>
+                  <span style="font-size:15px; color:#e5b84b; font-weight:900;">))))</span>
+                </div>
+              </div>
+
+              <div style="width:72px; height:72px; border-radius:50%; border:3px solid #fde047; background:radial-gradient(circle,#fef9c3 0%,#d97706 68%,#78350f 100%); display:flex; align-items:center; justify-content:center; box-shadow:0 0 22px rgba(229,184,75,0.7), inset 0 2px 6px rgba(0,0,0,0.45); margin-top:12px; margin-right:6px;">
+                <svg width="44" height="44" viewBox="0 0 64 64" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M18 26 C18 16, 46 16, 46 26 C46 38, 44 48, 40 54"/>
+                  <path d="M23 28 C23 20, 41 20, 41 28 C41 38, 39 46, 35 53"/>
+                  <path d="M28 30 C28 24, 36 24, 36 30 C36 38, 34 45, 30 51"/>
+                  <path d="M32 31 V46"/><path d="M14 31 C14 39, 17 46, 22 52"/><path d="M50 30 C50 38, 48 45, 45 51"/>
+                </svg>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; position:relative; z-index:2;">
+              <div>
+                <div style="font-size:11px; font-weight:900; color:#f8fafc;">UBUK PAY &bull; FALAH</div>
+                <div style="font-size:13.5px; font-weight:800; letter-spacing:0.11em; color:#fef08a; margin:2px 0;">8492 0194 7361 2026</div>
+                <div style="font-size:8px; letter-spacing:0.08em; color:#a7f3d0; font-weight:700;">PROTECTION SOLIDAIRE UNIVERSELLE</div>
+              </div>
+              <div class="infinity-circles" title="Double Cercle Infini"><span class="circle-emerald"></span><span class="circle-gold"></span></div>
+            </div>
+          </div>
+
+          <!-- VERSO HAUTE FIDÉLITÉ -->
+          <div class="card-face card-back" style="display:flex; flex-direction:column; justify-content:space-between; text-align:left;">
+            <div style="height:30px; width:100%; margin-top:16px; background:linear-gradient(90deg,#92400e,#fde047,#ca8a04,#fef08a,#92400e);"></div>
+            <div style="padding:10px 18px 14px; display:flex; justify-content:space-between; align-items:center; flex:1;">
+              <div>
+                <svg width="70" height="70" viewBox="0 0 42 42" style="background:#032219; border:1.5px solid #e5b84b; border-radius:6px; padding:3px;">
+                  <path fill="#e5b84b" d="M2 2h12v12H2V2zm2 2v8h8V4H4zm2 2h4v4H6V6zm22-4h12v12H28V2zm2 2v8h8V4h-8zm2 2h4v4h-4V6zM2 28h12v12H2V28zm2 2v8h8v-8H4zm2 2h4v4H6v-4zm12-30h3v3h-3V2zm4 3h3v3h-3V5zm-4 3h3v3h-3V8zm4 4h3v3h-3v-3zm-8 4h3v3h-3v-3zm4 0h3v3h-3v-3zm4 0h3v3h-3v-3zm4 0h3v3h-3v-3zm4 0h3v3h-3v-3zm-12 4h3v3h-3v-3zm8 0h3v3h-3v-3zm8 0h3v3h-3v-3zm-20 4h3v3h-3v-3zm8 0h3v3h-3v-3zm4 0h3v3h-3v-3zm8 0h3v3h-3v-3zm-16 4h3v3h-3v-3zm8 0h3v3h-3v-3zm8 0h3v3h-3v-3zm-12 4h3v3h-3v-3zm8 0h3v3h-3v-3zm8 0h3v3h-3v-3z"/>
+                </svg>
+                <div style="font-size:8.5px; font-weight:900; color:#fef08a; margin-top:6px;">CARTE HYBRIDE UBUK PAY &bull; FALAH</div>
+                <div style="font-size:7.5px; color:#d1fae5; line-height:1.4;">&bull; BIOMÉTRIE ARATEK &amp; NFC<br/>&bull; COMPARTIMENT TABARRU' 80/20<br/>&bull; www.ubuk.net</div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; height:100%;">
+                <svg width="78" height="84" viewBox="0 0 120 130">
+                  <defs>
+                    <linearGradient id="holoAfrica" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#67e8f9"/><stop offset="28%" stop-color="#f0abfc"/><stop offset="56%" stop-color="#fde047"/><stop offset="82%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#93c5fd"/>
+                    </linearGradient>
+                  </defs>
+                  <path fill="url(#holoAfrica)" stroke="#ffffff" stroke-width="1.3" d="M36 10 L52 8 L66 13 L75 16 L80 28 L92 42 L103 44 L97 56 L87 64 L84 78 L77 92 L69 108 L60 116 L53 114 L50 98 L48 82 L44 68 L36 62 L22 61 L12 55 L9 44 L13 31 L22 20 Z"/>
+                  <path fill="url(#holoAfrica)" stroke="#ffffff" stroke-width="1.1" d="M93 84 L98 82 L97 98 L91 101 Z"/>
+                </svg>
+                <span style="font-size:15px; color:#e5b84b; font-weight:900;">))))</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:#a7f3d0; margin:10px 0 12px;">👆 Touchez la carte pour la pivoter (Recto / Verso)</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="document.getElementById('ubukFlipCard').classList.toggle('flipped')" style="flex:1; padding:10px; border-radius:10px; border:1.5px solid #ffffff; background:rgba(229,184,75,0.2); color:#fef08a; font-weight:800; font-size:12px; cursor:pointer;">🔄 Pivoter</button>
+        <a href="./ubuk-pay.html" class="btn-gold-white" style="flex:1.4; padding:10px; border-radius:10px; font-size:12px; display:flex; align-items:center; justify-content:center;">⚡ Ouvrir UBUK.PAY →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MODALE ASSISTANT VOCAL INTERACTIF (EXÉCUTION D'ORDRES RÉELS) -->
+  <div class="modal-backdrop" id="voiceModalBackdrop" onclick="if(event.target===this) closeModal('voiceModalBackdrop')">
+    <div style="background:#ffffff; border:2px solid var(--gold); border-radius:18px; max-width:360px; width:100%; padding:18px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:14px; color:var(--emerald-dark);">🎙️ Assistant Vocal Souverain UBUK</strong>
+        <button type="button" onclick="closeModal('voiceModalBackdrop')" style="background:none; border:none; font-size:18px; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:12px;">Dictez un ordre à voix haute (ex. <em>« Épargne 1 000 francs »</em>, <em>« Appelle mon fils »</em>, <em>« Ouvre ACES »</em>, <em>« Lis mon solde »</em>) :</p>
+        Dictez un ordre à voix haute (ex. <em>« Épargne 1 000 francs »</em>, <em>« Appelle mon fils »</em>, <em>« Ouvre ACES »</em>, <em>« Lis mon solde »</em>) :
+      </p>
+      <button type="button" onclick="demarrerEcouteVocale()" style="width:72px; height:72px; border-radius:50%; border:2.5px solid #e5b84b; background:var(--emerald); color:#fff; font-size:28px; cursor:pointer; box-shadow:0 6px 18px rgba(6,78,59,0.35);">🎙️</button>
+      <div id="voiceStatusText" style="font-size:11.5px; font-weight:800; color:var(--emerald-dark); margin:10px 0;">Appuyez sur le micro pour parler</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+        <button type="button" onclick="executerOrdreVocal('epargne 1000 francs')" style="padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--bg-cream); font-size:10.5px; font-weight:800; cursor:pointer;">« Épargne 1 000 F »</button>
+        <button type="button" onclick="executerOrdreVocal('appelle mon fils')" style="padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--bg-cream); font-size:10.5px; font-weight:800; cursor:pointer;">« Appelle mon fils »</button>
+      </div>
+      <button type="button" onclick="parlerEcranActif()" class="btn-emerald" style="margin-top:10px; padding:9px; font-size:11.5px;">🔊 Lire l'écran actif à voix haute</button>
+    </div>
+  </div>
+
+  <!-- 3. MODALE HISTORIQUE PERSONNEL & REÇUS SHA-256 -->
+  <div class="modal-backdrop" id="historyModalBackdrop" onclick="if(event.target===this) closeModal('historyModalBackdrop')">
+    <div style="background:#ffffff; border:2px solid var(--gold); border-radius:18px; max-width:365px; width:100%; padding:16px; max-height:80vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:14px; color:var(--emerald-dark);">🕒 Situation Individuelle &amp; Historique</strong>
+        <button type="button" onclick="closeModal('historyModalBackdrop')" style="background:none; border:none; font-size:18px; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div style="background:var(--emerald-soft); border:1px solid #a7f3d0; border-radius:10px; padding:9px; font-size:11px; margin-bottom:10px;">
+        <div><strong>Parts ACES acquises :</strong> 32 parts (64 000 FCFA)</div>
+        <div><strong>Couverture Falah Central :</strong> Active (80/20 Tabarru‘)</div>
+      </div>
+      <div id="historyReceiptsList" style="display:flex; flex-direction:column; gap:7px; font-size:11px;"></div>
+    </div>
+  </div>
+
+  <!-- 4. MODALE SIMULATEUR USSD HORS-LIGNE -->
+  <div class="modal-backdrop" id="ussdModalBackdrop" onclick="if(event.target===this) closeModal('ussdModalBackdrop')">
+    <div style="background:#0f172a; color:#f8fafc; border:2px solid var(--gold); border-radius:16px; max-width:340px; width:100%; padding:16px; font-family:monospace;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:var(--gold);">
+        <strong>📲 Menu USSD Hors-Ligne *150*7711#</strong>
+        <button type="button" onclick="closeModal('ussdModalBackdrop')" style="background:none; border:none; color:#fff; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:11.5px; line-height:1.6; background:#1e293b; padding:10px; border-radius:8px; margin-bottom:10px;">
+        UBUK SOUVERAIN (*150*7711#)<br/>
+        1. Solde &amp; Dernier reçu<br/>
+        2. Dépôt / Retrait CICO<br/>
+        3. Cotisation ACES (3/3)<br/>
+        4. Micro-Takaful Falah 80/20<br/>
+        9. Accréditation Agent (*150*7711*9#)
+      </div>
+      <a href="tel:*150*7711%23" class="btn-gold-white" style="display:block; text-align:center; padding:9px; border-radius:9px; font-size:11.5px;">📞 Composer sur le clavier SIM</a>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION BASSE AGRANDIE -->
+  <nav class="bottom-nav">
+    <a href="./ubuk-one.html" class="bnav-item active"><span class="ico">🐝</span><span data-i18n="nav_home">Accueil</span></a>
+    <a href="./ubuk-chat.html" class="bnav-item"><span class="ico">💬</span><span data-i18n="nav_chat">Chat</span></a>
+    <button type="button" onclick="openModal('cardModalBackdrop')" class="bnav-item bnav-center-pay">
+      <span class="pay-orb">💳</span>
+      <span style="color:var(--emerald-dark); font-weight:900;">UBUK.PAY</span>
+    </button>
+    <a href="./ubuk-solidarite-talents.html" class="bnav-item"><span class="ico">🤝</span><span data-i18n="nav_talents">Solidarité</span></a>
+    <a href="./ubuk-erp.html" class="bnav-item"><span class="ico">📊</span><span>ERP</span></a>
+  </nav>
+  <script>
+    // STANDARD IMMUABLE D'IDENTIFICATION SOUVERAINE UBUK (ID-UBUK v3.0)
+    const UBUK_ID_ENGINE = Object.freeze({
+      VERSION: "3.0-LOCKED",
+      generate: function ({ role = "U", country = "237", phone = "", pin = "", name = "", sealType = "L" }) {
+        const cleanPhone = String(phone).replace(/\D/g, "");
+        const cleanRole = ["U", "A", "E", "G"].includes(role) ? role : "U";
+        const cleanSeal = ["L", "A", "D"].includes(sealType) ? sealType : "L";
+        const seed = `${cleanRole}|${country}|${cleanPhone}|${pin}|${name.trim().toUpperCase()}`;
+        let hashAcc = 0;
+        for (let i = 0; i < seed.length; i++) {
+          hashAcc = ((hashAcc << 5) - hashAcc + seed.charCodeAt(i)) | 0;
+        }
+        const hex4 = Math.abs(hashAcc).toString(16).toUpperCase().padStart(4, "0").slice(0, 4);
+        const digits = (country + cleanPhone).split("").map(Number);
+        const checkDigit = digits.reduce((sum, d, idx) => sum + d * ((idx % 2) + 1), 0) % 10;
+        return `UBK-${cleanRole}-${country}-${cleanPhone}-${cleanSeal}${hex4}-${checkDigit}`;
+      },
+      upgradeSeal: function (existingId, newSeal = "D") {
+        if (!/^UBK-[UAEG]-\d{2,3}-\d{7,12}-[LAD][0-9A-F]{4}-\d$/.test(existingId)) return existingId;
+        return existingId.replace(/-([LAD])([0-9A-F]{4}-\d)$/, `-${newSeal}$2`);
+      }
+    });
+
+    const SIX_COURONNES = [
+      {
+        title: { fr: "1. KIOSQUE, TERRAIN & SÛRETÉ", en: "1. KIOSK, FIELD & SECURITY", ar: "١. الكشك والميدان والأمان" },
+        pages: [
+          { file: "ubuk-one.html", name: "ubuk-one", desc: { fr: "Portail Central & Gouvernance (C01/L7)", en: "Central Portal & Governance (C01/L7)", ar: "البوابة المركزية والحوكمة" } },
+          { file: "ubuk-pay.html", name: "ubuk-pay", desc: { fr: "Noyau Double Rail Telcos & UBUK, USSD, API", en: "Dual-Rail Telcos & UBUK Core, USSD, API", ar: "نواة الدفع المزدوج والمحفظة" } },
+          { file: "ubuk-agent.html", name: "ubuk-agent", desc: { fr: "Accréditation Agent (*150*7711*9#) & Supervision", en: "Agent Accreditation & Supervision", ar: "اعتماد الوكلاء والإشراف" } },
+          { file: "ubuk-caisse.html", name: "ubuk-caisse", desc: { fr: "Caisse 3 Signatures & Supervision Float", en: "3-Signature Vault & Float Supervision", ar: "الصندوق الرقمي ثلاثي التوقيع" } },
+          { file: "ubuk-security.html", name: "ubuk-security", desc: { fr: "Float Shield Kiosques & Verrou SHA-256", en: "Float Shield Kiosks & SHA-256 Lock", ar: "درع السيولة وقفل التشفير" } },
+          { file: "ubuk-chat.html", name: "ubuk-chat", desc: { fr: "Messagerie E2EE & Groupes 200k+ (C10)", en: "E2EE Messaging & 200k+ Groups (C10)", ar: "المراسلة المشفرة والمجموعات" } },
+          { file: "ubuk-lens.html", name: "ubuk-lens", desc: { fr: "Satellite 11 : Lumière · Son · Air/LoRa", en: "Satellite 11: Light · Sound · Air/LoRa", ar: "العدسة الذكية والاتصال دون إنترنت" } }
+        ]
+      },
+      {
+        title: { fr: "2. INDIVIDU, FOYER & SOLIDARITÉ", en: "2. INDIVIDUAL, HOUSEHOLD & SOLIDARITY", ar: "٢. الفرد والأسرة والتضامن" },
+        pages: [
+          { file: "ubuk-sante.html", name: "ubuk-santé", desc: { fr: "Tiers-Payant Biométrique & Diagnostics", en: "Biometric Third-Party Payment & Diagnostics", ar: "التأمين الصحي البيومتري" } },
+          { file: "ubuk-falah.html", name: "ubuk-falah", desc: { fr: "Micro-Takaful Falah 80/20 (C08 · Tabarru)", en: "Falah 80/20 Micro-Takaful (C08 · Tabarru)", ar: "التكافل الاجتماعي فلاح ٨٠/٢٠" } },
+          { file: "ubuk-solidarite-talents.html", name: "ubuk-solidarite-talents", desc: { fr: "Bourse Talents & 4 Nécessiteux Prioritaires", en: "Talents Exchange & 4 Priority Needy Groups", ar: "بورصة المواهب والمحتاجين الأربعة" } },
+          { file: "ubuk-epargne.html?vue=foyer", name: "ubuk-epargne (Foyer)", desc: { fr: "Épargne Personnelle & Projets du Foyer", en: "Personal & Household Savings Plan", ar: "ادخار الأسرة والمشاريع" } }
+        ]
+      },
+      {
+        title: { fr: "3. ACES & FINANCE ISLAMIQUE", en: "3. ACES & ISLAMIC FINANCE", ar: "٣. خلايا الادخار والتمويل الإسلامي" },
+        pages: [
+          { file: "ubuk-epargne.html?vue=aces", name: "ubuk-epargne (ACES)", desc: { fr: "Épargne Collective ACES & Share-Out (C02)", en: "ACES Community Savings & Share-Out (C02)", ar: "الادخار الجماعي التضامني" } },
+          { file: "ubuk-zakat.html?vue=collecte", name: "ubuk-zakat", desc: { fr: "Zakāt 87,5 % / 12,5 % (C03 · L3-ZAKAT)", en: "Zakāt 87.5% / 12.5% (C03 · L3-ZAKAT)", ar: "الزكاة ٨٧.٥٪ / ١٢.٥٪" } },
+          { file: "ubuk-mizan.html", name: "ubuk-mizan", desc: { fr: "Ubuk-Mizan Bay aṣ-Ṣarf & Équilibre FX", en: "Ubuk-Mizan Bay aṣ-Ṣarf & FX Balance", ar: "الميزان والصرف الفوري" } }
+        ]
+      },
+      {
+        title: { fr: "4. SAVOIR, CLASSROOM & BIBLIOTHÈQUE", en: "4. KNOWLEDGE, CLASSROOM & LIBRARY", ar: "٤. المعرفة والفصل الدراسي والمكتبة" },
+        pages: [
+          { file: "ubuk-classroom.html", name: "ubuk-classroom", desc: { fr: "Scolarité 1 000 XAF, Bibliothèque & Formation", en: "1,000 XAF Tuition, Library & Training", ar: "التعليم والرسوم ١٠٠٠ فرنك والمكتبة" } },
+          { file: "ubuk-zakat.html?vue=bourses", name: "ubuk-zakat (Bourses)", desc: { fr: "Bourses & Dotations Études (Fī Sabīlillāh)", en: "Student Grants & Scholarships", ar: "منح الطلاب في سبيل الله" } },
+          { file: "ubuk-epargne.html?vue=education", name: "ubuk-epargne (Études)", desc: { fr: "Plan Épargne Scolaire & Fournitures", en: "Education & School Supplies Savings", ar: "خطة الادخار الدراسي" } }
+        ]
+      },
+      {
+        title: { fr: "5. MOBILITÉ & OBSERVATOIRE 54 ÉTATS", en: "5. MOBILITY & 54-STATE OBSERVATORY", ar: "٥. النقل ومرصد ٥٤ دولة" },
+        pages: [
+          { file: "ubuk-buraq.html", name: "ubuk-buraq", desc: { fr: "Transport Urbain & Logistique Buraq (C11)", en: "Buraq Urban Transport & Logistics (C11)", ar: "النقل الحضري والخدمات اللوجستية" } },
+          { file: "ubuk-observatoire.html", name: "ubuk-observatoire", desc: { fr: "Observatoire 54 États · MinFi / Conflits / Prix", en: "54-State Observatory · MinFi / Conflicts / Prices", ar: "مرصد ٥٤ دولة والأسعار" } }
+        ]
+      },
+      {
+        title: { fr: "6. ERP UNIVERSEL & COMPTABILITÉ", en: "6. UNIVERSAL ERP & ACCOUNTING", ar: "٦. نظام تخطيط الموارد الشامل والمحاسبة" },
+        pages: [
+          { file: "ubuk-erp.html", name: "ubuk-erp", desc: { fr: "SaaS Tous Secteurs · SYSCOHADA, IFRS & Zones Africaines", en: "All-Sector SaaS · SYSCOHADA, IFRS & African Zones", ar: "نظام شامل لجميع القطاعات ومتوافق مع القوانين الإفريقية" } }
+        ]
+      }
+    ];
+
+    const I18N = {
+      fr: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_erp_main: "UBUK.ERP • SAAS PRO", open_erp_sub: "Tous Secteurs Économiques & Financiers · SYSCOHADA / IFRS",
+        tab_compte: "1. Mon Compte", tab_aces: "2. ACES", tab_talents: "3. Solidarité & Talents",
+        c1_title: "Identité Numérique & Portefeuille", solde_lbl: "Solde Portefeuille", enroll_sub: "Disponible (Mobile Money / Caisse)",
+        t1_t: "Dépôt / Retrait", t1_s: "Cash-In / Cash-Out", t2_t: "Historique", t2_s: "Situation & reçus SHA-256",
+        t3_t: "Code USSD : *150*7711#", t3_s: "Clavier & Menu Hors-Ligne", t4_t: "Assistant Vocal", t4_s: "Dicter un ordre ou écouter",
+        aces_title: "ACES · Espoir de Moungo", aces_cta: "🪙 Gérer l'Alvéole & Partage de Fin de Cycle →",
+        fam_head: "Vitrine Solidarité & Talents", f2_cta: "Ouvrir la Grande Vitrine Solidarité & Talents →",
+        staff_warn: "✓ VÉRIFIER L'ACCRÉDITATION D'UN AGENT (*150*7711*9#)", drawer_title: "6 COURONNES · UBUK.ONE",
+        nav_home: "Accueil", nav_chat: "Chat", nav_talents: "Solidarité"
+      },
+      en: {
+        tagline: "Everytime · Everywhere · Everyone",
+        open_erp_main: "UBUK.ERP • SAAS PRO", open_erp_sub: "All Economic & Financial Sectors · SYSCOHADA / IFRS",
+        tab_compte: "1. My Account", tab_aces: "2. ACES", tab_talents: "3. Solidarity & Talents",
+        c1_title: "Digital Identity & Wallet", solde_lbl: "Wallet Balance", enroll_sub: "Available (Mobile Money / Vault)",
+        t1_t: "Deposit / Cash-Out", t1_s: "Cash-In / Cash-Out", t2_t: "History", t2_s: "Status & SHA-256 Receipts",
+        t3_t: "USSD Code : *150*7711#", t3_s: "Keypad & Offline Menu", t4_t: "Voice Assistant", t4_s: "Speak an order or listen",
+        aces_title: "ACES · Espoir de Moungo", aces_cta: "🪙 Manage Cell & End-of-Cycle Share-Out →",
+        fam_head: "Solidarity & Talents Showcase", f2_cta: "Open Full Solidarity & Talents Showcase →",
+        staff_warn: "✓ VERIFY AGENT ACCREDITATION (*150*7711*9#)", drawer_title: "6 CROWNS · UBUK.ONE",
+        nav_home: "Home", nav_chat: "Chat", nav_talents: "Solidarity"
+      },
+      ar: {
+        tagline: "في كل وقت · في كل مكان · للجميع",
+        open_erp_main: "UBUK.ERP • نظام شامل", open_erp_sub: "جميع القطاعات الاقتصادية والمالية · SYSCOHADA / IFRS",
+        tab_compte: "١. حسابي", tab_aces: "٢. خلايا ACES", tab_talents: "٣. التضامن والمواهب",
+        c1_title: "الهوية الرقمية والمحفظة", solde_lbl: "رصيد المحفظة", enroll_sub: "متاح (المحفظة / الصندوق)",
+        t1_t: "إيداع / سحب", t1_s: "سحب وإيداع فوري", t2_t: "السجل", t2_s: "الوضعية وإيصالات SHA-256",
+        t3_t: "رمز USSD : *150*7711#", t3_s: "لوحة المفاتيح دون إنترنت", t4_t: "المساعد الصوتي", t4_s: "أمر صوتي أو استماع",
+        aces_title: "ACES · أمل مونغو", aces_cta: "🪙 إدارة الخلية وتوزيع نهاية الدورة ←",
+        fam_head: "واجهة التضامن والمواهب", f2_cta: "افتح البوابة الكبرى للتضامن والمواهب ←",
+        staff_warn: "✓ التحقق من اعتماد الوكيل (*150*7711*9#)", drawer_title: "٦ تيجان · UBUK.ONE",
+        nav_home: "الرئيسية", nav_chat: "الدردشة", nav_talents: "التضامن"
+      }
+    };
+    let currentLang = "fr";
+    let activeTab = "compte";
+    let currentSolde = 125000;
+    const RECEIPTS_LOG = [
+      { id: "REC-SHA256-98A1", label: "Cotisation ACES · Espoir de Moungo", amount: "- 2 000 FCFA", date: "Hier · 14:12" },
+      { id: "REC-SHA256-44C9", label: "Dépôt CICO · Kiosque Akwa Douala", amount: "+ 50 000 FCFA", date: "10 Déc · 09:45" },
+      { id: "REC-SHA256-11F0", label: "Souscription Falah Central (80/20)", amount: "- 1 000 FCFA", date: "05 Déc · 16:30" }
+    ];
+
+    function previewUserPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        localStorage.setItem("ubuk_user_photo", dataUrl);
+        const sasImg = document.getElementById("sasPhotoPreviewImg");
+        const sasIco = document.getElementById("sasPhotoIcon");
+        if (sasImg) { sasImg.src = dataUrl; sasImg.style.display = "block"; }
+        if (sasIco) sasIco.style.display = "none";
+        applyUserPhoto(dataUrl);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function applyUserPhoto(dataUrl) {
+      const img = document.getElementById("idCardPhotoImg");
+      const ini = document.getElementById("idCardInitials");
+      if (img && dataUrl) {
+        img.src = dataUrl;
+        img.style.display = "block";
+        if (ini) ini.style.display = "none";
+      }
+    }
+
+    function validerSasEntree() {
+      const nom = document.getElementById("regFullName").value.trim();
+      const pays = document.getElementById("regCountryCode").value;
+      const tel = document.getElementById("regPhone1").value.replace(/\s+/g, "");
+      const pin = document.getElementById("regPinCode").value.trim();
+      const photoData = localStorage.getItem("ubuk_user_photo");
+      const err = document.getElementById("sasErrorMsg");
+
+      if (!photoData) { err.textContent = "📸 Photo obligatoire : prenez ou choisissez votre photo avant d'entrer."; err.style.display = "block"; return; }
+      if (nom.length < 3) { err.textContent = "⚠️ Veuillez saisir votre nom complet."; err.style.display = "block"; return; }
+      if (tel.length < 7) { err.textContent = "⚠️ Numéro de téléphone invalide."; err.style.display = "block"; return; }
+      if (!/^\d{4}$/.test(pin)) { err.textContent = "⚠️ Le code PIN doit comporter exactement 4 chiffres."; err.style.display = "block"; return; }
+
+      err.style.display = "none";
+      const initials = nom.split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase() || "UB";
+      const idSouverain = UBUK_ID_ENGINE.generate({ role: "U", country: pays, phone: tel, pin: pin, name: nom, sealType: "L" });
+
+      localStorage.setItem("ubuk_user_name", nom);
+      localStorage.setItem("ubuk_user_phone", tel);
+      localStorage.setItem("ubuk_user_country", pays);
+      localStorage.setItem("ubuk_user_id", idSouverain);
+      sessionStorage.setItem("ubuk_unlocked", "1");
+
+      document.getElementById("idCardName").textContent = nom;
+      document.getElementById("idCardInitials").textContent = initials;
+      document.getElementById("idCardCode").textContent = idSouverain;
+      applyUserPhoto(photoData);
+      document.getElementById("pinGate").classList.add("unlocked");
+    }
+
+    function toggleArchitectMode() {
+      const isArch = document.body.classList.toggle("architect-mode");
+      const btn = document.getElementById("modeToggleBtn");
+      if (btn) btn.textContent = isArch ? "📐 Mode Architecte" : "👁️ Mode Usager";
+    }
+
+    function parlerTexte(texte) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(texte);
+      msg.lang = currentLang === "en" ? "en-US" : currentLang === "ar" ? "ar-SA" : "fr-FR";
+      msg.rate = 0.96;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function parlerEcranActif() {
+      const panel = document.getElementById("view-" + activeTab);
+      if (!panel) return;
+      parlerTexte(panel.innerText.replace(/\s+/g, " ").trim());
+    }
+
+    function demarrerEcouteVocale() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById("voiceStatusText");
+      if (!SpeechRec) {
+        statusEl.textContent = "⚠️ Micro non supporté sur ce navigateur. Utilisez les raccourcis ci-dessous.";
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = currentLang === "en" ? "en-US" : currentLang === "ar" ? "ar-SA" : "fr-FR";
+      statusEl.textContent = "🎧 Écoute en cours... Parlez maintenant";
+      rec.onresult = function (event) {
+        const transcript = event.results[0][0].transcript;
+        statusEl.textContent = "🗣️ Ordre reconnu : « " + transcript + " »";
+        executerOrdreVocal(transcript);
+      };
+      rec.onerror = function () { statusEl.textContent = "⚠️ Aucun son détecté. Réessayez."; };
+      rec.start();
+    }
+
+    function executerOrdreVocal(commande) {
+      const cmd = commande.toLowerCase();
+      const statusEl = document.getElementById("voiceStatusText");
+      if (cmd.includes("épargne") || cmd.includes("epargne") || cmd.includes("1000") || cmd.includes("mille")) {
+        currentSolde = Math.max(0, currentSolde - 1000);
+        document.getElementById("walletBalanceDisplay").textContent = currentSolde.toLocaleString("fr-FR") + " FCFA";
+        RECEIPTS_LOG.unshift({ id: "REC-SHA256-" + Math.floor(1000 + Math.random() * 9000), label: "Épargne Vocale ACES", amount: "- 1 000 FCFA", date: "À l'instant" });
+        const rep = "Ordre exécuté : 1 000 francs transférés vers votre épargne ACES.";
+        if (statusEl) statusEl.textContent = "✅ " + rep;
+        parlerTexte(rep);
+      } else if (cmd.includes("appelle") || cmd.includes("fils")) {
+        const rep = "Ouverture de l'appel vers votre contact familial.";
+        if (statusEl) statusEl.textContent = "📞 " + rep;
+        parlerTexte(rep);
+        window.location.href = "tel:+237679705038";
+      } else if (cmd.includes("aces") || cmd.includes("groupe")) {
+        closeModal("voiceModalBackdrop");
+        switchView("aces", document.querySelectorAll(".stab")[1]);
+        parlerTexte("Ouverture de votre alvéole ACES Espoir de Moungo.");
+      } else if (cmd.includes("solde") || cmd.includes("compte")) {
+        parlerTexte("Votre solde disponible est de " + currentSolde + " francs CFA.");
+      } else {
+        parlerTexte("Ordre compris : " + commande);
+      }
+    }
+
+    function openHistoryModal() {
+      const list = document.getElementById("historyReceiptsList");
+      list.innerHTML = RECEIPTS_LOG.map(r =>
+        '<div style="background:var(--bg-cream); border:1px solid var(--border); border-radius:9px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">' +
+          '<div><strong>' + r.label + '</strong><div style="font-size:9.5px; color:var(--muted);">' + r.date + ' &bull; ' + r.id + '</div></div>' +
+          '<span style="font-weight:900; color:var(--emerald-dark);">' + r.amount + '</span>' +
+        '</div>'
+      ).join("");
+      openModal("historyModalBackdrop");
+    }
+
+    function openUssdModal() { openModal("ussdModalBackdrop"); }
+    function openVoiceModal() { openModal("voiceModalBackdrop"); }
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add("open"); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("open"); }
+
+    function switchView(viewName, btn) {
+      activeTab = viewName;
+      document.querySelectorAll(".stab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+    }
+
+    function togglePoleGroup(idx) {
+      const grp = document.getElementById("pole-grp-" + idx);
+      if (grp) grp.classList.toggle("expanded");
+    }
+
+    function renderDrawer() {
+      const container = document.getElementById("drawerList");
+      container.innerHTML = SIX_COURONNES.map((p, idx) => {
+        const expandedClass = idx === 0 ? " expanded" : "";
+        const itemsHtml = p.pages.map(pg =>
+          '<a href="./' + pg.file + '" class="drawer-subitem">' +
+            '<div><strong>↳ ' + pg.name + '</strong><small>' + (pg.desc[currentLang] || pg.desc.fr) + '</small></div>' +
+            '<span style="color:var(--emerald); font-weight:900;">→</span>' +
+          '</a>'
+        ).join("");
+        return (
+          '<div class="drawer-pole-group' + expandedClass + '" id="pole-grp-' + idx + '">' +
+            '<button type="button" class="drawer-pole-title" onclick="togglePoleGroup(' + idx + ')">' +
+              '<span>' + (p.title[currentLang] || p.title.fr) + '</span><span>▾</span>' +
+            '</button>' +
+            '<div class="drawer-pole-items">' + itemsHtml + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const dict = I18N[lang] || I18N.fr;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderDrawer();
+    }
+
+    function updateOnlineStatus() {
+      const banner = document.getElementById("offlineIndicator");
+      if (banner) banner.style.display = navigator.onLine ? "none" : "block";
+    }
+
+    function initPwaManifest() {
+      const fav = document.querySelector('link[rel="icon"]');
+      const beeIcon = fav ? fav.href : "";
+      const manifestObj = {
+        name: "UBUK.ONE — Portail Souverain",
+        short_name: "UBUK.ONE",
+        start_url: "./ubuk-one.html",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#063b2c",
+        icons: [{ src: beeIcon, sizes: "192x192 512x512", type: "image/svg+xml" }]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestLink = document.getElementById("pwa-manifest");
+      if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+    }
+
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    window.addEventListener("DOMContentLoaded", function () {
+      renderDrawer();
+      initPwaManifest();
+      updateOnlineStatus();
+      const savedName = localStorage.getItem("ubuk_user_name");
+      const savedId = localStorage.getItem("ubuk_user_id");
+      const savedPhoto = localStorage.getItem("ubuk_user_photo");
+      if (savedName && savedId) {
+        document.getElementById("idCardName").textContent = savedName;
+        document.getElementById("idCardCode").textContent = savedId;
+        document.getElementById("idCardInitials").textContent = savedName.split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase() || "UB";
+        if (savedId.includes("-D")) {
+          document.getElementById("idCardPhaseSub").textContent = "Certification Phase 2 · Double Enrôlement (D)";
+          document.getElementById("idSealBadge").textContent = "🟢 Sceau Double Enrôlement (D) · Certifié";
+        }
+      }
+      if (savedPhoto) applyUserPhoto(savedPhoto);
+      if (sessionStorage.getItem("ubuk_unlocked") === "1") {
+        document.getElementById("pinGate").classList.add("unlocked");
+      }
+    });
+  </script>
+</body>
+</html>
+
