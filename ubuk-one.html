@@ -746,3 +746,50 @@
     }
 
     function initPwaManifest() {
+      const svgSource = [
+        '<svg xmlns="http://w3.org" viewBox="0 0 150 140">',
+        '<rect width="150" height="140" rx="32" fill="#064e3b"/>',
+        '<circle cx="75" cy="32" r="10" fill="none" stroke="#e5b84b" stroke-width="4.5"/>',
+        '<path d="M68 24 C65 14, 58 14, 52 18 M82 24 C85 14, 92 14, 98 18" fill="none" stroke="#e5b84b" stroke-width="4.5" stroke-linecap="round"/>',
+        '<path d="M72 46 C48 28, 15 45, 38 72 C52 88, 68 62, 75 56 C82 62, 98 88, 112 72 C135 45, 102 28, 78 46" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>',
+        '<path d="M58 65 C56 94, 75 112, 75 112 C75 112, 94 94, 92 65 Z" fill="none" stroke="#e5b84b" stroke-width="4.5"/>',
+        '<path d="M59 77 L91 77 M62 89 L88 89 M67 100 L83 100" stroke="#e5b84b" stroke-width="3.5" stroke-linecap="round"/>',
+        '</svg>'
+      ].join("");
+
+      const beeIcon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgSource);
+
+      const manifestObj = {
+        name: "UBUK.ONE — Portail Souverain & UBUK.PAY",
+        short_name: "UBUK.ONE",
+        start_url: "./ubuk-one.html",
+        display: "standalone",
+        background_color: "#f7f6f0",
+        theme_color: "#064e3b",
+        icons: [
+          {
+            src: beeIcon,
+            sizes: "192x192 512x512",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestLink = document.getElementById("pwa-manifest");
+      if (manifestLink) {
+        manifestLink.href = URL.createObjectURL(blob);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      renderDrawer();
+      initPwaManifest();
+      if (sessionStorage.getItem("ubuk_unlocked") === "1") {
+        document.getElementById("pinGate").classList.add("unlocked");
+      }
+    });
+  </script>
+</body>
+</html>
+    
