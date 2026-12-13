@@ -201,6 +201,71 @@
     .btn-emerald {
       background: var(--emerald); color: #ffffff; border: none;
       border-radius: 10px; padding: 11px; font-weight: 800; font-size: 12.5px;
+          .staff-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--emerald-soft); border: 1px solid #a7f3d0;
+      border-radius: 11px; padding: 11px 12px;
+      font-size: 11px; font-weight: 700; color: var(--emerald-dark);
+      text-decoration: none; margin-bottom: 12px;
+    }
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 900;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: -340px; width: 315px; max-width: 88vw; height: 100%;
+      background: var(--card); border-left: 2px solid var(--gold); z-index: 950;
+      display: flex; flex-direction: column; transition: right 0.28s ease;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; background: var(--emerald); color: #fff;
+      border-bottom: 1.5px solid var(--gold);
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .drawer-pole-group { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+    .drawer-pole-title {
+      width: 100%; background: #f1efe6; border: none; text-align: left;
+      font-size: 11px; font-weight: 900; color: var(--emerald-dark);
+      padding: 9px 11px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-pole-items { padding: 6px; display: none; background: #fff; }
+    .drawer-pole-group.expanded .drawer-pole-items { display: block; }
+    .drawer-subitem {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-cream); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 5px;
+      text-decoration: none; color: var(--text);
+    }
+    .drawer-subitem:last-child { margin-bottom: 0; }
+    .drawer-subitem:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .drawer-subitem strong { display: block; font-size: 11.5px; font-weight: 800; color: var(--emerald-dark); }
+    .drawer-subitem small { display: block; font-size: 10px; color: var(--muted); }
+    .official-legal-watermark {
+      text-align: center; font-size: 10px; color: var(--muted);
+      line-height: 1.55; padding: 10px 6px;
+    }
+    .official-legal-watermark strong { color: var(--emerald-dark); }
+    .official-legal-watermark a { color: var(--emerald); font-weight: 700; text-decoration: none; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 800;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+    }
+    .bnav-item {
+      text-decoration: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 9.5px; font-weight: 800; gap: 2px;
+    }
+    .bnav-item.active, .bnav-item:hover { color: var(--emerald); }
+    .bnav-item span.ico { font-size: 16px; }
+  </style>
+</head>
+  
 <body>
 
   <!-- ÉCRAN D'ENTRÉE : CODE PIN & BIOMÉTRIE -->
