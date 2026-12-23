@@ -166,4 +166,138 @@
           <option value="W-07 : Audit Fiduciaire ONECCA">W-07 : Audit Fiduciaire ONECCA</option>
         </select>
         <label><strong>2. Montant de la dotation (XAF) :</strong></label><br>
-        
+             <input type="number" id="waqf-amount" value="10000" min="500" style="width:100%; padding:7px; margin:6px 0 10px 0; border-radius:6px; border:1px solid #cbd5e1;">
+        <button class="btn-waqf" style="width:100%;" onclick="generateWaqfReceipt()">Émettre la Waqfiyyah Numérique (SHA-256)</button>
+      </div>
+      <div class="card">
+        <h2>Audit Libre &amp; Contrôle Inopiné (Article 6)</h2>
+        <p>Tout citoyen, parent, savant ou cabinet ONECCA peut vérifier librement l'empreinte SHA-256 d'un reçu et la concordance des fonds cantonnés :</p>
+        <pre class="sha" id="sha-output">Aucune transaction émise dans cette session. Cliquez sur « Émettre la Waqfiyyah Numérique » pour générer un reçu horodaté SHA-256.</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const matrices = {
+  "36": [
+    { v: "36:1", cells: [{t:"يس", c:"c-div", d:"Lettres isolées (Yā 2 temps, Sīn 6 temps). Sens confié à Allah (Jumhūr)."}, {t:"—", c:"c-part"}, {t:"—", c:"c-part"}, {t:"—", c:"c-part"}] },
+    { v: "36:2", cells: [{t:"ق-ر-أ", c:"c-rev", d:"Al-Qurʾān : le Livre récité et rassemblé."}, {t:"ح-ك-م", c:"c-div", d:"Al-Ḥakīm : doté d'une sagesse parfaite et inviolable."}, {t:"—", c:"c-part"}, {t:"—", c:"c-part"}] },
+    { v: "36:3", cells: [{t:"—", c:"c-part"}, {t:"ر-س-ل", c:"c-rev", d:"Al-Mursalīn : les Messagers envoyés avec la vérité."}, {t:"—", c:"c-part"}, {t:"—", c:"c-part"}] },
+    { v: "36:4", cells: [{t:"—", c:"c-part"}, {t:"ص-ر-ط", c:"c-rev", d:"Ṣirāṭ : la voie claire et droite."}, {t:"ق-و-م", c:"c-div", d:"Mustaqīm : rectitude absolue sans déviation."}, {t:"—", c:"c-part"}] },
+    { v: "36:5", cells: [{t:"—", c:"c-part"}, {t:"ن-ز-ل", c:"c-rev", d:"Tanzīl : révélation descendue par étapes."}, {t:"ع-ز-ز", c:"c-div", d:"Al-ʿAzīz : le Tout-Puissant."}, {t:"ر-ح-م", c:"c-div", d:"Ar-Raḥīm : le Très-Miséricordieux."}] }
+  ],
+  "108": [
+    { v: "108:1", cells: [{t:"—", c:"c-part"}, {t:"ع-ط-و", c:"c-div", d:"Aʿṭaynā : don abondant et gratuit."}, {t:"ك-ث-ر", c:"c-rev", d:"Al-Kawthar : abondance intarissable de bien."}, {t:"—", c:"c-part"}] },
+    { v: "108:2", cells: [{t:"ص-ل-و", c:"c-hum", d:"Fa-ṣalli : accomplis la prière."}, {t:"ر-ب-ب", c:"c-div", d:"Li-Rabbika : pour ton Seigneur et Éducateur."}, {t:"ن-ح-ر", c:"c-hum", d:"Wa-nḥar : et sacrifie en Son Nom."}, {t:"—", c:"c-part"}] },
+    { v: "108:3", cells: [{t:"—", c:"c-part"}, {t:"ش-ن-أ", c:"c-warn", d:"Shāniʾaka : celui qui te hait et te rejette."}, {t:"—", c:"c-part"}, {t:"ب-ت-ر", c:"c-warn", d:"Al-Abtar : coupé de toute postérité et continuité."}] }
+  ],
+  "112": [
+    { v: "112:1", cells: [{t:"ق-و-ل", c:"c-rev", d:"Qul : proclame."}, {t:"أ-ل-ه", c:"c-div", d:"Allāh : le Seul Vénéré."}, {t:"أ-ح-د", c:"c-div", d:"Aḥad : Unicité absolue (bouclage haut)."}, {t:"—", c:"c-part"}] },
+    { v: "112:2", cells: [{t:"أ-ل-ه", c:"c-div", d:"Allāh : l'Absolu."}, {t:"ص-م-د", c:"c-div", d:"Aṣ-Ṣamad : Celui vers qui tout tend et qui n'a besoin de rien."}, {t:"—", c:"c-part"}, {t:"—", c:"c-part"}] },
+    { v: "112:3", cells: [{t:"—", c:"c-part"}, {t:"و-ل-د", c:"c-div", d:"Lam yalid : Il n'a pas engendré."}, {t:"—", c:"c-part"}, {t:"و-ل-د", c:"c-div", d:"Wa lam yūlad : et n'a pas été engendré."}] },
+    { v: "112:4", cells: [{t:"—", c:"c-part"}, {t:"ك-و-ن", c:"c-part"}, {t:"ك-ف-أ", c:"c-div", d:"Kufuwan : nul égal ou semblable."}, {t:"أ-ح-د", c:"c-div", d:"Aḥad : Unicité absolue (bouclage bas)."}] }
+  ],
+  "113": [
+    { v: "113:1", cells: [{t:"ق-و-ل", c:"c-rev", d:"Qul : dis."}, {t:"ع-و-ذ", c:"c-hum", d:"Aʿūdhu : je cherche refuge."}, {t:"ر-ب-ب", c:"c-div", d:"Rabb : Maître et Éducateur."}, {t:"ف-ل-ق", c:"c-div", d:"Al-Falaq : Celui qui fend l'aube et le grain."}] },
+    { v: "113:2", cells: [{t:"—", c:"c-part"}, {t:"ش-ر-ر", c:"c-warn", d:"Sharr : mal actif (pilier vertical)."}, {t:"—", c:"c-part"}, {t:"خ-ل-ق", c:"c-rev", d:"Khalaq : toute la création (niveau cosmique)."}] },
+    { v: "113:3", cells: [{t:"—", c:"c-part"}, {t:"ش-ر-ر", c:"c-warn", d:"Sharr : mal actif."}, {t:"غ-س-ق", c:"c-warn", d:"Ghāsiq : obscurité profonde."}, {t:"و-ق-ب", c:"c-warn", d:"Waqab : lorsqu'elle s'engouffre."}] },
+    { v: "113:4", cells: [{t:"—", c:"c-part"}, {t:"ش-ر-ر", c:"c-warn", d:"Sharr : mal actif."}, {t:"ن-ف-ث", c:"c-warn", d:"Naffāthāt : souffles subtils."}, {t:"ع-ق-د", c:"c-warn", d:"ʿUqad : sur les nœuds."}] },
+    { v: "113:5", cells: [{t:"—", c:"c-part"}, {t:"ش-ر-ر", c:"c-warn", d:"Sharr : mal actif."}, {t:"ح-س-د", c:"c-warn", d:"Ḥāsid : l'envieux."}, {t:"ح-س-د", c:"c-warn", d:"Ḥasad : lorsqu'il envie activement."}] }
+  ],
+  "114": [
+    { v: "114:1", cells: [{t:"ق-و-ل", c:"c-rev", d:"Qul : dis."}, {t:"ع-و-ذ", c:"c-hum", d:"Aʿūdhu : je cherche abri."}, {t:"ر-ب-ب", c:"c-div", d:"Rabb : Éducateur (Attribut 1)."}, {t:"ن-و-س", c:"c-hum", d:"An-Nās : l'humanité."}] },
+    { v: "114:2", cells: [{t:"—", c:"c-part"}, {t:"—", c:"c-part"}, {t:"م-ل-ك", c:"c-div", d:"Malik : Souverain absolu (Attribut 2)."}, {t:"ن-و-س", c:"c-hum", d:"An-Nās : des humains."}] },
+    { v: "114:3", cells: [{t:"—", c:"c-part"}, {t:"—", c:"c-part"}, {t:"أ-ل-ه", c:"c-div", d:"Ilāh : Seul Vénéré (Attribut 3)."}, {t:"ن-و-س", c:"c-hum", d:"An-Nās : des humains."}] },
+    { v: "114:4", cells: [{t:"—", c:"c-part"}, {t:"ش-ر-ر", c:"c-warn", d:"Sharr : mal."}, {t:"و-س-و-س", c:"c-warn", d:"Waswās : chuchotement obsédant."}, {t:"خ-ن-س", c:"c-warn", d:"Khannās : qui se tapit dès le rappel d'Allah."}] },
+    { v: "114:5", cells: [{t:"—", c:"c-part"}, {t:"و-س-و-س", c:"c-warn", d:"Yuwaswisu : insuffle."}, {t:"ص-د-ر", c:"c-hum", d:"Ṣudūr : dans les poitrines."}, {t:"ن-و-س", c:"c-hum", d:"An-Nās : des hommes."}] },
+    { v: "114:6", cells: [{t:"—", c:"c-part"}, {t:"ج-ن-ن", c:"c-warn", d:"Al-Jinnah : parmi les djinns invisibles."}, {t:"—", c:"c-part"}, {t:"ن-و-س", c:"c-hum", d:"An-Nās : et les humains visibles."}] }
+  ]
+};
+
+function renderMatrix(id) {
+  const rows = matrices[id];
+  let html = '<table class="matrix"><tr><th>Verset</th><th>Pos. 1 (Ouverture)</th><th>Pos. 2</th><th>Pos. 3</th><th>Pos. 4 (Clôture)</th></tr>';
+  rows.forEach(r => {
+    html += `<tr><td>${r.v}</td>`;
+    r.cells.forEach(cell => {
+      const msg = cell.d ? cell.d.replace(/'/g, "\\'") : "Particule grammaticale sans racine.";
+      html += `<td class="${cell.c}" onclick="document.getElementById('root-detail').innerText='${r.v} → ${cell.t} : ${msg}'">${cell.t}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  document.getElementById('matrix-container').innerHTML = html;
+}
+
+function showTab(name) {
+  ['rasm', 'clock', 'majlis', 'waqf'].forEach(t => {
+    document.getElementById('tab-' + t).classList.add('hidden');
+    document.getElementById('tab-btn-' + t).classList.remove('active');
+  });
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.getElementById('tab-btn-' + name).classList.add('active');
+}
+
+function setRole(role) {
+  const badge = document.getElementById('role-badge');
+  const panel = document.getElementById('scholar-panel');
+  if (role === 'n1') {
+    badge.className = 'badge b-n1';
+    badge.innerText = 'Niveau 1 : Apprenant / Contributeur';
+    panel.classList.add('hidden');
+  } else if (role === 'n2') {
+    badge.className = 'badge b-n2';
+    badge.innerText = 'Niveau 2 : Dépositaire Technique / Cabinet ONECCA (Réserve doctrinale)';
+    panel.classList.add('hidden');
+  } else {
+    badge.className = 'badge b-n3';
+    badge.innerText = 'Niveau 3 : Conseil des Savants Accrédités (Sceau Ijāzah actif)';
+    panel.classList.remove('hidden');
+  }
+}
+
+function attestNote() {
+  const txt = document.getElementById('scholar-note').value.trim();
+  if (!txt) return;
+  const list = document.getElementById('attested-list');
+  const now = new Date().toISOString();
+  list.innerHTML += `<div style="border-left:4px solid #059669; padding:8px; background:#f8fafc; margin-bottom:6px;"><strong>[SCEAU IJĀZAH — ${now}]</strong><br>${txt}</div>`;
+  document.getElementById('scholar-note').value = '';
+}
+
+async function generateWaqfReceipt() {
+  const target = document.getElementById('waqf-target').value;
+  const amount = document.getElementById('waqf-amount').value;
+  const ts = new Date().toISOString();
+  const payload = `WAQF-MMN-FEFEO|${ts}|${target}|${amount}XAF|RIBA:0.00%`;
+  const encoder = new TextEncoder();
+  const data = encoder.encode(payload);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  document.getElementById('sha-output').innerText =
+    `CERTIFICAT WAQFIYYAH NUMÉRIQUE (0,00 % RIBĀ)\n` +
+    `--------------------------------------------------\n` +
+    `Horodatage : ${ts}\n` +
+    `Affectation : ${target}\n` +
+    `Montant Cantonné : ${amount} XAF\n` +
+    `Contrôle : Double signature (FEFEO + Cabinet ONECCA) & Audit Inopiné Libre\n` +
+    `Empreinte SHA-256 :\n${hashHex}`;
+}
+
+function setLang(lang) {
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  const titles = {
+    fr: "MMN Institute / FEFEO Group — Plateforme Rasm, Horloge & Waqf",
+    en: "MMN Institute / FEFEO Group — Rasm, Lunar Clock & Waqf Platform",
+    ar: "معهد مولا موسى نغيامسا / مجموعة فيفيو — منصة الرسم والساعة والوقف التعليمي"
+  };
+  document.getElementById('app-title').innerText = titles[lang];
+}
+
+renderMatrix('36');
+</script>
+</body>
+</html>
+
