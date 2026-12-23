@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UBUK / MMN Institute — Plateforme Trilingue Rasm, Tajwīd, Horloge & Waqf</title>
+<style>
+  :root {
+    --primary: #064e3b;
+    --accent: #059669;
+    --gold: #d97706;
+    --navy: #1e3a8a;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 3px solid var(--gold); }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select { padding: 7px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  .btn-waqf { background: var(--gold); color: #fff; border-color: #b45309; }
+  .btn-waqf:hover { background: #b45309; }
+  .btn-tab { background: #fff; color: var(--text); }
+  .btn-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .container { max-width: 1180px; margin: 18px auto; padding: 0 16px; }
+  .banner-jumhur { background: #fffbeb; border: 1px solid #f59e0b; border-left: 5px solid var(--gold); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card h2 { margin: 0 0 8px 0; font-size: 1rem; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  table.matrix { width: 100%; border-collapse: collapse; direction: rtl; text-align: center; margin-top: 8px; }
+  table.matrix th { background: #0f172a; color: #fff; padding: 8px 6px; font-size: 0.82rem; }
+  table.matrix td { border: 1px solid #cbd5e1; padding: 8px 6px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+  .c-div { background: #fef3c7; color: #92400e; }
+  .c-rev { background: #dcfce7; color: #166534; }
+  .c-hum { background: #dbeafe; color: #1e40af; }
+  .c-warn { background: #fee2e2; color: #991b1b; }
+  .c-part { color: #94a3b8; font-weight: 400; }
+  .hidden { display: none; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .b-n1 { background: #dbeafe; color: #1e40af; }
+  .b-n2 { background: #fef3c7; color: #92400e; }
+  .b-n3 { background: #dcfce7; color: #166534; }
+  pre.sha { background: #0f172a; color: #fde68a; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="app-title">MMN Institute / FEFEO Group — Plateforme Rasm, Horloge &amp; Waqf</h1>
+    <small id="app-sub">Triangle Pédagogique • Horloge Astronomique &amp; Alvéolaire • Gouvernance 3 Niveaux • Audit SHA-256</small>
+  </div>
+  <div class="toolbar">
+    <select id="lang-select" onchange="setLang(this.value)">
+      <option value="fr">Français (FR)</option>
+      <option value="en">English (EN)</option>
+      <option value="ar">العربية (AR)</option>
+    </select>
+    <select id="role-select" onchange="setRole(this.value)">
+      <option value="n1">Niveau 1 : Apprenant / Waqif</option>
+      <option value="n2">Niveau 2 : Dépositaire / Cabinet ONECCA</option>
+      <option value="n3">Niveau 3 : Conseil des Savants (Majlis)</option>
+    </select>
+    <button class="btn-waqf" onclick="showTab('waqf')" id="btn-waqf-top">Bouton Waqf (0,00 % Ribā)</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="banner-jumhur" id="jumhur-note">
+    <strong>Verrou Méthodologique (Jumhūr al-ʿUlamāʾ) :</strong> Toute explication théologique ou exégétique est strictement subordonnée au consensus et à l'avis de la majorité des savants qualifiés. L'astronomie d'observation (<em>Ḥisāb</em>) est utilisée uniquement pour le calendrier lunaire des 114 sourates et les horaires de prière.
+  </div>
+
+  <div class="toolbar" style="margin-bottom: 14px;">
+    <button class="btn-tab active" id="tab-btn-rasm" onclick="showTab('rasm')">1. Grilles Rasm &amp; Triangle</button>
+    <button class="btn-tab" id="tab-btn-clock" onclick="showTab('clock')">2. Horloge Lunaire &amp; 8 Repères</button>
+    <button class="btn-tab" id="tab-btn-majlis" onclick="showTab('majlis')">3. Parole des Savants (Majlis)</button>
+    <button class="btn-tab" id="tab-btn-waqf" onclick="showTab('waqf')">4. Waqf &amp; Audit Libre SHA-256</button>
+  </div>
+
+  <!-- TAB 1: RASM & TRIANGLE -->
+  <div id="tab-rasm">
+    <div class="grid-cards">
+      <div class="card">
+        <h2>Sommet 1 : Rasm &amp; Planchette (Lawḥ)</h2>
+        <p>Alignement spatial droite-à-gauche des squelettes consonantiques à leur position exacte.</p>
+      </div>
+      <div class="card">
+        <h2>Sommet 2 : Tajwīd &amp; Talaqqī</h2>
+        <p>Synchronisation visuelle et orale auprès d'un maître qualifié (ex. <strong>يس</strong> : <em>Yā</em> 2 temps, <em>Sīn</em> 6 temps).</p>
+      </div>
+      <div class="card">
+        <h2>Sommet 3 : Racines &amp; Consensus</h2>
+        <p>Observation des symétries verticales et validation exclusive par le Conseil des Savants (Niveau 3).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>Matrice Visuelle Droite-à-Gauche des Racines</h2>
+        <select id="surah-select" onchange="renderMatrix(this.value)">
+          <option value="36">Sourate 36 — Yā-Sīn (36:1–5 • Pivot ي)</option>
+          <option value="108">Sourate 108 — Al-Kawthar (108:1–3)</option>
+          <option value="112">Sourate 112 — Al-Ikhlāṣ (112:1–4)</option>
+          <option value="113">Sourate 113 — Al-Falaq (113:1–5)</option>
+          <option value="114">Sourate 114 — An-Nās (114:1–6)</option>
+        </select>
+      </div>
+      <div id="matrix-container"></div>
+      <p id="root-detail" style="margin-top:10px; font-size:0.88rem; color:var(--primary); font-weight:600;">Cliquez sur une cellule racine pour afficher sa nuance lexicale attestée.</p>
+    </div>
+  </div>
+
+  <!-- TAB 2: HORLOGE ASTRONOMIQUE & ALVEOLAIRE -->
+  <div id="tab-clock" class="hidden">
+    <div class="grid-cards">
+      <div class="card">
+        <h2>Architecture Circulaire &amp; Abeille (6 Alvéoles)</h2>
+        <ul>
+          <li><strong>Centre Fixe :</strong> Rasm &amp; Sūrat al-Fātiḥah (ouverture permanente).</li>
+          <li><strong>Anneau 1 (Jour) :</strong> 5 prières &amp; récitation Tajwīd.</li>
+          <li><strong>Anneau 2 (Semaine) :</strong> 7 jours jusqu'au Jumuʿah.</li>
+          <li><strong>Anneau 3 (Mois Lunaire) :</strong> 29/30 jours = 114 sourates complètes.</li>
+          <li><strong>Hexagone de l'Abeille :</strong> 6 alvéoles d'organisation spatiale.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Les 8 Repères Directionnels (« Huit Têtes »)</h2>
+        <ul>
+          <li><strong>Repères 1 &amp; 5 (Nord ↔ Sud) :</strong> Nouvelle Lune (<em>Hilāl</em>, J1) ↔ Pleine Lune (<em>Badr</em>, J15).</li>
+          <li><strong>Repères 3 &amp; 7 (Est ↔ Ouest) :</strong> Premier Quartier (J7–8) ↔ Dernier Quartier (J22–23).</li>
+          <li><strong>Repères 2, 4, 6, 8 (4 Diagonales) :</strong> Phases intermédiaires du cycle lunaire.</li>
+          <li><strong>Rappel Coranique (69:17) :</strong> Équilibre cosmique des 8 porteurs du Trône.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PAROLE DES SAVANTS -->
+  <div id="tab-majlis" class="hidden">
+    <div class="card">
+      <h2>Portail Souverain du Conseil des Savants (Majlis al-ʿUlamāʾ — Niveau 3)</h2>
+      <p>Statut actif de votre session : <span id="role-badge" class="badge b-n1">Niveau 1 : Apprenant / Contributeur</span></p>
+      <p>Chaque fiche pédagogique porte obligatoirement le statut <strong>« En attente de validation du Conseil des Savants »</strong> tant qu'elle n'a pas reçu le sceau d'<em>Ijāzah</em> d'un membre accrédité (Malikite, Hanafite, Chafiite, Hanbalite).</p>
+      <div id="scholar-panel" class="hidden" style="background:#ecfdf5; border:1px solid #059669; padding:12px; border-radius:6px; margin-top:10px;">
+        <strong>Espace Réservé Niveau 3 (Savant Accrédité) :</strong>
+        <textarea id="scholar-note" rows="3" style="width:100%; margin:6px 0; padding:6px;" placeholder="Saisir une attestation officielle, une remarque de Tajwīd ou un avis conforme au Jumhūr..."></textarea>
+        <button style="background:#059669; color:#fff;" onclick="attestNote()">Apposer le Sceau d'Ijāzah</button>
+      </div>
+      <div id="attested-list" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BOUTON WAQF & AUDIT LIBRE -->
+  <div id="tab-waqf" class="hidden">
+    <div class="grid-cards">
+      <div class="card">
+        <h2>Bouton Waqf Automatisé (0,00 % Ribā)</h2>
+        <label><strong>1. Choix de l'affectation (Niyyah) :</strong></label><br>
+        <select id="waqf-target" style="width:100%; margin:6px 0 10px 0;">
+          <option value="W-01 : Cahiers d'Exercices Enfants">W-01 : Cahiers d'Exercices Enfants</option>
+          <option value="W-02 : Planchettes Éducatives Lawḥ">W-02 : Planchettes Éducatives Lawḥ</option>
+          <option value="W-04 : Dotation Conseil des Savants">W-04 : Dotation Conseil des Savants</option>
+          <option value="W-07 : Audit Fiduciaire ONECCA">W-07 : Audit Fiduciaire ONECCA</option>
+        </select>
+        <label><strong>2. Montant de la dotation (XAF) :</strong></label><br>
+        
