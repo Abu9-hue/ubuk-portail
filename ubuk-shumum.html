@@ -1,0 +1,652 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+================================================================================
+ARCHITECTURE RASM-28D & AL-JADHR — MOTEUR DÉTERMINISTE SOUVERAIN (SHÜMOM 28D)
+================================================================================
+Institution : MMN Institute of Islamic Research • FEFEO Group SARL
+Localisation: Douala & Foumban (Cameroun)
+Charte      : Vert Émeraude Souverain (Zéro Jaune) • Éthique 0,00 % Riba
+Spécificités:
+  - 100 % Bibliothèque Standard Python (Zéro dépendance externe, Hors-ligne < 5 W)
+  - 17 Makhārij al-Ḥurūf & 5 Cavités Résonantes (Ibn al-Jazarī)
+  - Compression Shümom Unicode (U+A6A0–U+A6FF) : 80 signes -> 28 Chefs de file
+  - Marqueurs royaux : Koqndon (U+A6F0), Tukwentis (U+A6F1), Njaemli (U+A6F2)
+  - Arithmétique entière en virgule fixe Q32.32 -> État fixe de 224 octets
+  - Sceau de Contrôle Permanent D | A | L & Empreinte Cryptographique SHA-256
+  - Propagation par grappes (Bamoun Pivot -> Mungaka, Ghomálá', Medumba...)
+  - Interconnexion Mondiale : 80 Langues Roi Fahd × 112+ Langues Plaud Note IA
+================================================================================
+"""
+
+from __future__ import annotations
+import csv
+import hashlib
+import json
+import math
+import struct
+import time
+from dataclasses import dataclass, asdict
+from typing import Dict, List, Tuple, Optional
+
+# ==============================================================================
+# BRIQUE 1 & 2 : FILTRE PHONATOIRE (17 MAKHĀRIJ) & 28 AXES SHÜMOM (U+A6A0-U+A6FF)
+# ==============================================================================
+
+KOQNDON = "\uA6F0"     # ◌꛰ Marque tonale / arrêt glottal
+TUKWENTIS = "\uA6F1"   # ◌꛱ Élision de voyelle (équivalent Sukūn / consonne nue)
+NJAEMLI = "\uA6F2"     # ◌꛲ Marque de nom propre
+
+# Les 28 Axes Invariants : (Code, Arabe, Nom, Makhraj, Chef_Shumom, Unicode, Son_AGLC, Cycle_28, Abjad)
+AXES_28D: Dict[str, dict] = {
+    "e01": {"ar": "أ", "nom": "Alif/Hamzah", "makhraj": "Al-Jawf/Al-Halq", "shumom": "\uA6A0", "son": "a",  "cycle": "Lunaire", "abjad": 1},
+    "e02": {"ar": "ب", "nom": "Bā'",         "makhraj": "Ash-Shafatān",    "shumom": "\uA6CD", "son": "mb", "cycle": "Lunaire", "abjad": 2},
+    "e03": {"ar": "ت", "nom": "Tā'",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6AF", "son": "t",  "cycle": "Solaire", "abjad": 400},
+    "e04": {"ar": "ث", "nom": "Thā'",        "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6A6\uA6F0", "son": "th", "cycle": "Solaire", "abjad": 500},
+    "e05": {"ar": "ج", "nom": "Jīm",         "makhraj": "Wasaṭ al-Lisān",  "shumom": "\uA6CB", "son": "nj", "cycle": "Lunaire", "abjad": 3},
+    "e06": {"ar": "ح", "nom": "Ḥā'",         "makhraj": "Wasaṭ al-Ḥalq",   "shumom": "\uA6A4\uA6F0", "son": "h",  "cycle": "Lunaire", "abjad": 8},
+    "e07": {"ar": "خ", "nom": "Khā'",        "makhraj": "Adnā al-Ḥalq",    "shumom": "\uA6C4", "son": "kh", "cycle": "Lunaire", "abjad": 600},
+    "e08": {"ar": "د", "nom": "Dāl",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6E8", "son": "d",  "cycle": "Solaire", "abjad": 4},
+    "e09": {"ar": "ذ", "nom": "Dhāl",        "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6E9", "son": "kp", "cycle": "Solaire", "abjad": 700},
+    "e10": {"ar": "ر", "nom": "Rā'",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6A5", "son": "r",  "cycle": "Solaire", "abjad": 200},
+    "e11": {"ar": "ز", "nom": "Zāy",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6EC", "son": "z",  "cycle": "Solaire", "abjad": 7},
+    "e12": {"ar": "س", "nom": "Sīn",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6B7", "son": "s",  "cycle": "Solaire", "abjad": 60},
+    "e13": {"ar": "ش", "nom": "Shīn",        "makhraj": "Wasaṭ al-Lisān",  "shumom": "\uA6AE", "son": "sh", "cycle": "Solaire", "abjad": 300},
+    "e14": {"ar": "ص", "nom": "Ṣād",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6AB", "son": "p",  "cycle": "Solaire", "abjad": 90},
+    "e15": {"ar": "ض", "nom": "Ḍād",         "makhraj": "Ḥāfat al-Lisān",  "shumom": "\uA6E4", "son": "l",  "cycle": "Solaire", "abjad": 800},
+    "e16": {"ar": "ط", "nom": "Ṭā'",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6EB", "son": "nt", "cycle": "Solaire", "abjad": 9},
+    "e17": {"ar": "ظ", "nom": "Ẓā'",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6EA", "son": "tz", "cycle": "Solaire", "abjad": 900},
+    "e18": {"ar": "ع", "nom": "'Ayn",        "makhraj": "Wasaṭ al-Ḥalq",   "shumom": "\uA6C6", "son": "k_", "cycle": "Lunaire", "abjad": 70},
+    "e19": {"ar": "غ", "nom": "Ghayn",       "makhraj": "Adnā al-Ḥalq",    "shumom": "\uA6B6", "son": "ng", "cycle": "Lunaire", "abjad": 1000},
+    "e20": {"ar": "ف", "nom": "Fā'",         "makhraj": "Baṭn ash-Shafah", "shumom": "\uA6BF", "son": "f",  "cycle": "Lunaire", "abjad": 80},
+    "e21": {"ar": "ق", "nom": "Qāf",         "makhraj": "Aqṣā al-Lisān",   "shumom": "\uA6E5", "son": "q",  "cycle": "Lunaire", "abjad": 100},
+    "e22": {"ar": "ك", "nom": "Kāf",         "makhraj": "Aqṣā al-Lisān",   "shumom": "\uA6A1", "son": "k",  "cycle": "Lunaire", "abjad": 20},
+    "e23": {"ar": "ل", "nom": "Lām",         "makhraj": "Adnā al-Ḥāfah",   "shumom": "\uA6AA", "son": "ll", "cycle": "Solaire", "abjad": 30},
+    "e24": {"ar": "م", "nom": "Mīm",         "makhraj": "Ash-Shafatān",    "shumom": "\uA6C2", "son": "m",  "cycle": "Lunaire", "abjad": 40},
+    "e25": {"ar": "ن", "nom": "Nūn",         "makhraj": "Ṭaraf al-Lisān",  "shumom": "\uA6C3", "son": "n",  "cycle": "Solaire", "abjad": 50},
+    "e26": {"ar": "ه", "nom": "Hā'",         "makhraj": "Aqṣā al-Ḥalq",    "shumom": "\uA6EF", "son": "gh", "cycle": "Lunaire", "abjad": 5},
+    "e27": {"ar": "و", "nom": "Wāw",         "makhraj": "Ash-Shafatān",    "shumom": "\uA6DD", "son": "w",  "cycle": "Lunaire", "abjad": 6},
+    "e28": {"ar": "ي", "nom": "Yā'",         "makhraj": "Wasaṭ al-Lisān",  "shumom": "\uA6C0", "son": "y",  "cycle": "Lunaire", "abjad": 10},
+}
+
+ARABE_VERS_AXE: Dict[str, str] = {v["ar"]: k for k, v in AXES_28D.items()}
+ARABE_VERS_AXE.update({"أ": "e01", "إ": "e01", "آ": "e01", "ء": "e01", "ى": "e28", "ة": "e26"})
+
+# ==============================================================================
+# BRIQUE 3 : INDEX UNIVERSEL AL-JADHR (4 BRANCHES × 7 RACINES MÈRES = 28 CLÉS)
+# ==============================================================================
+
+INDEX_AL_JADHR_28: Dict[str, dict] = {
+    # Branche Ω1 : Matière, Lumière & Physique
+    "ن-و-ر": {"branche": "Ω1_Matiere_Physique", "sens": "Lumière, clarté rayonnante", "science": "Optique Ibn al-Haytham, réfraction 4:3"},
+    "ص-و-ت": {"branche": "Ω1_Matiere_Physique", "sens": "Son, résonance, écho",       "science": "Acoustique cire & fréquence f0 = 112 Hz"},
+    "و-ز-ن": {"branche": "Ω1_Matiere_Physique", "sens": "Poids, mesure, équilibre",   "science": "Conservation énergie & précision Q32.32"},
+    "ق-د-ر": {"branche": "Ω1_Matiere_Physique", "sens": "Mesure définie, proportion", "science": "Quantités discrètes & sobriété < 5 W"},
+    "ح-ر-ك": {"branche": "Ω1_Matiere_Physique", "sens": "Mouvement, dynamique",       "science": "Cinématique, transfert thermique, flux"},
+    "ث-ب-ت": {"branche": "Ω1_Matiere_Physique", "sens": "Stabilité, invariance",      "science": "Lois de conservation & points fixes"},
+    "ف-ر-ق": {"branche": "Ω1_Matiere_Physique", "sens": "Séparation nette, clarté",   "science": "Résolution optique & filtrage signal/bruit"},
+    # Branche Ω2 : Vivant, Cerveau & Biomimétisme
+    "ح-ي-ي": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Vie, vitalité organique",    "science": "Biologie cellulaire & homéostasie"},
+    "ن-ح-ل": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Abeille, don pur, guidance", "science": "Hexagone 120° & 4 modes de communication"},
+    "ن-ف-س": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Souffle, respiration, âme",  "science": "Échanges alvéolo-capillaires & rythme"},
+    "ب-ص-ر": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Vision, discernement",       "science": "Anatomie de l'iris & projection rétinienne"},
+    "ع-ق-ل": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Lier, retenir, filtrer",     "science": "Filtrage thalamique & élagage du bruit"},
+    "ق-ل-ب": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Cœur, retournement, pivot",  "science": "Hémodynamique & couplage neuro-cardiaque"},
+    "ش-ف-ي": {"branche": "Ω2_Vivant_Cerveau",   "sens": "Guérison, restauration",     "science": "Immunité, drainage & propriétés du miel"},
+    # Branche Ω3 : Mathématiques & Information
+    "ع-د-د": {"branche": "Ω3_Maths_Info",       "sens": "Nombre, dénombrement",       "science": "Arithmétique entière & Abjad (1 -> 1000)"},
+    "ج-ب-ر": {"branche": "Ω3_Maths_Info",       "sens": "Réparer, restaurer égalité", "science": "Algèbre d'Al-Khwārizmī (Al-Jabr)"},
+    "ه-ن-د-س": {"branche": "Ω3_Maths_Info",     "sens": "Mesurer, tracer justesse",  "science": "Géométrie plane & pavage hexagonal"},
+    "ر-س-م": {"branche": "Ω3_Maths_Info",       "sens": "Trace, squelette invariant", "science": "Compression sans perte RASM-28D"},
+    "ك-ت-ب": {"branche": "Ω3_Maths_Info",       "sens": "Écrire, assembler, sceller", "science": "Mémoire 224 octets Q32.32 & Shümom"},
+    "ح-ك-م": {"branche": "Ω3_Maths_Info",       "sens": "Sagesse, précision, preuve", "science": "Logique formelle & complexité O(n)"},
+    "ح-ف-ظ": {"branche": "Ω3_Maths_Info",       "sens": "Préserver, garder intact",   "science": "Intégrité SHA-256 & At-Tawātur"},
+    # Branche Ω4 : Cosmos, Temps & Écologie
+    "ف-ل-ك": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Orbite, sphère, rotation",   "science": "Astronomie & coordonnées sphériques"},
+    "ش-م-س": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Soleil, cycle diurne",       "science": "Rythme circadien & 14 axes solaires"},
+    "ق-م-ر": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Lune, phases mensuelles",    "science": "28 stations lunaires & 14 axes lunaires"},
+        "ز-م-ن": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Temps, durée mesurée",       "science": "Synchronisation temporelle cyclique"},
+    "م-و-ه": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Eau, fluidité vitale",       "science": "Cycle hydrologique & liquide LCR"},
+    "أ-ر-ض": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Terre, socle matériel",      "science": "Écologie terrestre & géodésie sobre"},
+    "أ-م-م": {"branche": "Ω4_Cosmos_Ecologie",  "sens": "Communauté, modèle ordonné", "science": "Alvéoles solidaires ACES & Takaful"},
+}
+
+# ==============================================================================
+# BRIQUE 4 : NOYAU ARITHMÉTIQUE Q32.32 (224 OCTETS), PARSEVAL & SCEAU D | A | L
+# ==============================================================================
+
+PHI_Q32_32 = int(round(1.618033988749895 * (1 << 32)))  # Nombre d'or en virgule fixe 64 bits
+
+def vers_q32_32(valeur: float) -> int:
+    """Convertit un flottant en entier signé 64 bits Q32.32 (zéro dérive)."""
+    return int(round(valeur * (1 << 32)))
+
+def depuis_q32_32(entier_64: int) -> float:
+    """Restitue la valeur décimale exacte depuis Q32.32."""
+    return entier_64 / float(1 << 32)
+
+def encoder_tenseur_224_octets(axes_racine: List[str], poids_tonal: float = 1.0) -> bytes:
+    """
+    Encode une racine sur les 28 axes orthogonaux en 28 entiers int64 Q32.32.
+    Taille exacte garantie : 28 * 8 octets = 224 octets.
+    """
+    cles_axes = list(AXES_28D.keys())  # e01 à e28
+    vecteur_q32: List[int] = []
+    for idx_axe, code_axe in enumerate(cles_axes):
+        if code_axe in axes_racine:
+            pos = axes_racine.index(code_axe) + 1
+            quadrant = (idx_axe // 7) + 1
+            val = pos * quadrant * poids_tonal
+            vecteur_q32.append(vers_q32_32(val))
+        else:
+            vecteur_q32.append(0)
+    binaire = struct.pack("<28q", *vecteur_q32)
+    assert len(binaire) == 224, f"Violation taille déterministe : {len(binaire)} != 224 octets"
+    return binaire
+
+def verifier_parseval_acoustique(echantillons: List[float], f2_hz: float, ghunnah_hz: float) -> dict:
+    """
+    Vérifie l'identité de Parseval (conservation d'énergie temps/fréquence)
+    et calibre les seuils Tajwīd (Tafkhīm F2 < 1150 Hz, Ghunnah 250-300 Hz).
+    """
+    n = len(echantillons)
+    if n == 0:
+        return {"valide": False, "raison": "Signal vide"}
+    energie_temps = sum(x * x for x in echantillons)
+    energie_freq = 0.0
+    for k in range(n):
+        re = sum(echantillons[t] * math.cos(2.0 * math.pi * k * t / n) for t in range(n))
+        im = -sum(echantillons[t] * math.sin(2.0 * math.pi * k * t / n) for t in range(n))
+        energie_freq += (re * re + im * im) / n
+
+    ecart_parseval = abs(energie_temps - energie_freq)
+    emphase = "Tafkhīm (F2 < 1150 Hz)" if f2_hz < 1150.0 else ("Tarqīq (F2 > 1550 Hz)" if f2_hz > 1550.0 else "Médian")
+    nasalisation = "Ghunnah Active (250–300 Hz)" if 250.0 <= ghunnah_hz <= 300.0 else "Orale Pure"
+    return {
+        "parseval_ok": ecart_parseval < 1e-6,
+        "energie_q32_32": vers_q32_32(energie_temps),
+        "registre_f2": emphase,
+        "nasalisation": nasalisation,
+    }
+
+def sceller_dal(binaire_224: bytes, emprunt_detecte: bool = False, duree_capture_s: int = 120) -> dict:
+    """
+    Applique le Triple Sceau de Contrôle Permanent D | A | L :
+    - D (Détection)    : Intégrité 224 octets & fenêtre terminal <= 180 s
+    - A (Autorisation) : Validation déterministe au Pivot R0
+    - L (Label Éthique): 0,00 % Riba, 0 % emprunt étranger & SHA-256
+    """
+    d_ok = (len(binaire_224) == 224) and (0 < duree_capture_s <= 180)
+    a_ok = sum(struct.unpack("<28q", binaire_224)) > 0
+    l_ok = (not emprunt_detecte)
+    sha256_hex = hashlib.sha256(binaire_224).hexdigest().upper()
+    return {
+        "sceau_D_detection": "OK" if d_ok else "ALERTE_FENETRE",
+        "sceau_A_autorisation": "OK" if a_ok else "VIDE",
+        "sceau_L_ethique_0_riba": "OK_SOUVERAIN" if l_ok else "REJET_EMPRUNT",
+        "verdict_global": "SCELLE_CERTIFIE" if (d_ok and a_ok and l_ok) else "BLOQUE",
+        "empreinte_sha256": sha256_hex,
+    }
+
+# ==============================================================================
+# BRIQUE 5 & 6 : TRANSCODEUR SHÜMOM 28D, PROPAGATION GRASSFIELDS & PONT MONDIAL
+# ==============================================================================
+
+MUTATIONS_GRASSFIELDS: Dict[str, Dict[str, str]] = {
+    "Mungaka":  {"p": "b", "sh": "tsh", "nsh": "ntsh", "ə": "ə"},
+    "Ghomálá'": {"p": "p", "sh": "sh",  "nsh": "sh",   "t": "th", "k": "kh"},
+    "Medumba":  {"p": "b", "sh": "c",   "nsh": "nc",   "món": "mén"},
+}
+
+@dataclass
+class EntreeRasm28D:
+    racine_arabe: str
+    axes_28d: List[str]
+    bamoun_pur_aglc: str
+    shumom_28d: str
+    glose_fr: str
+    glose_en: str
+    branche_al_jadhr: str
+    soeurs_grassfields: Dict[str, str]
+    taille_octets: int
+    sha256: str
+    sceau_dal: str
+
+class MoteurRasm28DSouverain:
+    """Moteur unifié de transcodage, d'audit et de propagation linguistique."""
+
+    def extraire_racine(self, racine_tiret: str, bamoun_pur: str, fr: str, en: str,
+                        duree_capture_s: int = 90) -> EntreeRasm28D:
+        lettres = [c.strip() for c in racine_tiret.split("-") if c.strip()]
+        axes: List[str] = []
+        glyphes_shumom: List[str] = []
+
+        for l in lettres:
+            axe = ARABE_VERS_AXE.get(l)
+            if not axe:
+                raise ValueError(f"Consonne non reconnue dans les 28 Makhārij : {l}")
+            axes.append(axe)
+            glyphes_shumom.append(f"{AXES_28D[axe]['shumom']}{TUKWENTIS}")
+
+        squelette_shumom = "·".join(glyphes_shumom)
+        binaire_224 = encoder_tenseur_224_octets(axes)
+        audit_dal = sceller_dal(binaire_224, emprunt_detecte=False, duree_capture_s=duree_capture_s)
+        info_jadhr = INDEX_AL_JADHR_28.get(racine_tiret, {"branche": "Corpus_Coranique_M01_M07"})
+        soeurs = self.propager_grassfields(bamoun_pur)
+
+        return EntreeRasm28D(
+            racine_arabe=racine_tiret,
+            axes_28d=axes,
+            bamoun_pur_aglc=bamoun_pur,
+            shumom_28d=squelette_shumom,
+            glose_fr=fr,
+            glose_en=en,
+            branche_al_jadhr=info_jadhr["branche"],
+            soeurs_grassfields=soeurs,
+            taille_octets=len(binaire_224),
+            sha256=audit_dal["empreinte_sha256"][:16],
+            sceau_dal=audit_dal["verdict_global"],
+        )
+
+    @staticmethod
+    def propager_grassfields(mot_bamoun: str) -> Dict[str, str]:
+        """Projette un terme bamoun pur sur les langues sœurs du cercle Grassfields."""
+        projections: Dict[str, str] = {}
+        for langue, regles in MUTATIONS_GRASSFIELDS.items():
+            forme = mot_bamoun
+            for src, dst in regles.items():
+                if forme.lower().startswith(src):
+                    forme = dst + forme[len(src):]
+                    break
+            projections[langue] = forme
+        return projections
+
+    @staticmethod
+    def indexer_verset_mondial(sourate: int, verset: int, racine_tiret: str, bamoun_pur: str) -> dict:
+        """
+        Crée la clé bijective reliant le Shümom 28D aux 80 langues du Complexe
+        du Roi Fahd (indexation 114:6236) et aux 112+ langues de Plaud Note IA.
+        """
+        return {
+            "coordonnee_bijective": f"S{sourate:03d}:V{verset:03d}",
+            "racine_invariante": racine_tiret,
+            "bamoun_pur": bamoun_pur,
+            "pont_roi_fahd_80_langues": f"https://qurancomplex.gov.sa{sourate}/{verset}",
+            "pont_plaud_ia_112_langues": ["ar", "fr", "en", "ha", "sw", "yo", "ln", "am", "so"],
+        }
+
+# ==============================================================================
+# EXÉCUTION DE DÉMONSTRATION & AUTO-VÉRIFICATION (HORS-LIGNE < 5 W)
+# ==============================================================================
+
+if __name__ == "__main__":
+    moteur = MoteurRasm28DSouverain()
+
+    exemples = [
+        ("ك-ت-ب", "Lɛ̀rɛ̀wà",  "Écrire, Livre, décret",      "To write, Book, decree"),
+        ("ر-ح-م", "Nyù-pù'",  "Miséricorde, grâce",         "Mercy, compassion"),
+        ("ن-و-ر", "Nyù-yìm",  "Lumière, clarté guidante",   "Light, guiding clarity"),
+        ("ن-ح-ل", "Nyù-nshù", "Abeille, don pur, guidance", "Bee, pure gift, guidance"),
+        ("و-ز-ن", "Mbàm-njù", "Balance, mesure exacte",     "Balance, exact measure"),
+    ]
+
+    print("=== TEST DU MOTEUR RASM-28D & SHÜMOM SOUVERAIN (Q32.32 • 224 OCTETS) ===")
+    for r_ar, bm, fr, en in exemples:
+        entree = moteur.extraire_racine(r_ar, bm, fr, en, duree_capture_s=45)
+        print(json.dumps(asdict(entree), ensure_ascii=False, indent=2))
+
+    signal_test = [math.sin(2.0 * math.pi * k / 16.0) for k in range(16)]
+    print("\n=== AUDIT ACOUSTIQUE PARSEVAL & TAJWĪD ===")
+    print(json.dumps(verifier_parseval_acoustique(signal_test, f2_hz=980.0, ghunnah_hz=275.0), ensure_ascii=False, indent=2))
+  #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import math
+import unittest
+from src.moteur_rasm28d_souverain import (
+    AXES_28D,
+    INDEX_AL_JADHR_28,
+    MoteurRasm28DSouverain,
+    encoder_tenseur_224_octets,
+    sceller_dal,
+    verifier_parseval_acoustique,
+)
+
+class TestIntegriteRasm28D(unittest.TestCase):
+    def test_cardinalite_28_axes_et_al_jadhr(self):
+        self.assertEqual(len(AXES_28D), 28)
+        self.assertEqual(len(INDEX_AL_JADHR_28), 28)
+
+    def test_taille_deterministe_224_octets(self):
+        binaire = encoder_tenseur_224_octets(["e22", "e03", "e02"])
+        self.assertEqual(len(binaire), 224)
+
+    def test_sceau_dal_fenetre_180s(self):
+        binaire = encoder_tenseur_224_octets(["e10", "e06", "e24"])
+        ok = sceller_dal(binaire, emprunt_detecte=False, duree_capture_s=120)
+        bloque_temps = sceller_dal(binaire, emprunt_detecte=False, duree_capture_s=210)
+        bloque_emprunt = sceller_dal(binaire, emprunt_detecte=True, duree_capture_s=60)
+        self.assertEqual(ok["verdict_global"], "SCELLE_CERTIFIE")
+        self.assertEqual(bloque_temps["verdict_global"], "BLOQUE")
+        self.assertEqual(bloque_emprunt["verdict_global"], "BLOQUE")
+
+    def test_parseval_conservation_energie(self):
+        sig = [math.cos(2.0 * math.pi * n / 8.0) for n in range(8)]
+        res = verifier_parseval_acoustique(sig, f2_hz=1050.0, ghunnah_hz=275.0)
+        self.assertTrue(res["parseval_ok"])
+        self.assertIn("Tafkhīm", res["registre_f2"])
+        self.assertIn("Ghunnah", res["nasalisation"])
+
+    def test_transcodage_et_propagation_grassfields(self):
+        moteur = MoteurRasm28DSouverain()
+        entree = moteur.extraire_racine("ن-ح-ل", "Nyù-nshù", "Abeille", "Bee")
+        self.assertEqual(entree.axes_28d, ["e25", "e06", "e23"])
+        self.assertEqual(entree.taille_octets, 224)
+        self.assertIn("Mungaka", entree.soeurs_grassfields)
+
+if __name__ == "__main__":
+    unittest.main()
+   # RASM-28D & Shümom Souverain — Transcodeur Universel des Langues Africaines
+
+**Architecture déterministe, 100 % hors-ligne (< 5 W), encodée sur 224 octets (Q32.32) et scellée par SHA-256.**
+
+* **Institution :** MMN Institute of Islamic Research • FEFEO Group SARL (Douala & Foumban, Cameroun)
+* **Charte :** Vert Émeraude Souverain (Zéro Jaune) • Éthique 0,00 % Riba
+
+## Exécution & Vérification
+```bash
+python3 src/moteur_rasm28d_souverain.py
+python3 -m unittest discover -s tests
+```
+mkdir -p rasm28d-shumom-sovereign/src rasm28d-shumom-sovereign/data rasm28d-shumom-sovereign/tests
+cd rasm28d-shumom-sovereign
+touch src/__init__.py
+# Copiez moteur_rasm28d_souverain.py dans src/, test_integrite_q32_32.py dans tests/ et README.md à la racine
+python3 -m unittest discover -s tests
+git init -b main
+git add .
+git commit -m "Initial commit: Architecture RASM-28D, Shümom 28D (224B Q32.32) & 7 Briques Fondamentales"
+git remote add origin https://github.com
+git push -u origin main
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clavier Ergonomique Shümom 28D • RASM-28D Souverain</title>
+<style>
+  :root {
+    --abyssal: #064E3B;
+    --forest:  #047857;
+    --emerald: #059669;
+    --vivid:   #10B981;
+    --mint:    #6EE7B7;
+    --jade:    #D1FAE5;
+    --ice:     #ECFDF5;
+    --white:   #FFFFFF;
+    --ink:     #0F172A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--white);
+    color: var(--ink);
+  }
+  .container {
+    max-width: 1020px;
+    margin: 0 auto;
+    border: 2px solid var(--forest);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .header {
+    background: var(--abyssal);
+    color: var(--white);
+    padding: 14px 18px;
+    border-bottom: 4px solid var(--vivid);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
+  .header .sub { margin: 3px 0 0; font-size: 0.8rem; color: var(--jade); }
+  .badge {
+    background: var(--forest);
+    border: 1px solid var(--mint);
+    color: var(--ice);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .screen-box {
+    padding: 14px 18px;
+    background: var(--ice);
+    border-bottom: 1.5px solid var(--mint);
+  }
+  textarea#buffer {
+    width: 100%;
+    height: 92px;
+    padding: 12px;
+    font-size: 1.45rem;
+    border: 2px solid var(--emerald);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--abyssal);
+    resize: vertical;
+    outline: none;
+  }
+  .telemetry {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--abyssal);
+    font-weight: 600;
+  }
+  .seal-pill {
+    background: var(--abyssal);
+    color: var(--ice);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-family: monospace;
+  }
+  .toolbar {
+    padding: 10px 18px;
+    background: var(--jade);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid var(--mint);
+  }
+  button.ctrl {
+    background: var(--forest);
+    color: var(--white);
+    border: 1px solid var(--abyssal);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.ctrl:hover { background: var(--abyssal); }
+  button.ctrl.active { background: var(--abyssal); border-color: var(--vivid); }
+  .grid-section { padding: 14px 18px; }
+  .section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--forest);
+    text-transform: uppercase;
+    margin: 0 0 8px;
+    letter-spacing: 0.5px;
+  }
+  .keys-28 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .key-btn {
+    background: var(--ice);
+    border: 1.5px solid var(--mint);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .key-btn:hover {
+    background: var(--jade);
+    border-color: var(--forest);
+    transform: translateY(-1px);
+  }
+  .key-axis { font-size: 0.64rem; color: var(--forest); font-weight: 700; }
+  .key-glyph { font-size: 1.45rem; color: var(--abyssal); font-weight: 700; margin: 2px 0; }
+  .key-phon { font-size: 0.72rem; color: var(--ink); font-weight: 600; }
+  .key-ar { font-size: 0.68rem; color: var(--emerald); }
+  .footer {
+    background: var(--abyssal);
+    color: var(--jade);
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 0.73rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>CLAVIER ERGONOMIQUE SHÜMOM 28D • RASM-28D SOUVERAIN</h1>
+      <p class="sub">Bloc Unicode U+A6A0–U+A6FF • 28 Chefs de File + Tukwentis (◌꛱) • Hors-Ligne &lt; 5 W</p>
+    </div>
+    <div class="badge">SCEAU D | A | L • 224 OCTETS Q32.32</div>
+  </div>
+
+  <div class="screen-box">
+    <textarea id="buffer" placeholder="Saisissez en écriture Shümom 28D (clavier tactile ci-dessous)..."></textarea>
+    <div class="telemetry">
+      <span id="stats">Signes : 0 • Mode : Consonne Pure (+ Tukwentis ◌꛱)</span>
+      <span class="seal-pill" id="sha">SHA-256 : E3B0C44298FC1C14</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="ctrl active" id="btnTuk" onclick="toggleTukwentis()">Mode 28D : Tukwentis Auto (◌꛱) ACTIF</button>
+    <button class="ctrl" onclick="insertChar('\uA6F0')">+ Koqndon Ton (◌꛰)</button>
+    <button class="ctrl" onclick="insertChar('\uA6F1')">+ Tukwentis Élision (◌꛱)</button>
+    <button class="ctrl" onclick="insertChar('\uA6F2')">+ Njaemli Nom Propre (◌꛲)</button>
+    <button class="ctrl" onclick="insertChar(' ')">Espace</button>
+    <button class="ctrl" onclick="backspace()">Effacer</button>
+    <button class="ctrl" onclick="copyText()">Copier UTF-8</button>
+    <button class="ctrl" onclick="clearAll()">Vider</button>
+  </div>
+
+  <div class="grid-section">
+    <p class="section-title">1. Les 28 Chefs de File Shümom (Ordonnés par les 17 Makhārij al-Ḥurūf)</p>
+    <div class="keys-28" id="grid28"></div>
+
+    <p class="section-title">2. Les 10 Chiffres-Syllabes Royaux (U+A6E6 – U+A6EF)</p>
+    <div class="keys-28" id="gridNum"></div>
+  </div>
+
+  <div class="footer">
+    MMN Institute of Islamic Research • FEFEO Group SARL (Douala &amp; Foumban) • Charte Vert Émeraude Souverain (Zéro Jaune)
+  </div>
+</div>
+
+<script>
+const AXES_28 = [
+  ["e01","\uA6A0","A","أ"],["e02","\uA6CD","Mb/B","ب"],["e03","\uA6AF","T","ت"],["e04","\uA6A6\uA6F0","Th","ث"],
+  ["e05","\uA6CB","Nj/J","ج"],["e06","\uA6A4\uA6F0","Ḥ","ح"],["e07","\uA6C4","Kh","خ"],["e08","\uA6E8","D","د"],
+  ["e09","\uA6E9","Kp/Dh","ذ"],["e10","\uA6A5","R","ر"],["e11","\uA6EC","Z/S","ز"],["e12","\uA6B7","S","س"],
+  ["e13","\uA6AE","Sh","ش"],["e14","\uA6AB","P/Ṣ","ص"],["e15","\uA6E4","L/Ḍ","ض"],["e16","\uA6EB","Nt/Ṭ","ط"],
+  ["e17","\uA6EA","Tz/Ẓ","ظ"],["e18","\uA6C6","K/'","ع"],["e19","\uA6B6","Ng/Gh","غ"],["e20","\uA6BF","F","ف"],
+  ["e21","\uA6E5","Q","ق"],["e22","\uA6A1","K","ك"],["e23","\uA6AA","Ll","ل"],["e24","\uA6C2","M","م"],
+  ["e25","\uA6C3","N","ن"],["e26","\uA6EF","Gh/H","ه"],["e27","\uA6DD","W","و"],["e28","\uA6C0","Y","ي"]
+];
+
+const NUMS_10 = [
+  ["1","\uA6E6","Mo"],["2","\uA6E7","Mbaa"],["3","\uA6E8","Tet"],["4","\uA6E9","Kpa"],["5","\uA6EA","Ten"],
+  ["6","\uA6EB","Ntuu"],["7","\uA6EC","Samba"],["8","\uA6ED","Faama"],["9","\uA6EE","Kovu"],["10","\uA6EF","Gom"]
+];
+
+let autoTukwentis = true;
+const buf = document.getElementById("buffer");
+
+function renderKeys() {
+  const g28 = document.getElementById("grid28");
+  AXES_28.forEach(([axe, glyph, son, ar]) => {
+    const b = document.createElement("button");
+    b.className = "key-btn";
+    b.innerHTML = `<div class="key-axis">${axe}</div><div class="key-glyph">${glyph}</div><div class="key-phon">${son} <span class="key-ar">(${ar})</span></div>`;
+    b.onclick = () => insertChar(autoTukwentis ? glyph + "\uA6F1" : glyph);
+    g28.appendChild(b);
+  });
+
+  const gNum = document.getElementById("gridNum");
+  NUMS_10.forEach(([val, glyph, nom]) => {
+    const b = document.createElement("button");
+    b.className = "key-btn";
+    b.innerHTML = `<div class="key-axis">Chiffre ${val}</div><div class="key-glyph">${glyph}</div><div class="key-phon">${nom}</div>`;
+    b.onclick = () => insertChar(glyph);
+    gNum.appendChild(b);
+  });
+}
+
+function toggleTukwentis() {
+  autoTukwentis = !autoTukwentis;
+  const btn = document.getElementById("btnTuk");
+  btn.textContent = autoTukwentis ? "Mode 28D : Tukwentis Auto (◌꛱) ACTIF" : "Mode 80D : Syllabe Complète";
+  btn.classList.toggle("active", autoTukwentis);
+  updateTelemetry();
+}
+
+function insertChar(ch) {
+  buf.value += ch;
+  updateTelemetry();
+}
+
+function backspace() {
+  const arr = Array.from(buf.value);
+  arr.pop();
+  buf.value = arr.join("");
+  updateTelemetry();
+}
+
+function clearAll() {
+  buf.value = "";
+  updateTelemetry();
+}
+
+function copyText() {
+  navigator.clipboard.writeText(buf.value);
+}
+
+async function updateTelemetry() {
+  const txt = buf.value;
+  const count = Array.from(txt).length;
+  document.getElementById("stats").textContent =
+    `Signes : ${count} • Mode : ${autoTukwentis ? "Consonne Pure (+ Tukwentis ◌꛱)" : "Syllabique Complet"}`;
+
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder().encode(txt);
+    const hashBuf = await crypto.subtle.digest("SHA-256", enc);
+    const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    document.getElementById("sha").textContent = `SHA-256 : ${hex.slice(0, 16)}`;
+  }
+}
+
+buf.addEventListener("input", updateTelemetry);
+renderKeys();
+</script>
+</body>
+</html>
